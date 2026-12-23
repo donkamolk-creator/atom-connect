@@ -1,0 +1,171 @@
+/**
+ * ATOM connect — ระบบหลังบ้าน (Google Apps Script + Google Sheet)
+ * ---------------------------------------------------------------
+ * วางโค้ดนี้ทั้งไฟล์ใน Apps Script ของ Google Sheet ที่จะใช้เก็บงาน
+ * แล้วแก้ 2 บรรทัดด้านล่างนี้ (หรือปล่อยว่างก็ได้)
+ */
+const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่รับแจ้งเตือน (ว่าง = อีเมลบัญชี Google นี้) · เปลี่ยนทีหลังได้ในแท็บ "จัดการระบบ" ของเว็บ ไม่ต้องแก้ตรงนี้
+const SITE_URL    = 'https://donkamolk-creator.github.io/atom-connect/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
+
+/* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
+const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
+const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
+
+function sheet_(col) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(col);
+  if (!s) { s = ss.insertSheet(col); s.appendRow(['id', 'updatedAt', 'json']); }
+  return s;
+}
+function all_(col) {
+  const v = sheet_(col).getDataRange().getValues(), out = [];
+  for (let i = 1; i < v.length; i++) { try { out.push(JSON.parse(v[i][2])); } catch (e) {} }
+  return out;
+}
+function find_(col, id) {
+  const s = sheet_(col), v = s.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if (String(v[i][0]) === id) { try { return { row: i + 1, doc: JSON.parse(v[i][2]) }; } catch (e) { return { row: i + 1, doc: {} }; } }
+  }
+  return null;
+}
+function save_(col, id, doc, row) {
+  const s = sheet_(col), vals = [id, new Date(), JSON.stringify(doc)];
+  if (row) s.getRange(row, 1, 1, 3).setValues([vals]); else s.appendRow(vals);
+}
+function isAdmin_(key) {
+  const real = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
+  return !!real && !!key && String(key) === real;
+}
+function notifyTo_() {
+  return PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || OWNER_EMAIL || Session.getEffectiveUser().getEmail();
+}
+function cleanEmails_(v) {
+  const list = String(v || '').split(/[,\s;]+/).map(x => x.trim()).filter(Boolean);
+  if (!list.length || list.length > 3) throw new Error('ใส่อีเมล 1–3 อีเมล คั่นด้วยเครื่องหมายจุลภาค');
+  list.forEach(x => { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) throw new Error('รูปแบบอีเมลไม่ถูกต้อง: ' + x); });
+  return list.join(',');
+}
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+function doGet() { return out_({ ok: true, service: 'ATOM connect' }); }
+
+function doPost(e) {
+  const raw = (e && e.postData && e.postData.contents) || '';
+  if (raw.length > 60000) return out_({ ok: false, error: 'ข้อมูลยาวเกินไป' });
+  let b; try { b = JSON.parse(raw); } catch (x) { return out_({ ok: false, error: 'bad request' }); }
+  const admin = isAdmin_(b.key);
+  try {
+    if (b.a === 'pull') {
+      const st = find_('meta', 'state');
+      const r = { ok: true, admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
+      if (admin) {
+        r.briefs = {}; all_('briefs').forEach(x => { r.briefs[x.id] = x; });
+        r.audit = all_('audit');
+        r.notifyEmail = notifyTo_();
+      }
+      return out_(r);
+    }
+    if (b.a === 'put') return out_(put_(b, admin));
+    if (b.a === 'setNotify' || b.a === 'testNotify') {
+      if (!admin) throw new Error('admin only');
+      if (b.a === 'setNotify') {
+        const v = cleanEmails_(b.email);
+        PropertiesService.getScriptProperties().setProperty('NOTIFY_EMAIL', v);
+        return out_({ ok: true, notifyEmail: v });
+      }
+      MailApp.sendEmail({ to: notifyTo_(), subject: '[ATOM connect] ทดสอบอีเมลแจ้งเตือน', name: 'ATOM connect',
+        body: 'ถ้าได้รับอีเมลนี้ แปลว่าการแจ้งเตือนงานใหม่ส่งมาที่อีเมลนี้ได้แล้ว' + (SITE_URL ? '\n\nเปิดคิวงาน: ' + SITE_URL : '') });
+      return out_({ ok: true, notifyEmail: notifyTo_() });
+    }
+  } catch (x) { return out_({ ok: false, error: String((x && x.message) || x) }); }
+  return out_({ ok: false, error: 'unknown action' });
+}
+
+function put_(b, admin) {
+  const col = b.col, id = String(b.id || ''), d = b.data;
+  if (COLS.indexOf(col) < 0 || !/^[\w-]{1,40}$/.test(id) || !d || typeof d !== 'object' || Array.isArray(d)) throw new Error('bad input');
+  d.id = id;
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const ex = find_(col, id);
+    if (col === 'meta') {
+      if (!admin) throw new Error('admin only');
+      save_(col, id, d, ex && ex.row); return { ok: true, doc: d };
+    }
+    if (col === 'jobs') {
+      if (ex) {
+        if (!admin && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
+        save_(col, id, d, ex.row); return { ok: true, doc: d };
+      }
+      const jobs = all_('jobs');
+      if (!admin) { d.status = 'pending'; d.revs = []; d.files = []; }
+      const max = Math.max.apply(null, [100].concat(jobs.map(j => +j.num || 0)));
+      if (!(+d.num > 100) || jobs.some(j => +j.num === +d.num)) d.num = max + 1;
+      d.code = 'ATM-' + d.num;
+      if (d.portal === 'free') d.freeNo = jobs.filter(j => j.portal === 'free').length + 1;
+      const now = Date.now();
+      if (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000) d.createdAt = now;
+      save_(col, id, d); return { ok: true, doc: d };
+    }
+    if (ex && !admin) throw new Error('exists');
+    if (col === 'briefs') {
+      const job = find_('jobs', id);
+      if (!job) throw new Error('no job');
+      d.code = job.doc.code;
+      save_(col, id, d, ex && ex.row);
+      if (!ex) notify_(job.doc, d);
+      return { ok: true, doc: d };
+    }
+    save_(col, id, d, ex && ex.row); return { ok: true, doc: d };   // reviews, audit
+  } finally { lock.releaseLock(); }
+}
+
+/* คนสั่งงานขอแก้ไขได้ (+1 Rev) แต่เปลี่ยนส่วนอื่นของงานไม่ได้ */
+function stable_(x) {
+  if (Array.isArray(x)) return '[' + x.map(stable_).join(',') + ']';
+  if (x && typeof x === 'object') return '{' + Object.keys(x).sort().map(k => JSON.stringify(k) + ':' + stable_(x[k])).join(',') + '}';
+  return JSON.stringify(x);
+}
+function requesterRevOk_(o, n) {
+  const strip = x => { const c = Object.assign({}, x); delete c.revs; delete c.status; return stable_(c); };
+  if (strip(o) !== strip(n)) return false;
+  const a = o.revs || [], r = n.revs || [];
+  if (r.length !== a.length + 1 || stable_(r.slice(0, a.length)) !== stable_(a)) return false;
+  if (!r[r.length - 1] || r[r.length - 1].src !== 'requester') return false;
+  return n.status === o.status || n.status === 'doing';
+}
+
+function notify_(job, brief) {
+  try {
+    const to = notifyTo_();
+    if (!to) return;
+    const tz = 'Asia/Bangkok', f = t => t ? Utilities.formatDate(new Date(+t), tz, 'dd/MM/yyyy HH:mm') : '-';
+    const pub = job.pub || {};
+    const title = job.title || brief.headline || brief.service || brief.workType || '(ไม่มีชื่องาน)';
+    const lines = [
+      'มีงานใหม่เข้าคิว ATOM connect', '',
+      'รหัสงาน: ' + job.code,
+      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'GE KKU'),
+      'ชื่องาน: ' + title,
+      'ผู้สั่ง: ' + (brief.name || job.requester || '-') + (brief.dept || job.dept ? ' · ' + (brief.dept || job.dept) : ''),
+      'ความด่วน: ' + (URG_TH[job.urgency] || 'ปกติ') + (job.urgentReason ? ' (' + job.urgentReason + ')' : ''),
+      'วันที่ต้องใช้: ' + (pub.date || brief.date || '-'),
+      'รายละเอียด: ' + String(pub.detail || brief.detail || '-').slice(0, 300),
+      'ติดต่อ: ' + [brief.email, brief.phone, brief.line ? 'LINE ' + brief.line : '', brief.contact].filter(Boolean).join(' · '),
+      'ส่งเมื่อ: ' + f(job.createdAt) + ' · รับเข้าระบบ: ' + f(job.receivedAt)
+    ];
+    if (SITE_URL) lines.push('', 'เปิดคิวงาน: ' + SITE_URL);
+    const subject = (job.urgency === 'very' ? 'ด่วนมาก · ' : '') + '[ATOM connect] งานใหม่ ' + job.code + ' ' + title;
+    MailApp.sendEmail({ to: to, subject: subject.slice(0, 240), body: lines.join('\n'), name: 'ATOM connect' });
+  } catch (e) { console.error(e); }
+}
+
+/* กดรันฟังก์ชันนี้ 1 ครั้งตอนติดตั้ง: สร้างแท็บข้อมูล และขอสิทธิ์ส่งอีเมล */
+function setup() {
+  COLS.forEach(sheet_);
+  const p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('ADMIN_KEY')) Logger.log('ยังไม่ได้ตั้ง ADMIN_KEY: ไปที่ ตั้งค่าโปรเจกต์ (รูปเฟือง) > คุณสมบัติของสคริปต์ แล้วเพิ่ม ADMIN_KEY');
+  Logger.log('อีเมลแจ้งเตือนจะส่งไปที่: ' + notifyTo_());
+  Logger.log('เหลือโควตาส่งอีเมลวันนี้: ' + MailApp.getRemainingDailyQuota());
+}
