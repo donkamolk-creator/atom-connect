@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATOM connect</title>
+<meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F8FAFC,#0B1020);--card:light-dark(#FFFFFF,#131A2E);--ink:light-dark(#0F172A,#EEF2FF);--mute:light-dark(#475569,#A5B1CC);
+--line:light-dark(#CBD5E1,#2A3553);--soft:light-dark(#EEF2FF,#1B2440);
+--blue:#3B82F6;--indigo:#6366F1;--violet:#8B5CF6;--grad:linear-gradient(90deg,#3B82F6,#6366F1 50%,#8B5CF6);
+--g:light-dark(#15803D,#4ADE80);--gbg:light-dark(#DCFCE7,#0F2E1C);
+--y:light-dark(#A16207,#FACC15);--ybg:light-dark(#FEF9C3,#2E2709);
+--o:light-dark(#C2410C,#FB923C);--obg:light-dark(#FFEDD5,#33200F);
+--r:light-dark(#B91C1C,#F87171);--rbg:light-dark(#FEE2E2,#371315);
+--b:light-dark(#1D4ED8,#93C5FD);--bbg:light-dark(#DBEAFE,#132449)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html[data-ui=light]{color-scheme:light!important}html[data-ui=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 Sarabun,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anuphan,Sarabun,system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,4vw,36px)}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:22px}
+a{color:var(--b)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+@media(min-width:1300px){.wrap{padding-inline:24px}}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.muted{color:var(--mute)}
+.small{font-size:16px}
+
+/* top bar */
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.logo{display:block;line-height:0}
+.logo img{height:48px;width:auto}
+.logo .n,html[data-dark=true] .logo .d{display:none}html[data-dark=true] .logo .n{display:block}
+.top .spacer{flex:1}
+.mode{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font-weight:600;font-size:17px;border:2px solid currentColor}
+.mode i{width:12px;height:12px;border-radius:50%;background:currentColor}
+.mode.on{color:var(--g);background:var(--gbg)}.mode.on i{animation:pulse 1.6s infinite}
+.mode.away{color:var(--o);background:var(--obg)}.mode.off{color:var(--mute);background:var(--soft)}
+@keyframes pulse{50%{opacity:.35}}
+.theme{display:inline-flex;padding:3px;border-radius:999px;border:2px solid var(--line);background:var(--soft)}
+.theme button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-weight:600;font-size:16px}
+.theme button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ctl{display:inline-flex;align-items:center;gap:8px}
+.snd{display:inline-flex;align-items:center;gap:6px;min-height:46px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font-weight:600;font-size:16px}
+.snd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.snd .off{display:none}.snd[aria-pressed=false]{color:var(--mute)}.snd[aria-pressed=false] .on{display:none}.snd[aria-pressed=false] .off{display:inline}
+.theme svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.clock{font-size:16px;color:var(--mute);text-align:right;line-height:1.35}
+.clock b{color:var(--ink);font-size:18px}
+
+/* live band */
+.live{background:var(--grad);color:#fff}
+.live .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 24px;align-items:center;padding-block:14px}
+.now{display:flex;gap:14px;align-items:center}
+.now .lab{font-size:15px;opacity:.9}
+.now .t{font-family:Anuphan,sans-serif;font-weight:600;font-size:22px;line-height:1.25}
+.now .c{display:inline-block;background:rgba(255,255,255,.2);border-radius:6px;padding:0 8px;font-size:15px;margin-inline-start:6px;vertical-align:middle}
+.live .note{font-size:16px;opacity:.95;text-align:right}
+@media(max-width:700px){.live .wrap{grid-template-columns:1fr}.live .note{text-align:left}}
+
+/* tabs */
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{flex:none;display:flex;align-items:center;min-height:56px;padding:0 18px;font-size:17px;font-weight:600;color:var(--mute);text-decoration:none;border-bottom:4px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-image:var(--grad) 1;border-bottom-width:4px;border-bottom-style:solid}
+main{padding-block:28px 60px}
+[hidden]{display:none!important}
+.banner{background:var(--ybg);color:var(--ink);border:2px solid var(--y);border-radius:12px;padding:10px 16px;margin-bottom:20px;font-size:16px}
+.banner.info{background:var(--bbg);border-color:var(--b)}
+
+/* cards & controls */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:17px;text-decoration:none;color:var(--ink)}
+.btn.pri{background:var(--grad);border:0;color:#fff}
+.btn.sm{min-height:44px;padding:0 14px;font-size:16px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-weight:600;margin-bottom:6px}
+label .req{color:var(--r)}
+input,select,textarea{width:100%;min-height:52px;padding:10px 14px;font-size:18px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo);outline:none;box-shadow:0 0 0 3px light-dark(#C7D2FE,#312E81)}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--indigo)}
+.hint{font-size:16px;color:var(--mute);margin-top:4px}
+.err{font-size:16px;color:var(--r);margin-top:4px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.grid2 .full{grid-column:1/-1}
+@media(max-width:700px){.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0 22px}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border-radius:14px;padding:16px 18px;border:2px solid transparent;text-align:left;background:var(--card);border-color:var(--line);font:inherit;color:inherit;cursor:pointer}
+.kpi[aria-pressed=true]{border-color:var(--indigo);box-shadow:0 0 0 3px light-dark(#C7D2FE,#312E81)}
+.kpi .n{font-family:Anuphan,sans-serif;font-size:44px;font-weight:700;line-height:1}
+.kpi .l{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:600;margin-top:8px}
+.kpi .l i{width:12px;height:12px;border-radius:50%}
+.k-pending .n{color:var(--y)}.k-pending i{background:var(--y)}
+.k-doing .n{color:var(--b)}.k-doing i{background:var(--b)}
+.k-review .n{color:var(--o)}.k-review i{background:var(--o)}
+.k-done .n{color:var(--g)}.k-done i{background:var(--g)}
+
+.filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:700px){.filters{grid-template-columns:minmax(0,1fr)}}
+
+/* rows */
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:110px minmax(0,1fr) auto auto 150px;gap:8px 16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer}
+.row:hover{border-color:var(--indigo)}
+.row .code{font-family:Anuphan,sans-serif;font-weight:700;color:var(--indigo)}
+.row .ti{font-weight:600;font-size:19px;line-height:1.35}
+.row .meta{font-size:16px;color:var(--mute)}
+.row.priv .ti{color:var(--mute);font-style:italic}
+@media(max-width:820px){.row{grid-template-columns:minmax(0,1fr) auto}.row .ti-cell{grid-column:1/-1;grid-row:2}.row .code{grid-row:1}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:16px;font-weight:600;white-space:nowrap}
+.s-pending{background:var(--ybg);color:var(--y)}.s-doing{background:var(--bbg);color:var(--b)}
+.s-review{background:var(--obg);color:var(--o)}.s-done{background:var(--gbg);color:var(--g)}
+.u-very{background:var(--r);color:#fff}.u-urgent{background:var(--obg);color:var(--o)}.u-normal{background:var(--soft);color:var(--mute)}
+.rev{font-size:16px;font-weight:600;color:var(--mute);white-space:nowrap}
+.rev.has{color:var(--violet)}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px}
+
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hi{margin:0 0 6px;color:var(--mute);font-weight:600;font-size:18px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:540px){.acts{grid-template-columns:minmax(0,1fr)}}
+.act{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 14px;min-height:74px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.act:hover{transform:translateY(-2px);border-color:var(--indigo);box-shadow:0 10px 28px -14px rgba(79,70,229,.55)}
+.act .ic{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--soft);color:var(--indigo)}
+.act svg,.ico{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.act b{display:block;font-family:Anuphan,sans-serif;font-size:19px;line-height:1.25}
+.act span{display:block;font-size:15px;color:var(--mute);line-height:1.35;margin-top:2px}
+.act.pri{background:var(--grad);border-color:transparent;color:#fff}
+.act.pri .ic{background:rgba(255,255,255,.2);color:#fff}.act.pri span{color:rgba(255,255,255,.9)}
+.today{display:flex;flex-direction:column;gap:14px}
+.today h2{font-size:22px}
+.today .big{font-family:Anuphan,sans-serif;font-size:52px;font-weight:700;line-height:1}
+.today .big small{font-size:24px;color:var(--mute);font-weight:600}
+.cap{display:flex;gap:6px}.cap i{flex:1;height:12px;border-radius:6px;background:var(--soft)}
+.cap i.on{background:var(--indigo)}.cap.full i.on{background:var(--o)}
+.cap-t{font-weight:600}.cap-t.ok{color:var(--g)}.cap-t.full{color:var(--o)}
+.tstats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:auto}
+.tstats div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:15px;color:var(--mute)}
+.tstats b{display:block;font-family:Anuphan,sans-serif;font-size:26px;color:var(--ink);line-height:1.2}
+.tstats .red b{color:var(--r)}
+.track{margin-top:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.track>label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.track input{min-height:58px;font-size:19px;padding-left:16px;border-radius:14px}
+.track .btn{min-height:58px;border-radius:14px;padding:0 24px}
+#trackOut .tres{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.track>label .ico{color:var(--indigo)}
+#trackOut{grid-column:1/-1}#trackOut:empty{display:none}
+@media(max-width:480px){.track{grid-template-columns:minmax(0,1fr)}}
+.tres{display:grid;gap:14px}
+.tres .hd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tres .hd b{font-family:Anuphan,sans-serif;font-size:22px;color:var(--indigo)}
+.tres .hd span.t{font-weight:600;font-size:20px;flex:1}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.step{font-size:16px;color:var(--mute);text-align:center}
+.step i{display:block;height:10px;border-radius:5px;background:var(--soft);margin-bottom:8px}
+.step.on i{background:var(--grad)}.step.cur{color:var(--ink);font-weight:700}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:30px 0 14px}
+.sec-h p{margin:4px 0 0;color:var(--mute)}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:1000px){.pipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:-4px;padding-inline:4px}.col{flex:0 0 min(330px,84vw);scroll-snap-align:start}}
+.col{--sc:var(--mute);background:light-dark(#EEF2F7,#0F1629);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.c-pending{--sc:var(--y)}.c-doing{--sc:var(--b)}.c-review{--sc:var(--o)}.c-done{--sc:var(--g)}
+.col-h{display:flex;align-items:center;gap:10px;padding:4px 6px 4px}
+.col-h i{width:12px;height:12px;border-radius:50%;background:var(--sc)}
+.col-h b{font-size:18px}
+.col-h .n{margin-left:auto;font-family:Anuphan,sans-serif;font-size:34px;font-weight:700;line-height:1;color:var(--sc)}
+.jc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:grid;gap:6px;transition:border-color .15s,box-shadow .15s}
+.jc:hover{border-color:var(--indigo);box-shadow:0 6px 18px -12px rgba(79,70,229,.6)}
+.jc .jtop{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.jc .code{font-family:Anuphan,sans-serif;font-weight:700;color:var(--indigo);font-size:16px}
+.jc .t{font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jc.priv .t{font-style:italic;color:var(--mute)}
+.jc .m{font-size:15px;color:var(--mute)}
+.jc .pill{font-size:14px;padding:2px 10px}
+.qno{display:inline-block;background:var(--ybg);color:var(--y);font-weight:700;border-radius:6px;padding:0 8px;font-size:14px}
+.more{min-height:44px;border:2px dashed var(--line);border-radius:12px;background:none;color:var(--mute);font-weight:600;font-size:16px}
+.more:hover{border-color:var(--indigo);color:var(--indigo)}
+.col .none{color:var(--mute);font-size:16px;text-align:center;padding:18px 6px}
+.seg.view button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-4px;margin-right:6px}
+
+/* mascot */
+.mas{display:block;height:auto;user-select:none;-webkit-user-drag:none}
+.now .mas{width:auto;height:76px;margin:-6px 0 -10px;filter:drop-shadow(0 4px 8px rgba(30,27,75,.35))}
+.greet{display:flex;align-items:flex-end;gap:14px}
+.greet>div{flex:1}
+.greet .mas{height:118px;width:auto;margin-bottom:-6px}
+.tres.has-m{grid-template-columns:auto minmax(0,1fr);align-items:center}
+.tres.has-m>.mas{height:104px;width:auto;grid-row:span 4}
+.tres.has-m>*:not(.mas){grid-column:2}
+@media(max-width:640px){.tres.has-m{grid-template-columns:minmax(0,1fr)}.tres.has-m>.mas{height:84px;grid-row:auto}.tres.has-m>*:not(.mas){grid-column:1}}
+.guide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.15fr);gap:14px}
+@media(max-width:1000px){.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.guide{grid-template-columns:minmax(0,1fr)}}
+.gstep{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:4px}
+.gstep .mas{height:110px;width:auto;align-self:center;margin-bottom:6px}
+@media(max-width:560px){.gstep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center}.gstep .mas{height:90px;grid-row:span 3;margin:0}}
+.gstep .no{font-family:Anuphan,sans-serif;font-weight:700;color:var(--indigo);font-size:16px}
+.gstep h3{font-size:20px}
+.gstep p{margin:0;font-size:16px;color:var(--mute);line-height:1.45}
+.tips{background:var(--soft);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:start}
+.tips h3{font-size:20px}
+.tips ul{margin:4px 0 0;padding-left:20px;font-size:16px;line-height:1.5;grid-column:1/-1}
+.tips .mas{height:72px;width:auto;grid-row:1;grid-column:2;margin:-6px -4px 0 0}
+.portal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center}
+.portal .mas{height:110px;width:auto;grid-row:1/span 3;grid-column:2}
+.portal>*:not(.mas){grid-column:1}
+.portal .tag{justify-self:start}
+.page-h{display:flex;align-items:center;gap:16px}
+.page-h .mas{height:96px;width:auto;flex:none}
+.done-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.done-box .mas{height:110px;width:auto;grid-row:span 4}
+.done-box>*:not(.mas){grid-column:2}
+@media(max-width:520px){.done-box{grid-template-columns:minmax(0,1fr)}.done-box>*:not(.mas){grid-column:1}.done-box .mas{height:90px;grid-row:auto}}
+.empty .mas{height:120px;width:auto;margin:0 auto 10px}
+.lock .mas{height:140px;width:auto;margin:0 auto 10px}
+.rw-m{display:flex;justify-content:center}.rw-m .mas{height:110px;width:auto}
+@media(max-width:640px){.greet .mas{height:86px}.now .mas{height:60px}.portal .mas{height:84px}.page-h .mas{height:72px}}
+
+/* about */
+.about{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:24px}
+.about .cv{border:2px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:none;cursor:pointer}
+.about .cv img{width:100%;display:block}
+.about h2{font-size:24px;margin:0}
+.about .nick{color:var(--mute);font-size:17px}
+.edu{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.edu li{border-left:4px solid var(--indigo);padding:4px 0 4px 14px}
+.edu b{display:block;font-size:18px}
+.edu span{color:var(--mute);font-size:16px}
+.edu .yr{display:inline-block;font-size:14px;font-weight:700;color:var(--violet);margin-bottom:2px}
+.hon{display:inline-block;margin-top:4px;background:linear-gradient(90deg,#3B82F6,#8B5CF6);color:#fff;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700}
+@media (max-width:560px){.about{grid-template-columns:1fr}.about .cv{max-width:200px}}
+
+/* past works */
+.wk-chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.wk-chips button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.wk-chips button[aria-pressed=true]{border-color:var(--indigo);background:var(--indigo);color:#fff}
+.works{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;text-align:left;padding:0;font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.wk:hover{transform:translateY(-3px);border-color:var(--indigo);box-shadow:0 14px 30px -18px rgba(79,70,229,.6)}
+.wk .ph{position:relative;aspect-ratio:4/3;background:var(--soft);overflow:hidden}
+.wk .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 32%}
+.wk .cnt{position:absolute;right:10px;bottom:10px;background:rgba(15,23,42,.78);color:#fff;font-size:14px;font-weight:600;border-radius:999px;padding:2px 10px}
+.wk .bd{padding:14px 16px 16px;display:grid;gap:6px}
+.wk .ct{font-size:14px;font-weight:700;color:var(--violet)}
+.wk h3{font-size:20px;line-height:1.3}
+.wk .who{font-size:15px;color:var(--mute)}
+.wk p{margin:0;font-size:16px;line-height:1.5;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lb{display:grid;gap:12px}
+.lb .frame{background:var(--soft);border-radius:12px;overflow:auto;max-height:70vh;text-align:center}
+.lb .frame img{width:100%;max-width:794px;height:auto;display:block;margin:0 auto}
+.lb .nav{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lb .nav span{color:var(--mute);font-weight:600}
+
+@media(max-width:1100px){.logo img{height:40px;width:auto}.theme button{padding:0 11px}}
+@media(max-width:1200px){.snd .thl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.snd{padding:0 12px}}
+/* phone header */
+.swipe{display:none;margin:-6px 0 10px;font-size:15px;color:var(--mute)}
+@media(max-width:1000px){.swipe{display:block}}
+@media(max-width:640px){
+ .top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding-block:10px}
+ .top .spacer{display:none}
+ .logo img{height:38px}
+ .ctl{grid-column:2;grid-row:1;align-self:center;gap:6px}
+ .snd .thl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .snd{padding:0 11px;min-height:46px}
+ .theme .thl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .theme button{padding:0 10px}
+ .mode{grid-column:1;grid-row:2;justify-self:start;font-size:16px;padding:6px 12px}
+ .clock{grid-column:2;grid-row:2;align-self:center}
+ .clock .hrs{display:none}
+ .live .wrap{padding-block:10px}.now .t{font-size:19px}.live .note{font-size:15px}
+}
+/* portal picker */
+.portals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0 26px}
+@media(max-width:700px){.portals{grid-template-columns:minmax(0,1fr)}}
+.portal{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:22px;font:inherit;color:inherit;cursor:pointer}
+.portal[aria-pressed=true]{border-color:var(--indigo);box-shadow:0 0 0 4px light-dark(#E0E7FF,#26245a)}
+.portal .tag{display:inline-block;font-size:15px;font-weight:700;padding:2px 10px;border-radius:6px;background:var(--soft);color:var(--indigo);margin-bottom:8px}
+.portal p{margin:6px 0 0;color:var(--mute)}
+fieldset{border:0;padding:0;margin:0}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:2px solid var(--line);border-radius:10px;background:var(--card);font-weight:500;margin:0;cursor:pointer}
+.chip:has(input:checked){border-color:var(--indigo);background:var(--soft)}
+.form-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin-bottom:16px}
+.stamp{margin-top:18px;padding:14px 16px;border-radius:12px;background:var(--soft);font-size:17px}
+.stamp.warn{background:var(--obg)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:20px}
+@media(max-width:900px){.services{grid-template-columns:minmax(0,1fr)}}
+.svc{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px}
+.svc[aria-pressed=true]{border-color:var(--violet);box-shadow:0 0 0 4px light-dark(#EDE9FE,#2e2257)}
+.svc .price{font-family:Anuphan,sans-serif;font-size:28px;font-weight:700;color:var(--violet)}
+.svc ul{margin:4px 0 0;padding-left:20px;font-size:16px;color:var(--mute)}
+.done-box{border:2px solid var(--g);background:var(--gbg);border-radius:14px;padding:20px;margin-top:20px}
+.done-box .big{font-family:Anuphan,sans-serif;font-size:34px;font-weight:700;color:var(--g)}
+
+/* portfolio */
+.port{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.facts div{background:var(--soft);border-radius:10px;padding:8px 4px}
+.facts b{display:block;font-family:Anuphan,sans-serif;font-size:22px}
+.facts span{font-size:15px;color:var(--mute)}
+.stars{color:#F59E0B;letter-spacing:2px;font-size:20px}
+.quote{border-left:3px solid var(--violet);padding-left:12px;font-size:17px}
+.star-in{display:flex;gap:6px;flex-direction:row-reverse;justify-content:flex-end}
+.star-in input{position:absolute;opacity:0;width:1px;height:1px}
+.star-in label{font-size:40px;color:var(--line);cursor:pointer;margin:0;line-height:1;padding:2px}
+.star-in input:checked~label,.star-in label:hover,.star-in label:hover~label{color:#F59E0B}
+.star-in input:focus-visible+label{outline:3px solid var(--indigo)}
+
+/* admin */
+.adm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:820px){.adm-grid{grid-template-columns:minmax(0,1fr)}}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:16px}
+.seg button[aria-pressed=true].s-pending{border-color:var(--y);background:var(--ybg);color:var(--y)}
+.seg button[aria-pressed=true].s-doing{border-color:var(--b);background:var(--bbg);color:var(--b)}
+.seg button[aria-pressed=true].s-review{border-color:var(--o);background:var(--obg);color:var(--o)}
+.seg button[aria-pressed=true].s-done{border-color:var(--g);background:var(--gbg);color:var(--g)}
+.seg button[aria-pressed=true].m{border-color:var(--indigo);background:var(--soft);color:var(--indigo)}
+.ajob{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;gap:10px}
+.ajob .hd{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.audit{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.audit div{padding:10px 14px;border-bottom:1px solid var(--line);font-size:16px}
+.lock{max-width:560px;margin:30px auto;text-align:center}
+
+/* dialog */
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100vh - 40px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(15,23,42,.55)}
+.dl-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1}
+.dl-b{padding:20px 22px;display:grid;gap:20px}
+.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:6px 16px;font-size:17px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.lock-badge{display:inline-block;font-size:15px;font-weight:700;padding:2px 10px;border-radius:6px;background:var(--soft);color:var(--indigo)}
+.tl{display:grid;gap:12px;border-left:3px solid var(--line);padding-left:16px;margin-left:6px}
+.tl>div{position:relative}
+.tl>div::before{content:"";position:absolute;left:-24px;top:8px;width:13px;height:13px;border-radius:50%;background:var(--violet);border:2px solid var(--card)}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;z-index:50;max-width:calc(100vw - 32px)}
+footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:var(--mute)}
+/* rocket-cat tab transition */
+.flyby{--s:clamp(170px,min(30vw,36vh),380px);--h:calc(var(--s)*.906);--y:calc(48% - var(--h)/2);position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.flyby .rk{position:absolute;top:var(--y);left:0;width:var(--s);height:auto;transform:translateX(calc(var(--s)*-1.2));animation:fly .9s cubic-bezier(.45,.05,.3,1) forwards;filter:drop-shadow(0 12px 22px rgba(79,70,229,.4))}
+.flyby .tr{position:absolute;top:calc(var(--y) + var(--h)*.7);left:0;height:clamp(8px,calc(var(--s)*.06),20px);width:100vw;border-radius:999px;background:linear-gradient(90deg,transparent,#3B82F6 40%,#6366F1 70%,#8B5CF6);transform-origin:left;transform:scaleX(0);animation:trail .9s cubic-bezier(.45,.05,.3,1) forwards}
+.flyby .tr.b{top:calc(var(--y) + var(--h)*.52);height:clamp(5px,calc(var(--s)*.035),12px);opacity:.6;animation-delay:.05s}
+@keyframes fly{0%{transform:translateX(calc(var(--s)*-1.2)) translateY(4%) rotate(-6deg)}50%{transform:translateX(calc(50vw - var(--s)/2)) translateY(-4%) rotate(2deg)}100%{transform:translateX(calc(100vw + var(--s)*.2)) translateY(-10%) rotate(-4deg)}}
+@keyframes trail{0%{transform:scaleX(0);opacity:1}55%{transform:scaleX(1);opacity:.9}100%{transform:scaleX(1) translateX(100vw);opacity:0}}
+.page-in{animation:pagein .5s .18s both ease-out}
+@keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.flyby{display:none}}
+</style>
+<script>{const r=document.documentElement;try{const t=localStorage.getItem("atomconnect.theme");if(t==="light"||t==="dark")r.dataset.ui=t}catch(e){}const u=r.dataset.ui,t=r.dataset.theme;r.dataset.dark=u?u==="dark":t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#board" aria-label="ATOM connect หน้าแรก"><img class="d" src="logo-day.png" alt="ATOM connect" width="212" height="48"><img class="n" src="logo-night.png" alt="ATOM connect" width="212" height="48"></a>
+    <span class="spacer"></span>
+    <span id="mode" class="mode off"><i></i><span id="modeText">กำลังโหลด…</span></span>
+    <div class="ctl"><div class="theme" role="group" aria-label="โหมดสีหน้าเว็บ"><button type="button" id="dayBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="thl">กลางวัน</span></button><button type="button" id="nightBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="thl">กลางคืน</span></button></div><button type="button" class="snd" id="sndBtn" aria-pressed="true" title="เปิด/ปิดเสียง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="thl" id="sndTxt">เสียงเปิด</span></button></div>
+    <div class="clock"><b id="clock">--:--</b><span class="hrs"><br>รันงาน จันทร์–ศุกร์ 09:00–16:00 น.</span></div>
+  </div>
+</header>
+<div class="live">
+  <div class="wrap">
+    <div class="now">
+      <img class="mas" id="nowM" src="mascot/m-laptop-check.webp" alt="" width="76" height="76">
+      <div>
+        <div class="lab">กำลังทำอยู่ในขณะนี้</div>
+        <div class="t" id="nowT">ยังไม่ได้ระบุงาน</div>
+      </div>
+    </div>
+    <div class="note" id="liveNote"></div>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="เมนูหลัก">
+  <div class="wrap">
+    <a href="#board" data-tab="board">หน้าแรก</a>
+    <a href="#order" data-tab="order">สั่งงานใหม่</a>
+    <a href="#portfolio" data-tab="portfolio">ผลงาน &amp; รีวิว</a>
+    <a href="#admin" data-tab="admin">จัดการระบบ</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div id="sysBanner"></div>
+
+  <!-- TAB 1: HOME -->
+  <section id="tab-board">
+    <div class="hero">
+      <div>
+        <div class="greet"><div><p class="hi" id="hi">สวัสดีครับ</p>
+        <h1>วันนี้ให้ช่วยงานอะไรดีครับ</h1></div><img class="mas" src="mascot/m-wave.webp" alt="" width="118" height="118"></div>
+        <form class="track" id="trackForm" novalidate>
+      <label for="trackQ"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>ติดตามงาน</label>
+      <input id="trackQ" type="search" inputmode="text" autocomplete="off" placeholder="ใส่รหัสงาน เช่น ATM-103 หรือแค่ 103">
+      <button class="btn pri" type="submit">ดูสถานะ</button>
+      <div id="trackOut"></div>
+    </form>
+        <div class="acts">
+          <button type="button" class="act pri" data-go="org"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>ส่งงาน GE KKU</b><span>ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
+          <button type="button" class="act" data-go="free"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span><b>จ้างงานฟรีแลนซ์</b><span>โปสเตอร์ · วิดีโอ · สื่อการสอน</span></span></button>
+          <button type="button" class="act" data-go="queue"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span><b>ดูคิวทั้งหมด</b><span>ค้นหา กรองตามหมวด/สถานะ</span></span></button>
+          <button type="button" class="act" data-go="portfolio"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span><b>ผลงาน &amp; รีวิว</b><span>ดูงานที่เสร็จ ให้คะแนน</span></span></button>
+        </div>
+      </div>
+      <aside class="card today" id="today" aria-live="polite"></aside>
+    </div>
+
+
+    <div class="sec-h" id="queueHead">
+      <div><h2>คิวงานตอนนี้</h2><p>งานด่วนขึ้นก่อนเสมอ กดที่การ์ดเพื่อดูบรีฟและประวัติการแก้ไข</p></div>
+      <div class="seg view" role="group" aria-label="มุมมอง"><button type="button" class="m" id="vPipe" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>กระดาน</button><button type="button" class="m" id="vList" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>รายการ</button></div>
+    </div>
+    <p class="swipe">ปัดซ้าย–ขวาเพื่อดูสถานะอื่น</p>
+    <div class="pipe" id="pipe"></div>
+    <div id="listView" hidden>
+      <div class="filters">
+        <div><label for="q">ค้นหา</label><input id="q" type="search" placeholder="รหัสงาน เช่น ATM-101 หรือชื่องาน" autocomplete="off"></div>
+        <div><label for="fCat">หมวดหมู่</label><select id="fCat"><option value="">ทุกหมวด</option><option value="pr">ประชาสัมพันธ์</option><option value="acad">นักวิชาการศึกษา</option><option value="free">งานส่วนตัว / ฟรีแลนซ์</option></select></div>
+        <div><label for="fSt">สถานะ</label><select id="fSt"><option value="">ทุกสถานะ</option><option value="pending">รอดำเนินการ</option><option value="doing">กำลังทำ</option><option value="review">รอตรวจ</option><option value="done">เสร็จสิ้น</option></select></div>
+      </div>
+      <div class="rows" id="rows"></div>
+    </div>
+
+    <div class="sec-h"><div><h2>ใช้งานง่ายใน 3 ขั้น</h2><p>ครั้งแรกที่ใช้ อ่านตรงนี้ก่อนได้เลย</p></div></div>
+    <div class="guide">
+      <div class="gstep"><img class="mas" src="mascot/m-checklist.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 1</span><h3>กรอกบรีฟให้ครบ</h3><p>กด "ส่งงาน" เลือกประเภทงาน แนบลิงก์ไฟล์และวันใช้งานจริง</p></div>
+      <div class="gstep"><img class="mas" src="mascot/m-study.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 2</span><h3>ได้รหัส ติดตามได้ตลอด</h3><p>จดรหัส ATM-xxx ไว้ ใส่ในช่องด้านบนเพื่อดูว่างานถึงขั้นไหน</p></div>
+      <div class="gstep"><img class="mas" src="mascot/m-rocket.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 3</span><h3>รับไฟล์ แล้วให้รีวิว</h3><p>ขอแก้ผ่านระบบได้ทุกครั้ง พอเสร็จแล้วช่วยให้ดาวและความเห็น</p></div>
+      <div class="tips"><h3>เคล็ดลับให้งานเสร็จไว</h3><img class="mas" src="mascot/m-idea.webp" alt="" loading="lazy" width="72" height="72">
+        <ul><li>ส่งตัวอย่างงานที่ชอบมาด้วย ช่วยลดรอบแก้</li><li>ส่งก่อนวันใช้จริงอย่างน้อย 3 วันทำการ</li><li>"ด่วนมาก" ใช้เมื่อจำเป็นจริง ต้องระบุเหตุผล</li><li>ขอแก้ผ่านปุ่มในระบบ งานจะไม่ตกหล่น</li></ul></div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="tab-order" hidden>
+    <div class="page-h"><img class="mas" src="mascot/m-checklist.webp" alt="" width="96" height="96"><div><h1>สั่งงานใหม่</h1>
+    <p class="muted" style="margin:6px 0 0">เลือกประเภทงานก่อน แล้วกรอกบรีฟให้ครบ บรีฟจะถูกล็อกเป็นเวอร์ชัน 1.0 ทันทีที่ส่ง</p></div></div>
+    <div class="portals">
+      <button type="button" class="portal" id="pickOrg" aria-pressed="true">
+        <span class="tag">โซน A</span>
+        <h3>งานในองค์กร GE KKU</h3>
+        <p>งานประชาสัมพันธ์ และงานนักวิชาการศึกษา ยืนยันตัวตนด้วยอีเมล @kku.ac.th</p>
+        <img class="mas" src="mascot/m-study.webp" alt="" width="110" height="110">
+      </button>
+      <button type="button" class="portal" id="pickFree" aria-pressed="false">
+        <span class="tag">โซน B</span>
+        <h3>งานส่วนตัว / ฟรีแลนซ์</h3>
+        <p>เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE</p>
+        <img class="mas" src="mascot/m-video.webp" alt="" width="110" height="110">
+      </button>
+    </div>
+
+    <form id="orgForm" class="card" novalidate>
+      <div class="form-head"><h2>ใบสั่งงาน GE KKU</h2><span class="muted small">ช่องที่มี <span style="color:var(--r)">*</span> ต้องกรอก</span></div>
+      <h3 style="margin-bottom:12px">ผู้สั่งงาน</h3>
+      <div class="grid2">
+        <div><label for="oEmail">อีเมลมหาวิทยาลัย <span class="req">*</span></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="ชื่อ@kku.ac.th"><div class="err" id="oEmailErr" hidden>ต้องเป็นอีเมล @kku.ac.th เท่านั้น</div></div>
+        <div><label for="oName">ชื่อ–สกุล <span class="req">*</span></label><input id="oName" autocomplete="name"></div>
+        <div><label for="oPos">ตำแหน่ง <span class="req">*</span></label><input id="oPos" placeholder="เช่น อาจารย์ / เจ้าหน้าที่บริหารงานทั่วไป"></div>
+        <div><label for="oDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="oDept" placeholder="เช่น ฝ่ายวิชาการ"></div>
+        <div class="full"><label for="oContact">ช่องทางติดต่อกลับ <span class="req">*</span></label><input id="oContact" placeholder="เบอร์ภายใน / มือถือ / LINE ID"></div>
+      </div>
+
+      <h3 style="margin:26px 0 12px">ประเภทงาน</h3>
+      <div class="chips" role="radiogroup" aria-label="ประเภทงาน">
+        <label class="chip"><input type="radio" name="oCat" id="oCatPr" value="pr" checked> งานประชาสัมพันธ์ (PR &amp; Media)</label>
+        <label class="chip"><input type="radio" name="oCat" id="oCatAc" value="acad"> งานนักวิชาการศึกษา (Academic)</label>
+      </div>
+
+      <div id="prFields" class="grid2" style="margin-top:18px">
+        <div class="full"><label for="prHead">ข้อความพาดหัว <span class="req">*</span></label><input id="prHead" placeholder="เช่น เปิดรับสมัครกิจกรรม GE Challenge 2027"></div>
+        <div class="full"><label for="prDetail">รายละเอียด <span class="req">*</span></label><textarea id="prDetail" placeholder="ข้อความที่ต้องใส่ วัน เวลา สถานที่ โลโก้ที่ต้องมี โทนที่ต้องการ"></textarea></div>
+        <fieldset class="full"><legend>ขนาด / แพลตฟอร์ม <span class="req" style="color:var(--r)">*</span></legend>
+          <div class="chips" id="prPlat"></div>
+          <input id="prSizeOther" style="margin-top:10px" placeholder="ขนาดหรือแพลตฟอร์มอื่น ๆ (ถ้ามี)">
+        </fieldset>
+        <div><label for="prLink">ลิงก์ไฟล์แนบ (Google Drive)</label><input id="prLink" type="url" placeholder="https://drive.google.com/…"></div>
+        <div><label for="prDate">วันเผยแพร่จริง <span class="req">*</span></label><input id="prDate" type="date"></div>
+      </div>
+
+      <div id="acFields" class="grid2" style="margin-top:18px" hidden>
+        <div class="full"><label for="acCourse">รหัสวิชา / ชื่อโครงการ <span class="req">*</span></label><input id="acCourse" placeholder="เช่น GE 000 101 หรือ โครงการพัฒนาสื่อการสอน"></div>
+        <div><label for="acType">ประเภทงาน <span class="req">*</span></label><select id="acType"><option value="">— เลือก —</option><option>สื่อการสอน</option><option>เอกสาร</option><option>รายงาน</option><option>จัดข้อมูล</option><option>อื่น ๆ</option></select></div>
+        <div><label for="acDate">กำหนดใช้งาน <span class="req">*</span></label><input id="acDate" type="date"></div>
+        <div class="full"><label for="acDetail">รายละเอียดงาน <span class="req">*</span></label><textarea id="acDetail" placeholder="ต้องการอะไร ใช้กับใคร จำนวนเท่าไร"></textarea></div>
+        <div class="full"><label for="acLink">ลิงก์ไฟล์ต้นฉบับ</label><input id="acLink" type="url" placeholder="https://drive.google.com/…"></div>
+      </div>
+
+      <div class="grid2" style="margin-top:18px">
+        <div><label for="oUrg">ความด่วน <span class="req">*</span></label><select id="oUrg"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option><option value="very">ด่วนมาก</option></select></div>
+        <div id="oWhyWrap" hidden><label for="oWhy">เหตุผลที่ต้องด่วน / เดดไลน์จริง <span class="req">*</span></label><input id="oWhy" placeholder="เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น."></div>
+      </div>
+      <div class="stamp" id="oStamp"></div>
+      <div class="err" id="oErr" hidden></div>
+      <div class="actions"><button class="btn pri" type="submit" id="oSubmit">ส่งใบสั่งงาน</button><button class="btn" type="reset">ล้างฟอร์ม</button></div>
+      <div id="oDone"></div>
+    </form>
+
+    <form id="freeForm" class="card" novalidate hidden>
+      <div class="form-head"><h2>งานส่วนตัว / ฟรีแลนซ์</h2><span class="muted small">เลือกแพ็กเกจ แล้วกรอกรายละเอียด</span></div>
+      <div class="services" id="services" role="radiogroup" aria-label="แพ็กเกจบริการ"></div>
+      <p class="hint" style="margin:-8px 0 18px">ราคาในการ์ดเป็นราคาตัวอย่าง ปรับได้ในโค้ดส่วน SERVICES</p>
+      <div class="grid2">
+        <div><label for="fName">ชื่อผู้ติดต่อ <span class="req">*</span></label><input id="fName" autocomplete="name"></div>
+        <div><label for="fEmail">อีเมล</label><input id="fEmail" type="email" autocomplete="email"></div>
+        <div><label for="fPhone">เบอร์โทร</label><input id="fPhone" type="tel" autocomplete="tel"></div>
+        <div><label for="fLine">LINE ID</label><input id="fLine"></div>
+        <div class="full hint" style="margin-top:-8px">กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง</div>
+        <div class="full"><label for="fDetail">รายละเอียดงาน <span class="req">*</span></label><textarea id="fDetail" placeholder="อยากได้งานแบบไหน ใช้ที่ไหน มีตัวอย่างที่ชอบไหม"></textarea></div>
+        <div><label for="fLink">ลิงก์ไฟล์อ้างอิง</label><input id="fLink" type="url" placeholder="https://"></div>
+        <div><label for="fDue">อยากได้งานภายใน</label><input id="fDue" type="date"></div>
+        <div><label for="fBudget">งบประมาณ (บาท)</label><input id="fBudget" inputmode="numeric"></div>
+      </div>
+      <div class="stamp" id="fStamp"></div>
+      <div class="err" id="fErr" hidden></div>
+      <div class="actions"><button class="btn pri" type="submit" id="fSubmit">ส่งคำขอจ้างงาน</button><button class="btn" type="reset">ล้างฟอร์ม</button></div>
+      <div id="fDone"></div>
+    </form>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="tab-portfolio" hidden>
+    <div class="page-h" style="margin-bottom:18px"><img class="mas" src="mascot/m-present.webp" alt="" width="96" height="96"><div><h1>คลังผลงาน &amp; รีวิว</h1>
+    <p class="muted" style="margin:6px 0 0">งานที่เสร็จแล้ว พร้อมเวลาที่ใช้ จำนวนครั้งที่แก้ และคะแนนจากผู้สั่งงาน</p></div></div>
+    <section class="about" aria-labelledby="aboutH">
+      <button type="button" class="cv" id="cvBtn" aria-label="ดูเรซูเม่ฉบับเต็ม"><img src="works/resume.webp" alt="เรซูเม่ ดลกมล กาญจนางกูร" loading="lazy"></button>
+      <div>
+        <h2 id="aboutH">ดลกมล กาญจนางกูร</h2>
+        <div class="nick">อะตอม · Educational Technology · STEM Education · Learning Innovation</div>
+        <ul class="edu">
+          <li><span class="yr">2568 – ปัจจุบัน</span><b>ศึกษาศาสตรมหาบัณฑิต (ศษ.ม.) สาขาวิชานวัตกรรม เทคโนโลยี และวิทยาการเรียนรู้</b><span>คณะศึกษาศาสตร์ มหาวิทยาลัยขอนแก่น · กำลังศึกษา</span></li>
+          <li><span class="yr">สำเร็จการศึกษา 2568</span><b>วิทยาศาสตรบัณฑิต (วท.บ.) สาขาเวชนิทัศน์</b><span>คณะแพทยศาสตร์ มหาวิทยาลัยขอนแก่น</span><br><span class="hon">เกียรตินิยมอันดับ 2</span></li>
+        </ul>
+        <p class="muted" style="margin:12px 0 0;font-size:16px">กดที่ภาพเพื่อดูเรซูเม่ฉบับเต็ม (ซ่อนข้อมูลติดต่อส่วนตัวไว้แล้ว)</p>
+      </div>
+    </section>
+
+    <div class="sec-h" style="margin-top:8px"><div><h2>ผลงานที่ผ่านมา</h2><p>งานวิดีโอ Motion Graphics กราฟิก ภาพประกอบ และบอร์ดเกม กดที่การ์ดเพื่อดูทุกหน้า</p></div></div>
+    <div class="wk-chips" id="wkChips" role="group" aria-label="กรองตามประเภทผลงาน"></div>
+    <div class="works" id="works"></div>
+
+    <div class="sec-h"><div><h2>งานที่เสร็จผ่าน ATOM connect</h2><p>สรุปเวลาที่ใช้ จำนวนครั้งที่แก้ และรีวิวจากผู้สั่งงาน</p></div></div>
+    <div id="portStats"></div>
+    <div class="port" id="port"></div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="tab-admin" hidden>
+    <div id="adminLock" class="card lock" hidden>
+      <img class="mas" src="mascot/m-desk.webp" alt="" width="140" height="140">
+      <h2>สำหรับแอดมินเท่านั้น</h2>
+      <p class="muted">หน้านี้เปิดได้เฉพาะเจ้าของระบบ ใส่รหัสผ่านแอดมินเพื่อเข้าใช้</p>
+      <form id="loginForm" style="display:grid;gap:10px;max-width:360px;margin:14px auto 0;text-align:left">
+        <label for="adminKey">รหัสผ่านแอดมิน</label>
+        <input id="adminKey" type="password" autocomplete="current-password" required>
+        <button class="btn pri" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
+        <p class="err" id="loginErr" role="alert" hidden></p>
+      </form>
+    </div>
+    <div id="adminBody" hidden>
+      <div class="form-head"><h1>จัดการระบบ &amp; หลักฐาน</h1>
+        <div class="actions" style="margin:0"><button class="btn pri" id="csvBtn" type="button">Export CSV</button><button class="btn" id="csvCopy" type="button">คัดลอก CSV</button><button class="btn" id="logoutBtn" type="button" hidden>ออกจากระบบ</button></div>
+      </div>
+      <div class="adm-grid">
+        <div class="card">
+          <h3 style="margin-bottom:12px">สถานะของฉันตอนนี้</h3>
+          <div class="seg" id="modeSeg"></div>
+          <p class="hint">นอกเวลา 16:00–09:00 น. และเสาร์–อาทิตย์ ระบบขึ้น "นอกเวลารับงาน" ให้อัตโนมัติ</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px">กำลังทำอยู่ & โควตา</h3>
+          <label for="nowSel">งานที่กำลังทำ</label>
+          <select id="nowSel"></select>
+          <div style="display:flex;gap:12px;align-items:end;margin-top:12px">
+            <div style="flex:1"><label for="quota">โควตาคิวต่อวัน</label><input id="quota" type="number" min="1" max="50"></div>
+            <button class="btn" id="quotaSave" type="button">บันทึก</button>
+          </div>
+        </div>
+      </div>
+      <div class="card" id="notifyCard" hidden style="margin-bottom:22px">
+        <h3 style="margin-bottom:6px">อีเมลแจ้งเตือนงานใหม่</h3>
+        <p class="hint" style="margin:0 0 12px">เมื่อมีคนส่งงาน ระบบจะส่งอีเมลไปที่อีเมลนี้ทันที ใส่ได้สูงสุด 3 อีเมล คั่นด้วยเครื่องหมายจุลภาค ( , )</p>
+        <label for="notifyEmail">ส่งแจ้งเตือนไปที่</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <input id="notifyEmail" type="text" inputmode="email" autocomplete="off" style="flex:1;min-width:240px" placeholder="ชื่อ@gmail.com">
+          <button class="btn pri" id="notifySave" type="button">บันทึกอีเมล</button>
+          <button class="btn" id="notifyTest" type="button">ส่งอีเมลทดสอบ</button>
+        </div>
+        <p class="err" id="notifyErr" role="alert" hidden></p>
+      </div>
+      <h2 style="margin-bottom:12px">งานทั้งหมด</h2>
+      <div class="filters" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+        <div><label for="aq">ค้นหา</label><input id="aq" type="search" placeholder="รหัสงาน ชื่องาน ผู้สั่ง"></div>
+        <div><label for="aSt">สถานะ</label><select id="aSt"><option value="open">ยังไม่เสร็จ</option><option value="">ทั้งหมด</option><option value="done">เสร็จสิ้น</option></select></div>
+      </div>
+      <div class="rows" id="ajobs"></div>
+      <h2 style="margin:30px 0 12px">บันทึกการทำงาน (Audit Log)</h2>
+      <div class="audit" id="audit"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">ATOM connect · ศูนย์รับบรีฟและคิวงาน งานประชาสัมพันธ์ &amp; งานนักวิชาการศึกษา หมวดวิชาศึกษาทั่วไป มหาวิทยาลัยขอนแก่น</div></footer>
+
+<dialog id="dlg"><div class="dl-h"><div id="dlgHead"></div><button class="btn sm" type="button" id="dlgX" aria-label="ปิด">ปิด</button></div><div class="dl-b" id="dlgBody"></div></dialog>
+<textarea id="csvOut" hidden aria-hidden="true"></textarea>
+
+<script src="config.js"></script>
+<script>
+{
+/* ---------- config ---------- */
+const SERVICES=[
+  {k:'poster',name:'ออกแบบโปสเตอร์ / อินโฟกราฟิก',price:800,days:3,revs:2,inc:['ไฟล์ PNG/PDF พร้อมพิมพ์','ขนาดตามแพลตฟอร์มที่ใช้']},
+  {k:'video',name:'ตัดต่อวิดีโอ',price:1500,days:5,revs:2,inc:['ความยาวไม่เกิน 3 นาที','ใส่ซับไตเติลและเพลงประกอบ']},
+  {k:'teach',name:'สื่อการสอน / บอร์ดเกม',price:2500,days:7,revs:3,inc:['ออกแบบกติกาและอาร์ตเวิร์ก','ไฟล์พร้อมพิมพ์']}
+];
+const PLATFORMS=['โปสเตอร์ A3','โปสเตอร์ A4','FB Post','IG Post','วิดีโอ Reels / TikTok','แบนเนอร์เว็บ','ป้าย Roll-up'];
+const ST={pending:'รอดำเนินการ',doing:'กำลังทำ',review:'รอตรวจ',done:'เสร็จสิ้น'};
+const ST_ORDER=['pending','doing','review','done'];
+const CAT={pr:'ประชาสัมพันธ์',acad:'นักวิชาการศึกษา',free:'งานส่วนตัว / ฟรีแลนซ์'};
+const URG={very:'ด่วนมาก',urgent:'ด่วน',normal:'ปกติ'};
+const URG_RANK={very:0,urgent:1,normal:2};
+const MODES={online:'กำลังรันงาน (Online)',meeting:'ติดประชุม',shoot:'ออกถ่ายงาน'};
+const HOUR=3600e3,DAY=24*HOUR,TZ=7*HOUR;
+
+/* ---------- state ---------- */
+const S={jobs:[],reviews:[],briefs:{},audit:[],state:{mode:'online',now:'',quota:5}};
+let DB=null,LIVE=false,CAN_EDIT=false,DEMO=false,LOADED=false;
+const API=String(window.ATOM_API||'').trim();
+let AKEY='';try{AKEY=localStorage.getItem('atomconnect.adminKey')||''}catch(e){}
+async function call(body){
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(AKEY?{...body,key:AKEY}:body)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j;
+}
+
+/* ---------- helpers ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const url=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
+const link=(u,t)=>url(u)?`<a href="${esc(url(u))}" target="_blank" rel="noopener">${esc(t||'เปิดลิงก์')}</a>`:'';
+const fmt=t=>t?new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})+' น.':'–';
+const fmtD=d=>{if(!d)return'–';const [y,m,dd]=String(d).split('-').map(Number);if(!y)return esc(d);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const isKku=e=>/^[^\s@]+@kku\.ac\.th$/i.test(String(e||'').trim());
+function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)}
+
+/* Bangkok time (UTC+7, no DST) */
+const bk=t=>new Date(t+TZ);
+const dayKey=t=>bk(t).toISOString().slice(0,10);
+const isWorkday=t=>{const w=bk(t).getUTCDay();return w>=1&&w<=5};
+const mins=t=>{const d=bk(t);return d.getUTCHours()*60+d.getUTCMinutes()};
+const inHours=t=>isWorkday(t)&&mins(t)>=540&&mins(t)<960;
+const at9=t=>{const d=bk(t);d.setUTCHours(9,0,0,0);return d.getTime()-TZ};
+function nextOpen(t){ if(inHours(t))return t; let s=at9(t); if(isWorkday(t)&&mins(t)<540)return s; do{s+=DAY}while(!isWorkday(s)); return s }
+function nextWorkday9(t){let s=at9(t);do{s+=DAY}while(!isWorkday(s));return s}
+function plan(now=Date.now()){
+  let start=nextOpen(now),off=start!==now,full=false;
+  const q=+S.state.quota||5;
+  for(let i=0;i<30;i++){const k=dayKey(start);const n=S.jobs.filter(j=>j.queueDay===k).length;if(n<q)break;full=true;start=nextWorkday9(start)}
+  return {start,off,full,day:dayKey(start)};
+}
+
+/* ---------- data layer ---------- */
+const LS='atomconnect.demo.v1';
+function saveLocal(){if(!DEMO)return;try{localStorage.setItem(LS,JSON.stringify({jobs:S.jobs,reviews:S.reviews,briefs:S.briefs,audit:S.audit,state:S.state}))}catch(e){}}
+async function put(col,id,data){
+  if(DB){await DB.doc(col+'/'+id).set(data);return}
+  if(API){const r=await call({a:'put',col,id,data});data=r.doc||data;setTimeout(pull,1500)}
+  if(col==='jobs'){const i=S.jobs.findIndex(j=>j.id===id);i<0?S.jobs.push(data):S.jobs[i]=data}
+  else if(col==='reviews')S.reviews.push(data);
+  else if(col==='briefs')S.briefs[id]=data;
+  else if(col==='audit')S.audit.push(data);
+  else if(col==='meta')S.state=data;
+  saveLocal();render();return data;
+}
+async function patchJob(job,patch){
+  const next={...job,...patch};
+  if(DB){await DB.doc('jobs/'+job.id).set(next);return}
+  return put('jobs',job.id,next);
+}
+async function log(action,job,detail,who){
+  const id=uid();
+  try{await put('audit',id,{id,at:Date.now(),action,code:job?job.code:'',detail:detail||'',who:who||''})}catch(e){}
+}
+
+/* ---------- sample data for preview mode ---------- */
+function sample(){
+  const now=Date.now(),d=n=>now-n*DAY;
+  const mk=(num,o)=>({id:'s'+num,num,code:'ATM-'+num,revs:[],files:[],urgency:'normal',createdAt:d(5),receivedAt:d(5),queueDay:dayKey(d(5)),...o});
+  S.jobs=[
+    mk(101,{portal:'org',cat:'pr',title:'โปสเตอร์รับสมัคร GE Challenge 2027',requester:'อ.สมศรี ใจดี',dept:'ฝ่ายวิชาการ',pub:{detail:'โปสเตอร์ A3 + FB Post โทนสดใส ใส่ QR สมัคร',platform:'โปสเตอร์ A3, FB Post',date:'2027-01-05'},status:'done',createdAt:d(12),receivedAt:d(12),doneAt:d(9),
+      revs:[{n:1,by:'อ.สมศรี ใจดี',at:d(10),note:'ขอขยายโลโก้มหาวิทยาลัย และเปลี่ยนวันปิดรับสมัคร',src:'requester'}],
+      files:[{label:'Draft 1',link:'https://drive.google.com/',at:d(11)},{label:'Draft 2',link:'https://drive.google.com/',at:d(10)},{label:'Final',link:'https://drive.google.com/',at:d(9)}]}),
+    mk(102,{portal:'org',cat:'acad',title:'GE 000 102 · สไลด์สื่อการสอนบทที่ 3',requester:'ผศ.วิชัย สอนดี',dept:'กลุ่มวิชาภาษา',pub:{detail:'จัดรูปแบบสไลด์ 25 หน้า ให้เป็นธีมเดียวกัน',platform:'สื่อการสอน',date:'2027-01-08'},status:'doing',urgency:'urgent',createdAt:d(3),receivedAt:d(3),
+      revs:[],files:[{label:'Draft 1',link:'https://drive.google.com/',at:d(1)}]}),
+    mk(103,{portal:'org',cat:'pr',title:'Reels ประมวลภาพกิจกรรมปีใหม่',requester:'คุณกานดา มีสุข',dept:'งานกิจการนักศึกษา',pub:{detail:'วิดีโอแนวตั้ง 45 วินาที ใส่เพลงไม่ติดลิขสิทธิ์',platform:'วิดีโอ Reels / TikTok',date:'2026-12-26'},status:'pending',urgency:'very',urgentReason:'ต้องลงเพจก่อนวันหยุดยาว 26 ธ.ค.',createdAt:d(1),receivedAt:d(1)}),
+    mk(104,{portal:'free',freeNo:4,cat:'free',status:'review',createdAt:d(4),receivedAt:d(4),revs:[{n:1,by:'ลูกค้า',at:d(2),note:'ปรับสีพื้นหลัง',src:'requester'}]}),
+    mk(105,{portal:'org',cat:'acad',title:'รายงานผลประเมินรายวิชา ภาคต้น 2569',requester:'คุณประภา รักงาน',dept:'งานประกันคุณภาพ',pub:{detail:'สรุปผลประเมินเป็นตารางและกราฟ',platform:'รายงาน',date:'2027-01-15'},status:'review',createdAt:d(6),receivedAt:d(6)}),
+    mk(106,{portal:'org',cat:'pr',title:'อินโฟกราฟิกขั้นตอนลงทะเบียนเรียน GE',requester:'อ.สมศรี ใจดี',dept:'ฝ่ายวิชาการ',pub:{detail:'อินโฟกราฟิก 5 ขั้นตอน IG Post',platform:'IG Post',date:'2026-12-20'},status:'done',createdAt:d(15),receivedAt:d(15),doneAt:d(13),files:[{label:'Final',link:'https://drive.google.com/',at:d(13)}]}),
+    mk(107,{portal:'free',freeNo:5,cat:'free',status:'pending',createdAt:d(0.2),receivedAt:d(0.2)})
+  ];
+  S.reviews=[{id:'r1',jobId:'s101',code:'ATM-101',stars:5,text:'งานเร็วมาก แก้ไขตามที่ขอครบ ตัวอักษรอ่านง่าย',name:'อ.สมศรี',at:d(8)},{id:'r2',jobId:'s106',code:'ATM-106',stars:4,text:'สวย เข้าใจง่าย นักศึกษาชอบ',name:'ฝ่ายวิชาการ',at:d(12)}];
+  S.state={mode:'online',now:'ATM-102',quota:5};
+  S.audit=[{id:'a1',at:d(1),action:'รับงานใหม่',code:'ATM-103',detail:'ด่วนมาก',who:'คุณกานดา มีสุข'}];
+}
+
+/* ---------- header ---------- */
+function renderHeader(){
+  const t=Date.now(),open=inHours(t),m=$('mode');
+  const d=bk(t);$('clock').textContent=d.toISOString().slice(11,16)+' น.';
+  if(!open){m.className='mode off';$('modeText').textContent='นอกเวลารับงาน'}
+  else if(S.state.mode==='online'){m.className='mode on';$('modeText').textContent=MODES.online}
+  else{m.className='mode away';$('modeText').textContent=MODES[S.state.mode]||MODES.meeting}
+  const j=S.jobs.find(x=>x.code===S.state.now);
+  $('nowT').innerHTML=j?`${esc(j.code)} · ${esc(pubTitle(j))}<span class="c">${esc(CAT[j.cat]||'')}</span>`:(S.state.now&&!j?esc(S.state.now):'ยังไม่ได้ระบุงาน');
+  const mm=!open?'sleep':S.state.mode==='meeting'?'chat':S.state.mode==='shoot'?'camera':'laptop-check';
+  if(!$('nowM').src.endsWith('m-'+mm+'.webp'))$('nowM').src='mascot/m-'+mm+'.webp';
+  $('liveNote').textContent=open?'ส่งงานตอนนี้ เข้าคิวทันที':`ส่งบรีฟทิ้งไว้ได้ ระบบรับเข้าวัน${new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short'})} 09:00 น.`;
+}
+
+/* ---------- board ---------- */
+const pubTitle=j=>j.portal==='free'?`คิวงานส่วนตัว #${String(j.freeNo||0).padStart(2,'0')}`:(j.title||'');
+const sortJobs=a=>a.slice().sort((x,y)=>(x.status==='done')-(y.status==='done')||URG_RANK[x.urgency]-URG_RANK[y.urgency]||(x.receivedAt||0)-(y.receivedAt||0));
+let view='pipe';
+const queuePos=j=>{const p=sortJobs(S.jobs.filter(x=>x.status==='pending'));const i=p.findIndex(x=>x.id===j.id);return i<0?0:i+1};
+const ago=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
+function renderBoard(){
+  const h=bk(Date.now()).getUTCHours();
+  $('hi').textContent=h<12?'สวัสดีตอนเช้าครับ':h<17?'สวัสดีตอนบ่ายครับ':'สวัสดีตอนเย็นครับ';
+  /* today card */
+  const t=Date.now(),open=inHours(t),day=dayKey(nextOpen(t)),q=+S.state.quota||5;
+  const used=S.jobs.filter(j=>j.queueDay===day).length,left=Math.max(0,q-used),full=left===0;
+  const label=open?'คิววันนี้':'คิววัน'+new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'});
+  const active=S.jobs.filter(j=>j.status!=='done'),very=active.filter(j=>j.urgency==='very').length;
+  const done=S.jobs.filter(j=>j.status==='done'&&j.doneAt),avgD=done.length?done.reduce((s,j)=>s+(j.doneAt-(j.receivedAt||j.createdAt)),0)/done.length/DAY:0;
+  $('today').innerHTML=`<h2>${label}</h2>
+    <div class="big">${Math.min(used,q)}<small> / ${q} งาน</small></div>
+    <div class="cap${full?' full':''}" aria-hidden="true">${Array.from({length:q},(_,i)=>`<i class="${i<used?'on':''}"></i>`).join('')}</div>
+    <div class="cap-t ${full?'full':'ok'}">${full?'คิวเต็มแล้ว งานใหม่จะเริ่มวันทำการถัดไป':`รับงานเพิ่มได้อีก ${left} งาน`}</div>
+    <div class="tstats"><div class="${very?'red':''}"><b>${very}</b>งานด่วนมากในคิว</div><div><b>${done.length?(avgD<1?'< 1':avgD.toFixed(1)):'–'}</b>วัน เฉลี่ยต่องาน</div></div>`;
+  if(!LOADED){$('pipe').innerHTML='<div class="empty" style="grid-column:1/-1">กำลังโหลดคิวงาน…</div>';$('rows').innerHTML='';return}
+  if(!S.jobs.length){$('pipe').innerHTML='<div class="empty" style="grid-column:1/-1"><img class="mas" src="mascot/m-box.webp" alt="">ยังไม่มีงานในคิว เป็นคนแรกที่ส่งบรีฟได้เลย</div>';$('rows').innerHTML='';return}
+  /* pipeline */
+  const sorted=sortJobs(S.jobs);
+  $('pipe').innerHTML=ST_ORDER.map(s=>{
+    let list=sorted.filter(j=>j.status===s);if(s==='done')list=list.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+    const max=s==='done'?3:4,show=list.slice(0,max);
+    return `<div class="col c-${s}"><div class="col-h"><i></i><b>${ST[s]}</b><span class="n">${list.length}</span></div>
+      ${show.map(j=>jobCard(j,s)).join('')||`<div class="none">${s==='pending'?'ไม่มีงานรอคิว':s==='doing'?'ยังไม่มีงานที่กำลังทำ':s==='review'?'ไม่มีงานรอตรวจ':'ยังไม่มีงานเสร็จ'}</div>`}
+      ${list.length>max?`<button type="button" class="more" data-more="${s}">ดูอีก ${list.length-max} งาน</button>`:''}</div>`}).join('');
+  /* list view */
+  const qq=$('q').value.trim().toLowerCase(),fc=$('fCat').value,fs=$('fSt').value;
+  const rows=sorted.filter(j=>(!fc||j.cat===fc)&&(!fs||j.status===fs)&&(!qq||j.code.toLowerCase().includes(qq)||pubTitle(j).toLowerCase().includes(qq)));
+  $('rows').innerHTML=rows.length?rows.map(j=>`<button type="button" class="row${j.portal==='free'?' priv':''}" data-id="${esc(j.id)}">
+    <span class="code">${esc(j.code)}</span>
+    <span class="ti-cell"><div class="ti">${esc(pubTitle(j))}</div><div class="meta">${esc(CAT[j.cat]||'')}${j.portal==='org'&&j.dept?' · '+esc(j.dept):''} · รับเข้า ${fmt(j.receivedAt)}</div></span>
+    <span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency]||'')}</span>
+    <span class="rev${(j.revs||[]).length?' has':''}">Rev ${(j.revs||[]).length}</span>
+    <span class="pill s-${esc(j.status)}">${esc(ST[j.status]||j.status)}</span></button>`).join('')
+    :`<div class="empty">${S.jobs.length?'ไม่พบงานที่ตรงกับตัวกรอง':'ยังไม่มีงานในคิว'}</div>`;
+  if(lastTrack)showTrack(lastTrack,true);
+}
+function jobCard(j,s){
+  const rev=(j.revs||[]).length;
+  const meta=s==='pending'?`<span class="qno">คิวที่ ${queuePos(j)}</span> · รับเข้า ${ago(j.receivedAt)}`:s==='done'?`เสร็จ ${j.doneAt?ago(j.doneAt):'–'} · Rev ${rev}`:`${esc(CAT[j.cat]||'')} · Rev ${rev}`;
+  return `<button type="button" class="jc${j.portal==='free'?' priv':''}" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span>${j.urgency!=='normal'?`<span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span>`:''}</span><span class="t">${esc(pubTitle(j))}</span><span class="m">${meta}</span></button>`;
+}
+let lastTrack='';
+function showTrack(raw,quiet){
+  const v=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');const out=$('trackOut');
+  if(!v){out.innerHTML='';lastTrack='';return}
+  lastTrack=v;const code=/^\d+$/.test(v)?'ATM-'+v:v.replace(/^ATM(?=\d)/,'ATM-');
+  const j=S.jobs.find(x=>x.code.toUpperCase()===code);
+  if(!j){out.innerHTML=`<div class="tres has-m"><img class="mas" src="mascot/m-question.webp" alt=""><b>ไม่พบงานรหัส ${esc(code)}</b><span class="muted">ลองตรวจรหัสอีกครั้ง รหัสจะอยู่ในข้อความยืนยันตอนส่งบรีฟ</span></div>`;return}
+  const idx=ST_ORDER.indexOf(j.status),pos=j.status==='pending'?queuePos(j):0;
+  const tm=j.status==='done'?'yay':j.status==='review'?'hug':j.status==='doing'?'run':'drink';
+  out.innerHTML=`<div class="tres has-m"><img class="mas" src="mascot/m-${tm}.webp" alt=""><div class="hd"><b>${esc(j.code)}</b><span class="t">${esc(pubTitle(j))}</span><span class="pill s-${esc(j.status)}">${esc(ST[j.status])}</span></div>
+    <div class="steps">${ST_ORDER.map((s,i)=>`<div class="step${i<=idx?' on':''}${i===idx?' cur':''}"><i></i>${ST[s]}</div>`).join('')}</div>
+    <div>${pos?`อยู่<b> คิวที่ ${pos} </b>ของงานที่รอเริ่ม · `:''}${j.status==='done'?'งานเสร็จแล้ว · ':''}แก้ไขไปแล้ว ${(j.revs||[]).length} ครั้ง · รับเข้าระบบ ${fmt(j.receivedAt)}</div>
+    <div class="actions" style="margin:0"><button type="button" class="btn sm" data-id="${esc(j.id)}">ดูรายละเอียด &amp; ขอแก้ไข</button>${j.status==='done'?`<button type="button" class="btn sm" data-review="${esc(j.id)}">ให้คะแนนงานนี้</button>`:''}</div></div>`;
+  if(!quiet)out.scrollIntoView({block:'nearest'});
+}
+/* ---------- job modal ---------- */
+const dlg=$('dlg');
+function openJob(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  const priv=j.portal==='free',p=j.pub||{},b=S.briefs[j.id];
+  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)} · ${esc(CAT[j.cat]||'')}</div><h2 style="margin-top:4px">${esc(pubTitle(j))}</h2><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><span class="pill s-${esc(j.status)}">${esc(ST[j.status])}</span><span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span><span class="pill" style="background:var(--soft)">Rev ${(j.revs||[]).length}</span></div>`;
+  const kv=rows=>`<dl class="kv">${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('')}</dl>`;
+  let snap;
+  if(priv&&!(CAN_EDIT&&b)) snap=`<p class="muted">งานส่วนตัว / ฟรีแลนซ์ แสดงเฉพาะสถานะ รายละเอียดลูกค้าเห็นได้เฉพาะแอดมิน</p>`+kv([['ส่งบรีฟเมื่อ',fmt(j.createdAt)],['รับเข้าระบบ',fmt(j.receivedAt)]]);
+  else if(CAN_EDIT&&b) snap=kv(Object.entries(briefLabels(b)));
+  else snap=kv([['ผู้สั่งงาน',j.requester],['หน่วยงาน',j.dept],['รายละเอียด',p.detail],['ขนาด / แพลตฟอร์ม',p.platform],['ไฟล์แนบ',link(p.link,'เปิดไฟล์แนบ'),1],[j.cat==='pr'?'วันเผยแพร่':'กำหนดใช้งาน',fmtD(p.date)],['เหตุผลที่ด่วน',j.urgentReason],['ส่งบรีฟเมื่อ',fmt(j.createdAt)],['รับเข้าระบบ',fmt(j.receivedAt)]]);
+  const revs=(j.revs||[]).slice().sort((a,b)=>a.n-b.n);
+  const files=(j.files||[]);
+  $('dlgBody').innerHTML=`
+   <div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3>Brief Snapshot</h3><span class="lock-badge">Version 1.0 · ล็อกแล้ว</span></div>${snap}</div>
+   <div><h3 style="margin-bottom:10px">ไฟล์งาน</h3>${files.length?`<div class="files">${files.map(f=>url(f.link)?`<a class="btn sm" href="${esc(url(f.link))}" target="_blank" rel="noopener">${esc(f.label)}</a>`:`<span class="btn sm">${esc(f.label)}</span>`).join('')}</div>`:'<p class="muted" style="margin:0">ยังไม่มีไฟล์ Draft</p>'}</div>
+   <div><h3 style="margin-bottom:10px">Revision Log</h3>${revs.length?`<div class="tl">${revs.map(r=>`<div><b>Rev ${r.n}</b> · ${fmt(r.at)}<br><span class="muted small">สั่งแก้โดย ${esc(priv&&!CAN_EDIT?'ผู้ว่าจ้าง':r.by)}${r.email&&!priv?' ('+esc(r.email)+')':''}</span><div>${esc(priv&&!CAN_EDIT?'(รายละเอียดส่วนตัว)':r.note)}</div>${!priv||CAN_EDIT?link(r.link,'ไฟล์อ้างอิง'):''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">ยังไม่มีการขอแก้ไข</p>'}</div>
+   ${j.status!=='pending'&&!priv?revForm(j):''}`;
+  const f=$('rvForm');if(f)f.onsubmit=e=>submitRev(e,j);
+  dlg.showModal();
+}
+function briefLabels(b){
+  const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน'};
+  const o={};for(const k in L)if(b[k]!=null&&b[k]!=='')o[L[k]]=k==='submittedAt'?fmt(b[k]):k==='urgency'?URG[b[k]]:k==='date'?fmtD(b[k]):k==='portal'?(b[k]==='org'?'A · GE KKU':'B · ฟรีแลนซ์'):b[k];
+  return o;
+}
+function revForm(j){
+  return `<form id="rvForm" class="card" style="background:var(--soft)" novalidate><h3 style="margin-bottom:6px">ขอแก้ไขงานนี้</h3><p class="hint" style="margin:0 0 12px">ทุกการขอแก้จะถูกบันทึกเป็น Rev ${(j.revs||[]).length+1} พร้อมวันเวลาและอีเมลผู้สั่งแก้</p>
+   <div class="grid2"><div><label for="rvEmail">อีเมล @kku.ac.th <span class="req">*</span></label><input id="rvEmail" type="email" autocomplete="email"></div>
+   <div><label for="rvName">ชื่อผู้สั่งแก้ <span class="req">*</span></label><input id="rvName" autocomplete="name"></div>
+   <div class="full"><label for="rvNote">รายละเอียดที่ขอแก้ <span class="req">*</span></label><textarea id="rvNote"></textarea></div>
+   <div class="full"><label for="rvLink">ลิงก์ไฟล์อ้างอิงใหม่</label><input id="rvLink" type="url" placeholder="https://"></div></div>
+   <div class="err" id="rvErr" hidden></div><div class="actions"><button class="btn pri" type="submit">ส่งคำขอแก้ไข</button></div></form>`;
+}
+async function submitRev(e,j){
+  e.preventDefault();const em=$('rvEmail').value.trim(),nm=$('rvName').value.trim(),nt=$('rvNote').value.trim(),lk=$('rvLink').value.trim(),er=$('rvErr');
+  const msg=!isKku(em)?'ต้องยืนยันด้วยอีเมล @kku.ac.th':!nm?'กรุณากรอกชื่อ':!nt?'กรุณาระบุรายละเอียดที่ขอแก้':lk&&!url(lk)?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
+  if(msg){er.hidden=false;er.textContent=msg;return}
+  const cur=S.jobs.find(x=>x.id===j.id)||j,n=(cur.revs||[]).length+1;
+  try{await patchJob(cur,{revs:[...(cur.revs||[]),{n,by:nm,email:em,at:Date.now(),note:nt,link:lk,src:'requester'}],status:cur.status==='pending'?'pending':'doing'});
+    await log('ขอแก้ไข Rev '+n,cur,nt,em);dlg.close();toast(`บันทึก Rev ${n} ของ ${cur.code} แล้ว`)}
+  catch(err){er.hidden=false;er.textContent=denyMsg(err)}
+}
+const denyMsg=()=>'บันทึกไม่สำเร็จ บัญชีนี้อาจยังไม่มีสิทธิ์บันทึกข้อมูลในระบบ กรุณาติดต่อแอดมินโดยตรง';
+$('dlgX').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+/* ---------- order: org ---------- */
+$('prPlat').innerHTML=PLATFORMS.map((p,i)=>`<label class="chip"><input type="checkbox" id="plat${i}" value="${esc(p)}"> ${esc(p)}</label>`).join('');
+function pickPortal(org){$('pickOrg').setAttribute('aria-pressed',org);$('pickFree').setAttribute('aria-pressed',!org);$('orgForm').hidden=!org;$('freeForm').hidden=org;stamps()}
+$('pickOrg').onclick=()=>pickPortal(true);$('pickFree').onclick=()=>pickPortal(false);
+const ocat=()=>$('oCatAc').checked?'acad':'pr';
+function syncCat(){const a=ocat()==='acad';$('acFields').hidden=!a;$('prFields').hidden=a}
+$('oCatPr').onchange=$('oCatAc').onchange=syncCat;
+$('oUrg').onchange=()=>{$('oWhyWrap').hidden=$('oUrg').value!=='very'};
+$('oEmail').addEventListener('blur',()=>{const v=$('oEmail').value.trim();$('oEmailErr').hidden=!v||isKku(v)});
+function stampHtml(){
+  const p=plan();const when=new Date(p.start).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.';
+  if(!p.off&&!p.full)return ['',`งานจะเข้าคิวทันที · คิววันนี้ ${S.jobs.filter(j=>j.queueDay===p.day).length} / ${S.state.quota||5} งาน`];
+  if(p.full)return ['warn',`คิววันนี้เต็มแล้ว (${S.state.quota||5} งานต่อวัน) งานใหม่จะเริ่มรัน ${when}`];
+  return ['warn',`ตอนนี้อยู่นอกเวลารับงาน ส่งบรีฟทิ้งไว้ได้ ระบบจะประทับเวลารับเข้า ${when}`];
+}
+function stamps(){const [c,t]=stampHtml();for(const id of['oStamp','fStamp']){$(id).className='stamp '+c;$(id).textContent=t}}
+function nextNum(){return Math.max(100,...S.jobs.map(j=>+j.num||0))+1}
+async function createJob(job,brief,who){
+  const saved=await put('jobs',job.id,job);if(saved)Object.assign(job,saved);brief.code=job.code;
+  try{await put('briefs',job.id,brief)}catch(e){}
+  await log('รับงานใหม่',job,URG[job.urgency],who);
+}
+$('orgForm').onsubmit=async e=>{
+  e.preventDefault();const v=id=>$(id).value.trim(),er=$('oErr');er.hidden=true;
+  const cat=ocat(),plats=PLATFORMS.filter((_,i)=>$('plat'+i).checked).concat(v('prSizeOther')?[v('prSizeOther')]:[]);
+  const need=[['oEmail','อีเมล'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อ']].concat(cat==='pr'?[['prHead','ข้อความพาดหัว'],['prDetail','รายละเอียด'],['prDate','วันเผยแพร่จริง']]:[['acCourse','รหัสวิชา / ชื่อโครงการ'],['acType','ประเภทงาน'],['acDate','กำหนดใช้งาน'],['acDetail','รายละเอียดงาน']]);
+  const miss=need.filter(([id])=>!v(id)).map(x=>x[1]);
+  if(cat==='pr'&&!plats.length)miss.push('ขนาด / แพลตฟอร์ม');
+  if($('oUrg').value==='very'&&!v('oWhy'))miss.push('เหตุผลที่ต้องด่วน / เดดไลน์จริง');
+  let msg=miss.length?'กรุณากรอก: '+miss.join(', '):'';
+  if(!msg&&!isKku(v('oEmail'))){msg='อีเมลต้องลงท้ายด้วย @kku.ac.th';$('oEmailErr').hidden=false}
+  const lk=cat==='pr'?v('prLink'):v('acLink');if(!msg&&lk&&!url(lk))msg='ลิงก์ไฟล์ต้องขึ้นต้นด้วย https://';
+  if(msg){er.hidden=false;er.textContent=msg;er.scrollIntoView({block:'center'});return}
+  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code='ATM-'+num;
+  const title=cat==='pr'?v('prHead'):`${v('acCourse')} · ${v('acType')}`;
+  const pub={detail:cat==='pr'?v('prDetail'):v('acDetail'),platform:cat==='pr'?plats.join(', '):v('acType'),link:lk,date:cat==='pr'?v('prDate'):v('acDate')};
+  const job={id,num,code,portal:'org',cat,title,requester:v('oName'),dept:v('oDept'),pub,urgency:$('oUrg').value,urgentReason:$('oUrg').value==='very'?v('oWhy'):'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:v('oEmail'),name:v('oName'),position:v('oPos'),dept:v('oDept'),contact:v('oContact'),category:CAT[cat],headline:cat==='pr'?v('prHead'):'',course:cat==='acad'?v('acCourse'):'',workType:cat==='acad'?v('acType'):'',detail:pub.detail,platform:pub.platform,link:lk,date:pub.date,urgency:job.urgency,urgentReason:job.urgentReason};
+  $('oSubmit').disabled=true;
+  try{await createJob(job,brief,v('oEmail'));$('orgForm').reset();syncCat();$('oWhyWrap').hidden=true;
+    $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว และล็อกเป็น Version 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">จดรหัสนี้ไว้ ใส่ในช่องติดตามงานที่หน้าแรกเพื่อดูสถานะ</p></div>`;$('oDone').scrollIntoView({block:'center'})}
+  catch(err){er.hidden=false;er.textContent=denyMsg(err)}
+  $('oSubmit').disabled=false;
+};
+$('orgForm').addEventListener('reset',()=>setTimeout(()=>{syncCat();$('oWhyWrap').hidden=true;$('oErr').hidden=true;$('oEmailErr').hidden=true}));
+
+/* ---------- order: freelance ---------- */
+let svc=SERVICES[0].k;
+function renderServices(){$('services').innerHTML=SERVICES.map(s=>`<button type="button" class="svc" role="radio" data-k="${s.k}" aria-pressed="${svc===s.k}" aria-checked="${svc===s.k}"><h3>${esc(s.name)}</h3><div class="price">เริ่มต้น ${s.price.toLocaleString('th-TH')} ฿</div><div>ใช้เวลา ${s.days} วันทำการ · แก้ไขฟรี ${s.revs} ครั้ง</div><ul>${s.inc.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></button>`).join('')}
+$('services').onclick=e=>{const b=e.target.closest('.svc');if(b){svc=b.dataset.k;renderServices()}};
+renderServices();
+let lastFreeBrief='';
+$('freeForm').onsubmit=async e=>{
+  e.preventDefault();const v=id=>$(id).value.trim(),er=$('fErr');er.hidden=true;
+  const s=SERVICES.find(x=>x.k===svc);
+  let msg=!v('fName')?'กรุณากรอกชื่อผู้ติดต่อ':!(v('fEmail')||v('fPhone')||v('fLine'))?'กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง':!v('fDetail')?'กรุณาเล่ารายละเอียดงาน':v('fLink')&&!url(v('fLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
+  if(msg){er.hidden=false;er.textContent=msg;return}
+  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code='ATM-'+num,freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
+  const job={id,num,code,portal:'free',freeNo,cat:'free',urgency:'normal',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'free',submittedAt:now,name:v('fName'),email:v('fEmail'),phone:v('fPhone'),line:v('fLine'),service:`${s.name} (เริ่มต้น ${s.price} ฿ · ${s.days} วัน · แก้ฟรี ${s.revs} ครั้ง)`,detail:v('fDetail'),link:v('fLink'),date:v('fDue'),budget:v('fBudget')};
+  lastFreeBrief=Object.entries(briefLabels(brief)).map(([k,x])=>`${k}: ${x}`).join('\n');
+  $('fSubmit').disabled=true;
+  try{await createJob(job,brief,v('fName'));$('freeForm').reset();
+    $('fDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">คิวงานส่วนตัว #${String(job.freeNo).padStart(2,'0')}</div><p style="margin:6px 0 0">รหัสอ้างอิง ${esc(job.code)} · รับเข้าระบบ ${fmt(p.start)} จะติดต่อกลับเพื่อยืนยันราคาและเริ่มงาน</p></div>`}
+  catch(err){$('fDone').innerHTML=`<div class="done-box" style="border-color:var(--o);background:var(--obg)"><b>ยังส่งเข้าระบบไม่ได้</b><p style="margin:6px 0 10px">บุคคลภายนอกที่ยังไม่ได้รับสิทธิ์บันทึก ส่งเข้าระบบโดยตรงไม่ได้ กดคัดลอกบรีฟนี้แล้วส่งให้ทางช่องทางที่ติดต่อกันอยู่</p><button class="btn" type="button" id="copyBrief">คัดลอกบรีฟ</button></div>`;
+    $('copyBrief').onclick=async()=>{try{await navigator.clipboard.writeText(lastFreeBrief);toast('คัดลอกบรีฟแล้ว')}catch(x){toast('คัดลอกไม่สำเร็จ')}}}
+  $('fSubmit').disabled=false;
+};
+
+/* ---------- past works (from portfolio) ---------- */
+const WK_CAT={video:'วิดีโอ & Motion',graphic:'กราฟิก & อาร์ตไดเรกชัน',illus:'ภาพประกอบ & คาแรกเตอร์',music:'เพลงประกอบ',game:'บอร์ดเกม'};
+const WORKS=[
+  {cat:'video',title:'VGI SKY VIBES — Motion Graphics มินิคอนเสิร์ต',who:'VGI × GMM Music · ม.ค.–ก.พ. 2568',desc:'ทำ Motion Graphics โลโก้และภาพศิลปินสำหรับเวที SKY WALK ช่องนนทรี และตัดต่อคอนเทนต์โปรโมตบนจอรถไฟฟ้า BTS หลายขนาดหลายแพลตฟอร์ม',pages:[22,23,24,25]},
+  {cat:'graphic',title:'VGI SKY VIBE 2 — Key Visual รายเดือน',who:'GMM Music (Outsource) · 2568–2569',desc:'หลังจบฝึกงาน ได้รับจ้างต่อเป็น Outsource ออกแบบ Key Visual ใหม่และทำ Motion ทุกเดือน ทั้ง Main KV, NOV, DEC และ JAN',pages:[27,28,29,30]},
+  {cat:'video',title:'Teaser & Opening งาน MWA KM/IM DAY 2026',who:'การประปานครหลวง · 2569',desc:'ผลิตและตัดต่อวิดีโอ Teaser และ Opening เพื่อประชาสัมพันธ์และสร้างบรรยากาศภายในงาน ให้เข้ากับภาพลักษณ์องค์กร',pages:[31]},
+  {cat:'video',title:'Video Editor · Creative Lab',who:'GMM Grammy (ฝึกงาน) · พ.ย. 2567 – มี.ค. 2568',desc:'ตัดต่อวิดีโอและร่วมคิดคอนเซปต์ ออกแบบภาพ และประสานงานโปรดักชันร่วมกับศิลปินในสังกัด',pages:[19]},
+  {cat:'video',title:'Interlude ใหม่ของรายการ BTS GO AROUND',who:'GMM × BTS · 2568',desc:'ออกแบบและตัดต่อ Interlude ใหม่ เสนอในที่ประชุมเพื่อปรับรายการให้ทันสมัย เจาะกลุ่มวัยรุ่นอายุ 18–25 ที่ชอบท่องเที่ยว',pages:[21]},
+  {cat:'music',title:'เพลงประกอบรายการ BTS GO AROUND',who:'GMM × BTS · 2568',desc:'Produce เพลงประกอบรายการ 2 เพลง "New World" และ "Photoshoot" แนว City Pop ยุค 80s ผสมจังหวะร่วมสมัย',pages:[20]},
+  {cat:'graphic',title:'Music Journey 3 และงานผลิตมาเพื่อนุช',who:'GMM × MRT',desc:'ช่วยออกแบบกราฟิก Music Journey 3 ที่จัดร่วมกับรถไฟฟ้าใต้ดิน MRT และวาดภาพประกอบในงานผลิตมาเพื่อนุช',pages:[26]},
+  {cat:'graphic',title:'Art Director · ROAD TO MDI 2022',who:'สาขาเวชนิทัศน์ · 2565',desc:'กำหนดธีมงาน สี ภาพ และการแต่งกายทั้งหมดภายในงาน',pages:[32]},
+  {cat:'game',title:'KINGDOM CARD — บอร์ดเกมเพื่อการเรียนรู้',who:'ออกแบบเอง',desc:'ออกแบบภาพประกอบ การ์ด และกติกาการเล่น ทดลองเล่นและปรับปรุงจนเล่นได้จริง เน้นเรียนรู้ผ่านกิจกรรมที่สนุกและมีส่วนร่วม',pages:[17]},
+  {cat:'illus',title:'Illustration',who:'ภาพประกอบ',desc:'รวมภาพประกอบตัวละครและภาพสไตล์ไพ่ทาโรต์',pages:[34,35,36]},
+  {cat:'illus',title:'Character Design & Chibi',who:'ออกแบบตัวละคร',desc:'ออกแบบตัวละครหลายมุมมอง และตัวละครแบบ Chibi',pages:[37,38]},
+  {cat:'illus',title:'งาน 3D',who:'โมเดล 3 มิติ',desc:'ปั้นโมเดลตัวละครและวัตถุแบบ 3 มิติ',pages:[39]}
+];
+let wkSel='';
+const wsrc=p=>`works/w${String(p).padStart(2,'0')}.webp`;
+function renderWorks(){
+  const cats=['',...Object.keys(WK_CAT).filter(k=>WORKS.some(w=>w.cat===k))];
+  $('wkChips').innerHTML=cats.map(k=>`<button type="button" data-c="${k}" aria-pressed="${wkSel===k}">${k?WK_CAT[k]:'ทั้งหมด'} (${k?WORKS.filter(w=>w.cat===k).length:WORKS.length})</button>`).join('');
+  $('works').innerHTML=WORKS.map((w,i)=>[w,i]).filter(([w])=>!wkSel||w.cat===wkSel).map(([w,i])=>`<button type="button" class="wk" data-w="${i}">
+    <span class="ph"><img src="${wsrc(w.pages[0])}" alt="" loading="lazy">${w.pages.length>1?`<span class="cnt">${w.pages.length} หน้า</span>`:''}</span>
+    <span class="bd"><span class="ct">${WK_CAT[w.cat]}</span><h3>${w.title}</h3><span class="who">${w.who}</span><p>${w.desc}</p></span></button>`).join('');
+}
+function openWork(i,k=0){
+  const w=WORKS[i];if(!w)return;const n=w.pages.length;k=(k+n)%n;
+  $('dlgHead').innerHTML=`<div class="muted small">${WK_CAT[w.cat]} · ${w.who}</div><h2 style="margin-top:4px">${w.title}</h2>`;
+  $('dlgBody').innerHTML=`<div class="lb"><p style="margin:0">${w.desc}</p>${n>1?`<div class="nav"><button type="button" class="btn sm" id="lbPrev">← ก่อนหน้า</button><span>หน้า ${k+1} / ${n}</span><button type="button" class="btn sm" id="lbNext">ถัดไป →</button></div>`:''}
+    <div class="frame"><img src="${wsrc(w.pages[k])}" alt="${w.title} หน้า ${k+1}"></div></div>`;
+  if(n>1){$('lbPrev').onclick=()=>openWork(i,k-1);$('lbNext').onclick=()=>openWork(i,k+1)}
+  dlg.dataset.wk=i;dlg.dataset.k=k;if(!dlg.open)dlg.showModal();
+}
+dlg.addEventListener('keydown',e=>{if(dlg.dataset.wk==null||dlg.dataset.wk==='')return;if(e.key==='ArrowRight')openWork(+dlg.dataset.wk,+dlg.dataset.k+1);if(e.key==='ArrowLeft')openWork(+dlg.dataset.wk,+dlg.dataset.k-1)});
+dlg.addEventListener('close',()=>{dlg.dataset.wk=''});
+$('wkChips').onclick=e=>{const b=e.target.closest('[data-c]');if(b){wkSel=b.dataset.c;renderWorks()}};
+$('works').onclick=e=>{const b=e.target.closest('[data-w]');if(b)openWork(+b.dataset.w)};
+renderWorks();
+$('cvBtn').onclick=()=>{dlg.dataset.wk='';$('dlgHead').innerHTML='<h2>เรซูเม่</h2>';$('dlgBody').innerHTML='<div class="lb"><div class="frame"><img src="works/resume.webp" alt="เรซูเม่ ดลกมล กาญจนางกูร"></div></div>';if(!dlg.open)dlg.showModal()};
+
+/* ---------- portfolio ---------- */
+const avg=a=>a.length?a.reduce((s,r)=>s+(+r.stars||0),0)/a.length:0;
+const starStr=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+function dur(j){const ms=(j.doneAt||0)-(j.receivedAt||j.createdAt||0);if(!j.doneAt||ms<0)return'–';const h=ms/HOUR;return h<24?Math.max(1,Math.round(h))+' ชม.':(h/24).toFixed(h<240?1:0).replace(/\.0$/,'')+' วัน'}
+function renderPortfolio(){
+  const done=S.jobs.filter(j=>j.status==='done').sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  const all=S.reviews;
+  $('portStats').innerHTML=done.length?`<div class="kpis" style="margin-top:0"><div class="kpi" style="cursor:default"><div class="n" style="color:var(--g)">${done.length}</div><div class="l">งานเสร็จแล้ว</div></div><div class="kpi" style="cursor:default"><div class="n" style="color:#F59E0B">${all.length?avg(all).toFixed(1):'–'}</div><div class="l">คะแนนเฉลี่ย (${all.length} รีวิว)</div></div><div class="kpi" style="cursor:default"><div class="n" style="color:var(--violet)">${(done.reduce((s,j)=>s+(j.revs||[]).length,0)/done.length).toFixed(1)}</div><div class="l">แก้ไขเฉลี่ยต่องาน</div></div><div class="kpi" style="cursor:default"><div class="n" style="color:var(--b)">${done.filter(j=>(j.revs||[]).length===0).length}</div><div class="l">ผ่านในรอบเดียว</div></div></div>`:'';
+  $('port').innerHTML=done.length?done.map(j=>{
+    const rv=all.filter(r=>r.jobId===j.id),fin=(j.files||[]).filter(f=>/final/i.test(f.label)).pop(),priv=j.portal==='free';
+    return `<article class="pc"><div class="muted small">${esc(j.code)} · ${esc(CAT[j.cat])}</div><h3>${esc(priv?'งานฟรีแลนซ์ (ไม่เปิดเผยลูกค้า)':j.title)}</h3>${!priv&&j.pub?.platform?`<div class="muted small">${esc(j.pub.platform)}</div>`:''}
+     <div class="facts"><div><b>${dur(j)}</b><span>ใช้เวลา</span></div><div><b>${(j.revs||[]).length}</b><span>ครั้งที่แก้</span></div><div><b>${rv.length?avg(rv).toFixed(1):'–'}</b><span>คะแนน</span></div></div>
+     ${rv.slice(-2).map(r=>`<div class="quote"><span class="stars" aria-label="${r.stars} ดาว">${starStr(r.stars)}</span><div>${esc(r.text)}</div><div class="muted small">— ${esc(r.name||'ผู้สั่งงาน')}</div></div>`).join('')}
+     <div class="actions" style="margin-top:auto">${fin&&url(fin.link)&&!priv?`<a class="btn sm pri" href="${esc(url(fin.link))}" target="_blank" rel="noopener">ดูไฟล์ Final</a>`:''}<button class="btn sm" type="button" data-review="${esc(j.id)}">เขียนรีวิว</button><button class="btn sm" type="button" data-open="${esc(j.id)}">รายละเอียด</button></div></article>`}).join('')
+    :`<div class="empty" style="grid-column:1/-1">${LOADED?'ยังไม่มีงานที่เสร็จสิ้น งานที่ปิดแล้วจะมาแสดงที่นี่พร้อมรีวิว':'กำลังโหลด…'}</div>`;
+}
+function openReview(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;
+  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">รีวิวงาน: ${esc(pubTitle(j))}</h2>`;
+  $('dlgBody').innerHTML=`<div class="rw-m"><img class="mas" src="mascot/m-star.webp" alt=""></div><form id="rwForm" novalidate><fieldset><legend>ให้คะแนน <span style="color:var(--r)">*</span></legend><div class="star-in">${[5,4,3,2,1].map(n=>`<input type="radio" name="rwStar" id="rwS${n}" value="${n}"><label for="rwS${n}" aria-label="${n} ดาว">★</label>`).join('')}</div></fieldset>
+   <div style="margin-top:16px"><label for="rwText">ฟีดแบ็ก</label><textarea id="rwText" placeholder="ชอบอะไร อยากให้ปรับอะไรในครั้งหน้า"></textarea></div>
+   <div style="margin-top:16px"><label for="rwName">ชื่อที่แสดง</label><input id="rwName" placeholder="เช่น ฝ่ายวิชาการ"></div>
+   <div class="err" id="rwErr" hidden></div><div class="actions"><button class="btn pri" type="submit">ส่งรีวิว</button></div></form>`;
+  $('rwForm').onsubmit=async e=>{e.preventDefault();const s=document.querySelector('input[name=rwStar]:checked');if(!s){$('rwErr').hidden=false;$('rwErr').textContent='กรุณาเลือกจำนวนดาว';return}
+    const rid=uid();try{await put('reviews',rid,{id:rid,jobId:j.id,code:j.code,stars:+s.value,text:$('rwText').value.trim(),name:$('rwName').value.trim(),at:Date.now()});dlg.close();toast('ขอบคุณสำหรับรีวิว')}catch(err){$('rwErr').hidden=false;$('rwErr').textContent=denyMsg(err)}};
+  dlg.showModal();
+}
+$('port').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-open]');if(r)openReview(r.dataset.review);if(o)openJob(o.dataset.open)};
+
+/* ---------- admin ---------- */
+function renderAdmin(){
+  $('adminLock').hidden=CAN_EDIT;$('adminBody').hidden=!CAN_EDIT;if(!CAN_EDIT)return;
+  $('modeSeg').innerHTML=Object.entries(MODES).map(([k,t])=>`<button type="button" class="m" data-mode="${k}" aria-pressed="${S.state.mode===k}">${t}</button>`).join('');
+  const act=sortJobs(S.jobs.filter(j=>j.status!=='done'));
+  const ns=$('nowSel');if(document.activeElement!==ns){ns.innerHTML='<option value="">— ไม่ระบุ —</option>'+act.map(j=>`<option value="${esc(j.code)}">${esc(j.code)} · ${esc(adminTitle(j))}</option>`).join('');ns.value=S.state.now||''}
+  if(document.activeElement!==$('quota'))$('quota').value=S.state.quota||5;
+  const q=$('aq').value.trim().toLowerCase(),f=$('aSt').value;
+  const list=sortJobs(S.jobs).filter(j=>(f==='open'?j.status!=='done':!f||j.status===f)&&(!q||(j.code+' '+adminTitle(j)+' '+(j.requester||'')).toLowerCase().includes(q)));
+  $('ajobs').innerHTML=list.length?list.map(j=>`<div class="ajob"><div class="hd"><b style="color:var(--indigo)">${esc(j.code)}</b><span style="font-weight:600;flex:1">${esc(adminTitle(j))}</span><span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span><span class="rev${(j.revs||[]).length?' has':''}">Rev ${(j.revs||[]).length}</span></div>
+    <div class="muted small">${esc(CAT[j.cat])}${j.requester?' · '+esc(j.requester):''}${j.dept?' · '+esc(j.dept):''} · รับเข้า ${fmt(j.receivedAt)}${j.urgentReason?' · ด่วนเพราะ: '+esc(j.urgentReason):''}</div>
+    <div class="seg">${ST_ORDER.map(s=>`<button type="button" class="s-${s}" data-st="${s}" data-id="${esc(j.id)}" aria-pressed="${j.status===s}">${ST[s]}</button>`).join('')}</div>
+    <div class="actions" style="margin-top:0"><button class="btn sm" type="button" data-rev="${esc(j.id)}">+1 Rev</button><button class="btn sm" type="button" data-file="${esc(j.id)}">แนบไฟล์ Draft / Final</button><button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟเต็ม</button></div></div>`).join('')
+    :'<div class="empty">ไม่มีงานในมุมมองนี้</div>';
+  const au=S.audit.slice().sort((a,b)=>b.at-a.at).slice(0,200);
+  $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
+}
+const adminTitle=j=>j.portal==='free'?`${pubTitle(j)}${S.briefs[j.id]?.name?' · '+S.briefs[j.id].name:''}`:j.title;
+$('modeSeg').onclick=async e=>{const b=e.target.closest('[data-mode]');if(!b)return;try{await put('meta','state',{...S.state,mode:b.dataset.mode});await log('เปลี่ยนสถานะเป็น '+MODES[b.dataset.mode])}catch(x){toast(denyMsg())}};
+$('nowSel').onchange=async()=>{try{await put('meta','state',{...S.state,now:$('nowSel').value})}catch(x){toast(denyMsg())}};
+$('quotaSave').onclick=async()=>{const n=Math.max(1,Math.min(50,+$('quota').value||5));try{await put('meta','state',{...S.state,quota:n});toast('ตั้งโควตา '+n+' งานต่อวัน')}catch(x){toast(denyMsg())}};
+$('aq').oninput=$('aSt').onchange=renderAdmin;
+$('ajobs').onclick=async e=>{
+  const s=e.target.closest('[data-st]'),r=e.target.closest('[data-rev]'),f=e.target.closest('[data-file]'),o=e.target.closest('[data-open]');
+  if(o)return openJob(o.dataset.open);
+  if(s){const j=S.jobs.find(x=>x.id===s.dataset.id);if(!j||j.status===s.dataset.st)return;const st=s.dataset.st,p={status:st};
+    if(st==='doing'&&!j.startedAt)p.startedAt=Date.now();if(st==='done')p.doneAt=Date.now();else p.doneAt=null;
+    try{await patchJob(j,p);await log(`${ST[j.status]} → ${ST[st]}`,j);if(st==='doing'&&!S.state.now)await put('meta','state',{...S.state,now:j.code})}catch(x){toast(denyMsg())}}
+  if(r)adminRev(r.dataset.rev);
+  if(f)adminFile(f.dataset.file);
+};
+function adminRev(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;const n=(j.revs||[]).length+1;
+  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">บันทึก Rev ${n}</h2>`;
+  $('dlgBody').innerHTML=`<form id="arForm" novalidate class="grid2"><div><label for="arEmail">อีเมลผู้สั่งแก้ <span class="req">*</span></label><input id="arEmail" type="email"></div><div><label for="arName">ชื่อผู้สั่งแก้ <span class="req">*</span></label><input id="arName"></div>
+   <div class="full"><label for="arNote">รายละเอียดที่ขอแก้ <span class="req">*</span></label><textarea id="arNote"></textarea></div><div class="full"><label for="arLink">ลิงก์ไฟล์ Draft ใหม่</label><input id="arLink" type="url" placeholder="https://"></div>
+   <div class="full err" id="arErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit">บันทึก +1 Rev</button></div></form>`;
+  $('arForm').onsubmit=async e=>{e.preventDefault();const v=x=>$(x).value.trim();
+    const msg=!v('arEmail')||!v('arName')||!v('arNote')?'กรอกอีเมล ชื่อ และรายละเอียดให้ครบ':(j.portal==='org'&&!isKku(v('arEmail')))?'งานในองค์กรต้องยืนยันด้วยอีเมล @kku.ac.th':v('arLink')&&!url(v('arLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
+    if(msg){$('arErr').hidden=false;$('arErr').textContent=msg;return}
+    const cur=S.jobs.find(x=>x.id===id),nn=(cur.revs||[]).length+1,files=[...(cur.files||[])];
+    if(v('arLink'))files.push({label:'Draft '+(files.filter(x=>/^Draft/.test(x.label)).length+1),link:v('arLink'),at:Date.now()});
+    try{await patchJob(cur,{revs:[...(cur.revs||[]),{n:nn,by:v('arName'),email:v('arEmail'),at:Date.now(),note:v('arNote'),link:v('arLink'),src:'admin'}],files,status:'doing'});await log('+1 Rev → Rev '+nn,cur,v('arNote'),v('arEmail'));dlg.close();toast(`${cur.code} บันทึก Rev ${nn} แล้ว`)}catch(x){$('arErr').hidden=false;$('arErr').textContent=denyMsg()}};
+  dlg.showModal();
+}
+function adminFile(id){
+  const j=S.jobs.find(x=>x.id===id);if(!j)return;const nd=(j.files||[]).filter(x=>/^Draft/.test(x.label)).length+1;
+  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">แนบไฟล์งาน</h2>`;
+  $('dlgBody').innerHTML=`<form id="afForm" novalidate class="grid2"><div><label for="afLabel">เวอร์ชัน</label><select id="afLabel"><option>Draft ${nd}</option><option>Final</option></select></div><div><label for="afLink">ลิงก์ไฟล์ <span class="req">*</span></label><input id="afLink" type="url" placeholder="https://"></div>
+   <div class="full err" id="afErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit">บันทึกไฟล์</button></div></form>`;
+  $('afForm').onsubmit=async e=>{e.preventDefault();const lk=$('afLink').value.trim(),lb=$('afLabel').value;if(!url(lk)){$('afErr').hidden=false;$('afErr').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
+    const cur=S.jobs.find(x=>x.id===id),p={files:[...(cur.files||[]),{label:lb,link:lk,at:Date.now()}]};if(lb==='Final'&&cur.status!=='done'){p.status='review'}
+    try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);dlg.close();toast('บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
+  dlg.showModal();
+}
+function csv(){
+  const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const H=['รหัสงาน','โซน','หมวดหมู่','ชื่องาน','ผู้สั่งงาน','อีเมล','ตำแหน่ง','หน่วยงาน','ความด่วน','เหตุผลที่ด่วน','สถานะ','ส่งบรีฟ','รับเข้าระบบ','เริ่มทำ','เสร็จสิ้น','ใช้เวลา','จำนวน Rev','รายละเอียดการแก้ไข','ไฟล์ Final','ไฟล์ทั้งหมด','คะแนนรีวิว'];
+  const R=S.jobs.slice().sort((a,b)=>a.num-b.num).map(j=>{const b=S.briefs[j.id]||{},rv=S.reviews.filter(r=>r.jobId===j.id),fin=(j.files||[]).filter(f=>f.label==='Final').pop();
+    return [j.code,j.portal==='org'?'GE KKU':'ฟรีแลนซ์',CAT[j.cat],j.portal==='free'?(b.service||pubTitle(j)):j.title,b.name||j.requester||'',b.email||'',b.position||'',b.dept||j.dept||'',URG[j.urgency],j.urgentReason||'',ST[j.status],fmt(j.createdAt),fmt(j.receivedAt),j.startedAt?fmt(j.startedAt):'',j.doneAt?fmt(j.doneAt):'',dur(j),(j.revs||[]).length,(j.revs||[]).map(r=>`Rev ${r.n} ${fmt(r.at)} ${r.by}${r.email?' <'+r.email+'>':''}: ${r.note}`).join(' | '),fin?fin.link:'',(j.files||[]).map(f=>f.label+': '+f.link).join(' | '),rv.length?avg(rv).toFixed(1):'']});
+  return '\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n');
+}
+let DL=null;
+$('csvBtn').onclick=async()=>{const name='atom-connect-'+dayKey(Date.now())+'.csv';
+  if(DL){try{await DL.save({filename:name,data:csv()});toast('ดาวน์โหลด '+name);return}catch(e){}}
+  if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();toast('ดาวน์โหลด '+name);return}
+  try{await navigator.clipboard.writeText(csv().slice(1));toast('ดาวน์โหลดไม่ได้ในหน้านี้ คัดลอก CSV ไว้ให้แล้ว วางใน Google Sheets ได้เลย')}catch(e){toast('ดาวน์โหลดไม่สำเร็จ')}};
+$('csvCopy').onclick=async()=>{try{await navigator.clipboard.writeText(csv().slice(1));toast('คัดลอก CSV แล้ว วางใน Excel / Google Sheets ได้เลย')}catch(e){toast('คัดลอกไม่สำเร็จ')}};
+
+/* ---------- day / night ---------- */
+const root=document.documentElement,mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const u=root.dataset.ui,t=root.dataset.theme;return u?u==='dark':t?t==='dark':mq.matches};
+function syncTheme(){const d=isDark();if(root.dataset.dark!==String(d))root.dataset.dark=d;$('dayBtn').setAttribute('aria-pressed',!d);$('nightBtn').setAttribute('aria-pressed',d)}
+function setUi(m){root.dataset.ui=m;try{localStorage.setItem('atomconnect.theme',m)}catch(e){}syncTheme()}
+$('dayBtn').onclick=()=>setUi('light');$('nightBtn').onclick=()=>setUi('dark');
+mq.addEventListener('change',syncTheme);
+const themeObs=new MutationObserver(syncTheme);themeObs.observe(root,{attributes:true,attributeFilter:['data-theme','data-ui']});
+syncTheme();
+
+/* ---------- routing & render ---------- */
+const TABS=['board','order','portfolio','admin'];
+function route(){const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'board';
+  TABS.forEach(x=>{$('tab-'+x).hidden=x!==t});
+  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});}
+/* ---------- sound (synthesized, no files) ---------- */
+const SND_KEY='atomconnect.sound';
+let sndOn=localStorage.getItem(SND_KEY)!=='off',actx=null;
+function ac(){if(!actx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;actx=new C()}if(actx.state==='suspended')actx.resume();return actx}
+function pop(){
+  if(!sndOn)return;const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();
+  const f=520+Math.random()*160;o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.32,t+.09);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.12);
+  o.connect(g).connect(a.destination);o.start(t);o.stop(t+.14);
+}
+let meowBuf=null,meowReq=null;
+function loadMeow(a){if(!meowReq)meowReq=fetch('sounds/meow.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(b=>meowBuf=b).catch(()=>{meowReq=null});return meowReq}
+function meow(){
+  if(!sndOn)return;const a=ac();if(!a)return;
+  const play=()=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=meowBuf;s.playbackRate.value=1+(Math.random()-.5)*.08;g.gain.value=.7;s.connect(g).connect(a.destination);s.start()};
+  if(meowBuf)return play();
+  loadMeow(a).then(()=>{if(meowBuf)play();else synthMeow(a)});
+}
+function synthMeow(a){const t=a.currentTime+.05,d=.62;
+  const o=a.createOscillator(),v=a.createOscillator(),vg=a.createGain(),f1=a.createBiquadFilter(),f2=a.createBiquadFilter(),g=a.createGain(),m=a.createGain();
+  const p=1+(Math.random()-.5)*.12;
+  o.type='sawtooth';o.frequency.setValueAtTime(430*p,t);o.frequency.linearRampToValueAtTime(760*p,t+.16);o.frequency.linearRampToValueAtTime(640*p,t+.34);o.frequency.exponentialRampToValueAtTime(360*p,t+d);
+  v.frequency.value=6;vg.gain.value=9;v.connect(vg).connect(o.frequency);
+  f1.type='bandpass';f1.Q.value=6;f1.frequency.setValueAtTime(2300,t);f1.frequency.linearRampToValueAtTime(1500,t+.25);f1.frequency.linearRampToValueAtTime(800,t+d);
+  f2.type='bandpass';f2.Q.value=4;f2.frequency.setValueAtTime(900,t);f2.frequency.linearRampToValueAtTime(650,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.05);g.gain.setValueAtTime(.5,t+.3);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  m.gain.value=.9;o.connect(f1);o.connect(f2);f1.connect(g);f2.connect(g);g.connect(m).connect(a.destination);
+  o.start(t);v.start(t);o.stop(t+d+.05);v.stop(t+d+.05);
+}
+function setSnd(on){sndOn=on;localStorage.setItem(SND_KEY,on?'on':'off');$('sndBtn').setAttribute('aria-pressed',on);$('sndTxt').textContent=on?'เสียงเปิด':'เสียงปิด';$('sndBtn').title=on?'ปิดเสียง':'เปิดเสียง'}
+setSnd(sndOn);
+$('sndBtn').addEventListener('click',()=>{setSnd(!sndOn);if(sndOn)pop()});
+document.addEventListener('pointerdown',()=>{if(sndOn){const a=ac();if(a)loadMeow(a)}},{once:true,capture:true});
+document.addEventListener('pointerdown',e=>{
+  if(e.button>0)return;const el=e.target.closest('button,a,summary,select,label,[role=button],input[type=checkbox],input[type=radio],.jc,.wk');
+  if(!el||el.id==='sndBtn'||el.closest('nav.tabs')||el.disabled)return;pop();
+},true);
+new Image().src='mascot/m-fly.webp';
+function flyBy(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  document.querySelector('.flyby')?.remove();
+  const f=document.createElement('div');f.className='flyby';f.setAttribute('aria-hidden','true');
+  f.innerHTML='<div class="tr b"></div><div class="tr"></div><img class="rk" src="mascot/m-fly.webp" alt="">';
+  document.body.append(f);meow();setTimeout(()=>f.remove(),1000);
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0);flyBy();
+  const sec=document.querySelector('main > section:not([hidden])');if(sec){sec.classList.remove('page-in');void sec.offsetWidth;sec.classList.add('page-in')}});
+function render(){renderHeader();renderBoard();renderPortfolio();renderAdmin();stamps();
+  $('sysBanner').innerHTML=DEMO?'<div class="banner">โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet ข้อมูลในหน้านี้เป็นตัวอย่างและเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (ใส่ลิงก์ Apps Script ในไฟล์ config.js)</div>':''}
+function setView(v){view=v;$('vPipe').setAttribute('aria-pressed',v==='pipe');$('vList').setAttribute('aria-pressed',v==='list');$('pipe').hidden=v!=='pipe';$('listView').hidden=v!=='list'}
+$('vPipe').onclick=()=>setView('pipe');$('vList').onclick=()=>setView('list');
+$('q').oninput=$('fCat').onchange=$('fSt').onchange=renderBoard;
+$('rows').onclick=$('pipe').onclick=e=>{const m=e.target.closest('[data-more]');if(m){$('fSt').value=m.dataset.more;setView('list');renderBoard();$('listView').scrollIntoView({block:'start'});return}
+  const r=e.target.closest('[data-id]');if(r)openJob(r.dataset.id)};
+$('trackForm').onsubmit=e=>{e.preventDefault();showTrack($('trackQ').value)};
+$('trackQ').addEventListener('input',()=>{if(!$('trackQ').value.trim()){$('trackOut').innerHTML='';lastTrack=''}});
+$('trackOut').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-id]');if(r)openReview(r.dataset.review);else if(o)openJob(o.dataset.id)};
+document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
+  if(g==='queue'){setView('list');$('queueHead').scrollIntoView({block:'start'});return}
+  if(g==='portfolio'){location.hash='portfolio';return}
+  location.hash='order';pickPortal(g==='org')};
+setInterval(()=>{renderHeader();stamps()},30000);
+route();syncCat();render();
+
+/* ---------- boot ---------- */
+function demo(){DEMO=true;CAN_EDIT=true;LOADED=true;
+  let ok=false;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.jobs){Object.assign(S,d);ok=true}}catch(e){}
+  if(!ok)sample();render()}
+async function pull(){
+  if(!API)return;
+  try{const r=await call({a:'pull'});
+    S.jobs=r.jobs||[];S.reviews=r.reviews||[];if(r.state)S.state={mode:'online',now:'',quota:5,...r.state};
+    if(r.admin){S.briefs=r.briefs||{};S.audit=r.audit||[]}else{S.briefs={};S.audit=[]}
+    if(r.admin&&r.notifyEmail!=null&&document.activeElement!==$('notifyEmail')&&!$('notifyEmail').dataset.dirty)$('notifyEmail').value=r.notifyEmail;
+    if(AKEY&&!r.admin){AKEY='';try{localStorage.removeItem('atomconnect.adminKey')}catch(e){}}
+    CAN_EDIT=!!r.admin;LOADED=true;render();return r;
+  }catch(e){if(!LOADED){LOADED=true;render()}toast('เชื่อมต่อระบบไม่ได้ ลองรีเฟรชหน้าอีกครั้ง')}
+}
+function bootApi(){LIVE=true;pull();
+  setInterval(()=>{if(!document.hidden)pull()},20000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
+  $('loginForm').onsubmit=async e=>{e.preventDefault();const k=$('adminKey').value;$('loginErr').hidden=true;$('loginBtn').disabled=true;
+    AKEY=k;const r=await pull();$('loginBtn').disabled=false;
+    if(r&&r.admin){try{localStorage.setItem('atomconnect.adminKey',k)}catch(x){}$('adminKey').value='';toast('เข้าสู่ระบบแอดมินแล้ว')}
+    else{AKEY='';$('loginErr').hidden=false;$('loginErr').textContent='รหัสผ่านไม่ถูกต้อง'}};
+  $('logoutBtn').hidden=false;$('notifyCard').hidden=false;
+  $('notifyEmail').oninput=()=>{$('notifyEmail').dataset.dirty='1';$('notifyErr').hidden=true};
+  const nBusy=b=>{$('notifySave').disabled=$('notifyTest').disabled=b};
+  $('notifySave').onclick=async()=>{const v=$('notifyEmail').value.trim();$('notifyErr').hidden=true;
+    if(!v){$('notifyErr').hidden=false;$('notifyErr').textContent='ใส่อีเมลอย่างน้อย 1 อีเมล';return}
+    nBusy(true);try{const r=await call({a:'setNotify',email:v});$('notifyEmail').value=r.notifyEmail;delete $('notifyEmail').dataset.dirty;toast('บันทึกแล้ว งานใหม่จะแจ้งไปที่ '+r.notifyEmail)}
+    catch(e){$('notifyErr').hidden=false;$('notifyErr').textContent=e.message||'บันทึกไม่สำเร็จ'}nBusy(false)};
+  $('notifyTest').onclick=async()=>{$('notifyErr').hidden=true;if($('notifyEmail').dataset.dirty){$('notifyErr').hidden=false;$('notifyErr').textContent='กดบันทึกอีเมลก่อน แล้วค่อยส่งทดสอบ';return}
+    nBusy(true);try{const r=await call({a:'testNotify'});toast('ส่งอีเมลทดสอบไปที่ '+r.notifyEmail+' แล้ว')}catch(e){$('notifyErr').hidden=false;$('notifyErr').textContent=e.message||'ส่งไม่สำเร็จ'}nBusy(false)};
+  $('logoutBtn').onclick=()=>{AKEY='';try{localStorage.removeItem('atomconnect.adminKey')}catch(e){}CAN_EDIT=false;S.briefs={};S.audit=[];render();toast('ออกจากระบบแล้ว')};
+}
+async function boot(){
+  if(API)return bootApi();
+  if(!window.claude?.use){$('loginForm').hidden=true;return demo()}
+  const timer=new Promise(r=>setTimeout(()=>r('t'),12000));
+  const db=await Promise.race([window.claude.use('db').catch(()=>null),timer]);
+  if(!db||db==='t')return demo();
+  DB=db;LIVE=true;
+  const user=await window.claude.use('user').catch(()=>null);
+  CAN_EDIT=!!(user&&await user.canEdit().catch(()=>false));
+  window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{});
+  const fail=setTimeout(()=>{if(!LOADED){LOADED=true;render();toast('โหลดข้อมูลช้ากว่าปกติ')}},10000);
+  const docs=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+  DB.collection('jobs').onSnapshot(s=>{clearTimeout(fail);S.jobs=docs(s);LOADED=true;render()},()=>{clearTimeout(fail);LOADED=true;render()});
+  DB.collection('reviews').onSnapshot(s=>{S.reviews=docs(s);render()},()=>{});
+  DB.doc('meta/state').onSnapshot(s=>{if(s.exists)S.state={mode:'online',now:'',quota:5,...s.data()};render()},()=>{});
+  if(CAN_EDIT){
+    DB.collection('briefs').onSnapshot(s=>{S.briefs=Object.fromEntries(docs(s).map(b=>[b.id,b]));render()},()=>{});
+    DB.collection('audit').onSnapshot(s=>{S.audit=docs(s);renderAdmin()},()=>{});
+  }
+  render();
+}
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#orgForm input,#orgForm textarea,#orgForm select,#freeForm input,#freeForm textarea').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
