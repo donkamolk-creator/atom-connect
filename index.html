@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.7.0">
+<meta name="version" content="1.7.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.7.0</title>
+<title>ATOM connect · เวอร์ชัน 1.7.1</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -706,7 +706,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <div class="full hint" style="margin-top:-8px">กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง</div>
         <div class="full"><label for="fDetail">รายละเอียดงาน <span class="req">*</span></label><textarea id="fDetail" placeholder="อยากได้งานแบบไหน ใช้ที่ไหน มีตัวอย่างที่ชอบไหม"></textarea></div>
         <div><label for="fLink">ลิงก์ไฟล์อ้างอิง</label><input id="fLink" type="url" placeholder="https://"></div>
-        <div><label for="fDue">อยากได้งานภายใน</label><input id="fDue" type="date"></div>
+        <div><label for="fDue">อยากได้งานภายใน</label><input id="fDue" type="date" data-minnow></div>
         <div><label for="fBudget">งบประมาณ (บาท)</label><input id="fBudget" inputmode="numeric"></div>
       </div>
       <div class="stamp" id="fStamp"></div>
@@ -937,7 +937,7 @@ function renderHeader(){
   $('nowT').innerHTML=j?`${esc(j.code)} · ${esc(pubTitle(j))}<span class="c">${esc(CAT[j.cat]||'')}</span>`:(S.state.now&&!j?esc(S.state.now):'ยังไม่ได้ระบุงาน');
   const mm=!open?'sleep':S.state.mode==='meeting'?'chat':S.state.mode==='shoot'?'camera':'laptop-check';
   if(!$('nowM').src.endsWith('m-'+mm+'.webp'))$('nowM').src='mascot/m-'+mm+'.webp';
-  $('liveNote').textContent=open?'ส่งงานตอนนี้ เข้าคิวทันที':`ส่งบรีฟทิ้งไว้ได้ ระบบรับเข้าวัน${new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short'})} 09:00 น.`;
+  $('liveNote').textContent=open?'ส่งงานตอนนี้ เข้าคิวทันที':`ส่งบรีฟทิ้งไว้ได้ ระบบรับเข้า${new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short'})} 09:00 น.`;
 }
 
 /* ---------- board ---------- */
@@ -952,7 +952,7 @@ function renderBoard(){
   /* today card */
   const t=NOW(),open=inHours(t),day=dayKey(nextOpen(t)),q=+S.state.quota||5;
   const used=S.jobs.filter(j=>j.queueDay===day).length,left=Math.max(0,q-used),full=left===0;
-  const label=open?'คิววันนี้':'คิววัน'+new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'});
+  const label=open?'คิววันนี้':'คิว'+new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'});
   const active=S.jobs.filter(j=>j.status!=='done'),very=active.filter(j=>j.urgency==='very').length;
   const done=S.jobs.filter(j=>j.status==='done'&&j.doneAt),avgD=done.length?done.reduce((s,j)=>s+(j.doneAt-(j.receivedAt||j.createdAt)),0)/done.length/DAY:0;
   $('today').innerHTML=`<h2>${label}</h2>
@@ -1287,7 +1287,7 @@ function bfFields(T){
 const optV=o=>Array.isArray(o)?o[0]:o,optL=o=>Array.isArray(o)?o[1]:o;
 function fldHtml(f){
   const id='bf_'+f.k,rq=f.req?' <span class="req">*</span>':'',hint=f.hint?`<div class="hint">${esc(f.hint)}</div>`:'';
-  if(f.t==='text'||f.t==='url'||f.t==='date')return `<div class="fld" data-k="${f.k}"${f.when?' data-when':''}><label for="${id}">${esc(f.label)}${rq}</label><input id="${id}" data-v="${f.k}" type="${f.t==='url'?'url':f.t}"${f.t==='url'?' inputmode="url"':''} placeholder="${esc(f.ph||'')}">${hint}</div>`;
+  if(f.t==='text'||f.t==='url'||f.t==='date')return `<div class="fld" data-k="${f.k}"${f.when?' data-when':''}><label for="${id}">${esc(f.label)}${rq}</label><input id="${id}" data-v="${f.k}" type="${f.t==='url'?'url':f.t}"${f.t==='date'?` min="${dayKey(NOW())}"`:''}${f.t==='url'?' inputmode="url"':''} placeholder="${esc(f.ph||'')}">${hint}</div>`;
   if(f.t==='textarea')return `<div class="fld" data-k="${f.k}"><label for="${id}">${esc(f.label)}${rq}</label><textarea id="${id}" data-v="${f.k}" placeholder="${esc(f.ph||'')}"></textarea>${hint}</div>`;
   if(f.t==='chips'||f.t==='multi'){const ty=f.t==='chips'?'radio':'checkbox';
     return `<fieldset class="fld" data-k="${f.k}"><legend>${esc(f.label)}${rq}</legend>${hint?hint.replace('class="hint"','class="hint" style="margin:-4px 0 8px"'):''}<div class="chips">${f.opts.map(o=>`<label class="chip"><input type="${ty}" name="${id}" value="${esc(optV(o))}"> ${esc(optL(o))}</label>`).join('')}${f.custom?`<label class="chip"><input type="${ty}" name="${id}" value="__custom"> กำหนดเอง</label>`:''}${f.fit?`<label class="chip fit"><input type="${ty}" name="${id}" value="${FIT}"> ✨ ${FIT}</label>`:''}</div>${f.custom?`<input class="bf-custom" data-v="${f.k}_custom" placeholder="ระบุ${esc(f.label)}" hidden>`:''}</fieldset>`}
@@ -1354,6 +1354,7 @@ function bfValidate(s){
   if(s===1){const T=bfT();if(!T)return bfValidate(0);const v=bfRead();
     for(const f of bfFields(T)){if(f.when&&!f.when(v))continue;const d=bfDisp(f,v);
       if(f.t==='url'&&v[f.k]&&!url(v[f.k])){miss.push([f.k,'ลิงก์ต้องขึ้นต้นด้วย https://']);continue}
+      if(f.t==='date'&&v[f.k]&&v[f.k]<dayKey(NOW())){miss.push([f.k,'วันที่นี้ผ่านมาแล้ว เลือกวันนี้หรือวันถัดไป']);continue}
       if(f.t==='color'&&f.req){if(!v.cmode)miss.push([f.k,'เลือกโทนสี หรือ "ตามความเหมาะสม"']);else if(v.cmode==='pick'&&!BF.colors.length)miss.push([f.k,'แตะเลือกสีอย่างน้อย 1 สี']);else if(v.cmode==='theme'&&(!v.theme||v.theme==='fit'))miss.push([f.k,'เลือกธีมด้านบนก่อน หรือเปลี่ยนเป็น "ตามความเหมาะสม"']);continue}
       if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
       else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
@@ -1455,12 +1456,14 @@ let svc=SERVICES[0].k;
 function renderServices(){$('services').innerHTML=SERVICES.map(s=>`<button type="button" class="svc" role="radio" data-k="${s.k}" aria-pressed="${svc===s.k}" aria-checked="${svc===s.k}"><h3>${esc(s.name)}</h3><div class="price">เริ่มต้น ${s.price.toLocaleString('th-TH')} ฿</div><div>ใช้เวลา ${s.days} วันทำการ · แก้ไขฟรี ${s.revs} ครั้ง</div><ul>${s.inc.map(i=>`<li>${esc(i)}</li>`).join('')}</ul></button>`).join('')}
 $('services').onclick=e=>{const b=e.target.closest('.svc');if(b){svc=b.dataset.k;renderServices()}};
 renderServices();
+document.querySelectorAll('[data-minnow]').forEach(el=>el.addEventListener('focus',()=>{el.min=dayKey(NOW())}));
 let lastFreeBrief='';
 $('freeForm').onsubmit=async e=>{
   e.preventDefault();const v=id=>$(id).value.trim(),er=$('fErr');er.hidden=true;
   if(!freeOpen()){pickPortal(false);return}
   const s=SERVICES.find(x=>x.k===svc);
   let msg=!v('fName')?'กรุณากรอกชื่อผู้ติดต่อ':!(v('fEmail')||v('fPhone')||v('fLine'))?'กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง':!v('fDetail')?'กรุณาเล่ารายละเอียดงาน':v('fLink')&&!url(v('fLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
+  if(!msg&&v('fDue')&&v('fDue')<dayKey(NOW()))msg='วันที่อยากได้งานผ่านมาแล้ว เลือกวันนี้หรือวันถัดไป';
   if(msg){er.hidden=false;er.textContent=msg;return}
   const now=NOW(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now,'free'),freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
   const job={id,num,code,portal:'free',freeNo,cat:'free',urgency:'normal',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
@@ -1786,8 +1789,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.7.0';
+const APP_VER='1.7.1';
 const CHANGELOG=[
+  ['1.7.1','25 ธ.ค. 2569',['ภาพตัวอย่างสไตล์ทั้ง 6 แบบเป็นภาพใหม่จาก ChatGPT','วันที่ต้องใช้งานเลือกวันที่ผ่านมาแล้วไม่ได้ (ทั้งงาน GE และฟรีแลนซ์)','แก้คำซ้ำ "วันวันจันทร์" ในแถบนอกเวลาและหัวกล่องคิว']],
   ['1.7.0','25 ธ.ค. 2569',['หน้าบรีฟของแอดมินจัดเป็นส่วน ๆ อ่านง่าย: สรุปงาน · สิ่งที่ต้องทำ · หน้าตางาน · ไฟล์ · ผู้สั่งงาน','พรอมต์สร้างภาพตัวอย่าง (ChatGPT) ของแต่ละงาน เลือกเทียบสไตล์ได้ กดคัดลอกได้ทันที','การ์ดเลือกธีมมีภาพตัวอย่างและคำอธิบายหน้าตาของแต่ละสไตล์','ปุ่ม "ภาพตัวอย่างสไตล์" ในสมุดผลงาน มีพรอมต์ไว้สร้างภาพตัวอย่างใหม่','หน้ายืนยันงานฟรีแลนซ์แสดงรหัสติดตาม AT ตัวใหญ่']],
   ['1.6.0','25 ธ.ค. 2569',['เวลาทั้งเว็บซิงก์กับเวลาเซิร์ฟเวอร์ แสดงเวลาไทยถูกต้องแม้นาฬิกาเครื่องตั้งผิด','แอดมินบันทึกงานย้อนหลังได้ (งานที่ผู้สั่งไม่ได้กรอกบรีฟ) ใส่วันที่สั่งจริง วันที่เสร็จ และลิงก์ Final ได้รหัส GE-AT ตามวันที่สั่ง และเรียงในสมุดผลงาน','ชื่อแท็บเบราว์เซอร์และหัวหน้าต่างแสดงเลขเวอร์ชัน']],
   ['1.5.1','25 ธ.ค. 2569',['แก้ป้าย "เกียรตินิยมอันดับ 2" ในหน้าผลงาน ตัวอักษรเป็นสีขาวชัด ไม่จมกับพื้นหลัง']],
