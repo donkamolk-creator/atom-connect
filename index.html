@@ -142,6 +142,12 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .act b{display:block;font-family:Anuphan,sans-serif;font-size:19px;line-height:1.25}
 .act span{display:block;font-size:15px;color:var(--mute);line-height:1.35;margin-top:2px}
 .act.pri{background:var(--grad);border-color:transparent;color:#fff}
+.act.off{opacity:.6}.act.off .ic{background:var(--line);color:var(--mute)}
+.portal.off{opacity:.65}.portal.off .tag{background:var(--obg);color:var(--o)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sw-btn{position:relative;flex:none;width:64px;height:36px;border-radius:999px;border:0;background:var(--line);cursor:pointer;transition:background .2s}
+.sw-btn::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw-btn[aria-checked=true]{background:var(--grad)}.sw-btn[aria-checked=true]::after{transform:translateX(28px)}
 .act.pri .ic{background:rgba(255,255,255,.2);color:#fff}.act.pri span{color:rgba(255,255,255,.9)}
 .today{display:flex;flex-direction:column;gap:14px}
 .today h2{font-size:22px}
@@ -418,8 +424,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
       <div id="trackOut"></div>
     </form>
         <div class="acts">
-          <button type="button" class="act pri" data-go="org"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>ส่งงาน GE KKU</b><span>ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
-          <button type="button" class="act" data-go="free"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span><b>จ้างงานฟรีแลนซ์</b><span>โปสเตอร์ · วิดีโอ · สื่อการสอน</span></span></button>
+          <button type="button" class="act pri" data-go="org"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>สั่งงานนักวิชาการศึกษา</b><span>ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
+          <button type="button" class="act" data-go="free" id="goFree"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span><b>จ้างงานฟรีแลนซ์</b><span id="goFreeSub">โปสเตอร์ · วิดีโอ · สื่อการสอน</span></span></button>
           <button type="button" class="act" data-go="queue"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span><b>ดูคิวทั้งหมด</b><span>ค้นหา กรองตามหมวด/สถานะ</span></span></button>
           <button type="button" class="act" data-go="portfolio"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span><b>ผลงาน &amp; รีวิว</b><span>ดูงานที่เสร็จ ให้คะแนน</span></span></button>
         </div>
@@ -460,20 +466,20 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
     <div class="portals">
       <button type="button" class="portal" id="pickOrg" aria-pressed="true">
         <span class="tag">โซน A</span>
-        <h3>งานในองค์กร GE KKU</h3>
+        <h3>สั่งงานนักวิชาการศึกษา</h3>
         <p>งานประชาสัมพันธ์ และงานนักวิชาการศึกษา ยืนยันตัวตนด้วยอีเมล @kku.ac.th</p>
         <img class="mas" src="mascot/m-study.webp" alt="" width="110" height="110">
       </button>
       <button type="button" class="portal" id="pickFree" aria-pressed="false">
-        <span class="tag">โซน B</span>
+        <span class="tag" id="freeTag">โซน B</span>
         <h3>งานส่วนตัว / ฟรีแลนซ์</h3>
-        <p>เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE</p>
+        <p id="freeDesc">เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE</p>
         <img class="mas" src="mascot/m-video.webp" alt="" width="110" height="110">
       </button>
     </div>
 
     <form id="orgForm" class="card" novalidate>
-      <div class="form-head"><h2>ใบสั่งงาน GE KKU</h2><span class="muted small">ช่องที่มี <span style="color:var(--r)">*</span> ต้องกรอก</span></div>
+      <div class="form-head"><h2>ใบสั่งงานนักวิชาการศึกษา</h2><span class="muted small">ช่องที่มี <span style="color:var(--r)">*</span> ต้องกรอก</span></div>
       <h3 style="margin-bottom:12px">ผู้สั่งงาน</h3>
       <div class="grid2">
         <div><label for="oEmail">อีเมลมหาวิทยาลัย <span class="req">*</span></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="ชื่อ@kku.ac.th"><div class="err" id="oEmailErr" hidden>ต้องเป็นอีเมล @kku.ac.th เท่านั้น</div></div>
@@ -517,6 +523,12 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
       <div class="actions"><button class="btn pri" type="submit" id="oSubmit">ส่งใบสั่งงาน</button><button class="btn" type="reset">ล้างฟอร์ม</button></div>
       <div id="oDone"></div>
     </form>
+
+    <div id="freeClosed" class="card" hidden style="text-align:center;padding:32px 22px">
+      <img class="mas" src="mascot/m-sleep.webp" alt="" width="120" height="120" style="height:120px;width:auto">
+      <h2 style="margin:10px 0 6px">ปิดรับงานฟรีแลนซ์ชั่วคราว</h2>
+      <p class="muted" style="margin:0">ตอนนี้ยังไม่รับงานส่วนตัวใหม่ เปิดรับเมื่อไหร่จะกลับมาสั่งได้ที่หน้านี้</p>
+    </div>
 
     <form id="freeForm" class="card" novalidate hidden>
       <div class="form-head"><h2>งานส่วนตัว / ฟรีแลนซ์</h2><span class="muted small">เลือกแพ็กเกจ แล้วกรอกรายละเอียด</span></div>
@@ -596,6 +608,10 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
           <div style="display:flex;gap:12px;align-items:end;margin-top:12px">
             <div style="flex:1"><label for="quota">โควตาคิวต่อวัน</label><input id="quota" type="number" min="1" max="50"></div>
             <button class="btn" id="quotaSave" type="button">บันทึก</button>
+          </div>
+          <div class="sw">
+            <div><b id="freeSwLbl">รับงานฟรีแลนซ์</b><div class="muted small" id="freeSwTxt">เปิดรับอยู่</div></div>
+            <button type="button" class="sw-btn" id="freeToggle" role="switch" aria-checked="true" aria-labelledby="freeSwLbl"></button>
           </div>
         </div>
       </div>
@@ -851,7 +867,15 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
 /* ---------- order: org ---------- */
 $('prPlat').innerHTML=PLATFORMS.map((p,i)=>`<label class="chip"><input type="checkbox" id="plat${i}" value="${esc(p)}"> ${esc(p)}</label>`).join('');
-function pickPortal(org){$('pickOrg').setAttribute('aria-pressed',org);$('pickFree').setAttribute('aria-pressed',!org);$('orgForm').hidden=!org;$('freeForm').hidden=org;stamps()}
+const freeOpen=()=>S.state.freeOpen!==false;
+let portalOrg=true;
+function pickPortal(org){portalOrg=org;const fo=freeOpen();$('pickOrg').setAttribute('aria-pressed',org);$('pickFree').setAttribute('aria-pressed',!org);$('orgForm').hidden=!org;$('freeForm').hidden=org||!fo;$('freeClosed').hidden=org||fo;stamps()}
+function renderFree(){const fo=freeOpen();
+  $('goFree').classList.toggle('off',!fo);$('goFreeSub').textContent=fo?'โปสเตอร์ · วิดีโอ · สื่อการสอน':'ปิดรับชั่วคราว';
+  $('pickFree').classList.toggle('off',!fo);$('freeTag').textContent=fo?'โซน B':'โซน B · ปิดรับชั่วคราว';
+  $('freeDesc').textContent=fo?'เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE':'ตอนนี้ปิดรับงานส่วนตัวชั่วคราว';
+  $('freeToggle').setAttribute('aria-checked',fo);$('freeSwTxt').textContent=fo?'เปิดรับอยู่ คนภายนอกสั่งงานได้':'ปิดรับอยู่ หน้าสั่งงานโซน B จะซ่อนฟอร์ม';
+  if($('freeForm').hidden===fo||$('freeClosed').hidden===!fo)pickPortal(portalOrg)}
 $('pickOrg').onclick=()=>pickPortal(true);$('pickFree').onclick=()=>pickPortal(false);
 const ocat=()=>$('oCatAc').checked?'acad':'pr';
 function syncCat(){const a=ocat()==='acad';$('acFields').hidden=!a;$('prFields').hidden=a}
@@ -903,6 +927,7 @@ renderServices();
 let lastFreeBrief='';
 $('freeForm').onsubmit=async e=>{
   e.preventDefault();const v=id=>$(id).value.trim(),er=$('fErr');er.hidden=true;
+  if(!freeOpen()){pickPortal(false);return}
   const s=SERVICES.find(x=>x.k===svc);
   let msg=!v('fName')?'กรุณากรอกชื่อผู้ติดต่อ':!(v('fEmail')||v('fPhone')||v('fLine'))?'กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง':!v('fDetail')?'กรุณาเล่ารายละเอียดงาน':v('fLink')&&!url(v('fLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
   if(msg){er.hidden=false;er.textContent=msg;return}
@@ -913,7 +938,8 @@ $('freeForm').onsubmit=async e=>{
   $('fSubmit').disabled=true;
   try{await createJob(job,brief,v('fName'));$('freeForm').reset();
     $('fDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">คิวงานส่วนตัว #${String(job.freeNo).padStart(2,'0')}</div><p style="margin:6px 0 0">รหัสอ้างอิง ${esc(job.code)} · รับเข้าระบบ ${fmt(p.start)} จะติดต่อกลับเพื่อยืนยันราคาและเริ่มงาน</p></div>`}
-  catch(err){$('fDone').innerHTML=`<div class="done-box" style="border-color:var(--o);background:var(--obg)"><b>ยังส่งเข้าระบบไม่ได้</b><p style="margin:6px 0 10px">บุคคลภายนอกที่ยังไม่ได้รับสิทธิ์บันทึก ส่งเข้าระบบโดยตรงไม่ได้ กดคัดลอกบรีฟนี้แล้วส่งให้ทางช่องทางที่ติดต่อกันอยู่</p><button class="btn" type="button" id="copyBrief">คัดลอกบรีฟ</button></div>`;
+  catch(err){if(/closed/.test(err&&err.message||'')){S.state.freeOpen=false;render();toast('ขออภัย ตอนนี้ปิดรับงานฟรีแลนซ์ชั่วคราว');$('fSubmit').disabled=false;return}
+    $('fDone').innerHTML=`<div class="done-box" style="border-color:var(--o);background:var(--obg)"><b>ยังส่งเข้าระบบไม่ได้</b><p style="margin:6px 0 10px">บุคคลภายนอกที่ยังไม่ได้รับสิทธิ์บันทึก ส่งเข้าระบบโดยตรงไม่ได้ กดคัดลอกบรีฟนี้แล้วส่งให้ทางช่องทางที่ติดต่อกันอยู่</p><button class="btn" type="button" id="copyBrief">คัดลอกบรีฟ</button></div>`;
     $('copyBrief').onclick=async()=>{try{await navigator.clipboard.writeText(lastFreeBrief);toast('คัดลอกบรีฟแล้ว')}catch(x){toast('คัดลอกไม่สำเร็จ')}}}
   $('fSubmit').disabled=false;
 };
@@ -1007,6 +1033,7 @@ function renderAdmin(){
 const adminTitle=j=>j.portal==='free'?`${pubTitle(j)}${S.briefs[j.id]?.name?' · '+S.briefs[j.id].name:''}`:j.title;
 $('modeSeg').onclick=async e=>{const b=e.target.closest('[data-mode]');if(!b)return;try{await put('meta','state',{...S.state,mode:b.dataset.mode});await log('เปลี่ยนสถานะเป็น '+MODES[b.dataset.mode])}catch(x){toast(denyMsg())}};
 $('nowSel').onchange=async()=>{try{await put('meta','state',{...S.state,now:$('nowSel').value})}catch(x){toast(denyMsg())}};
+$('freeToggle').onclick=async()=>{const on=!freeOpen();try{await put('meta','state',{...S.state,freeOpen:on});await log(on?'เปิดรับงานฟรีแลนซ์':'ปิดรับงานฟรีแลนซ์');toast(on?'เปิดรับงานฟรีแลนซ์แล้ว':'ปิดรับงานฟรีแลนซ์แล้ว')}catch(x){toast(denyMsg())}};
 $('quotaSave').onclick=async()=>{const n=Math.max(1,Math.min(50,+$('quota').value||5));try{await put('meta','state',{...S.state,quota:n});toast('ตั้งโควตา '+n+' งานต่อวัน')}catch(x){toast(denyMsg())}};
 $('aq').oninput=$('aSt').onchange=renderAdmin;
 $('ajobs').onclick=async e=>{
@@ -1118,7 +1145,7 @@ function flyBy(){
 }
 addEventListener('hashchange',()=>{route();scrollTo(0,0);flyBy();
   const sec=document.querySelector('main > section:not([hidden])');if(sec){sec.classList.remove('page-in');void sec.offsetWidth;sec.classList.add('page-in')}});
-function render(){renderHeader();renderBoard();renderPortfolio();renderAdmin();stamps();
+function render(){renderFree();renderHeader();renderBoard();renderPortfolio();renderAdmin();stamps();
   $('sysBanner').innerHTML=DEMO?'<div class="banner">โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet ข้อมูลในหน้านี้เป็นตัวอย่างและเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (ใส่ลิงก์ Apps Script ในไฟล์ config.js)</div>':''}
 function setView(v){view=v;$('vPipe').setAttribute('aria-pressed',v==='pipe');$('vList').setAttribute('aria-pressed',v==='list');$('pipe').hidden=v!=='pipe';$('listView').hidden=v!=='list'}
 $('vPipe').onclick=()=>setView('pipe');$('vList').onclick=()=>setView('list');
