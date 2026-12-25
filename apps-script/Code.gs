@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.5.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.6.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -60,7 +60,7 @@ function doPost(e) {
   try {
     if (b.a === 'pull') {
       const st = find_('meta', 'state');
-      const r = { ok: true, ver: API_VERSION, admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
+      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
       if (admin) {
         r.briefs = {}; all_('briefs').forEach(x => { r.briefs[x.id] = x; });
         r.audit = all_('audit');
@@ -111,7 +111,9 @@ function put_(b, admin) {
       if (!(+d.num > 100) || jobs.some(j => +j.num === +d.num)) d.num = max + 1;
       if (d.portal === 'free') d.freeNo = jobs.filter(j => j.portal === 'free').length + 1;
       const now = Date.now();
-      if (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000) d.createdAt = now;
+      const back = admin && d.backfill === true && +d.createdAt > 0 && +d.createdAt <= now;   // แอดมินบันทึกงานย้อนหลัง: ใช้วันที่สั่งจริง
+      if (!admin) delete d.backfill;
+      if (!back && (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000)) d.createdAt = now;
       d.code = newCode_(jobs, +d.createdAt, d.portal);
       save_(col, id, d); return { ok: true, doc: d };
     }
@@ -121,7 +123,7 @@ function put_(b, admin) {
       if (!job) throw new Error('no job');
       d.code = job.doc.code;
       save_(col, id, d, ex && ex.row);
-      if (!ex) notify_(job.doc, d);
+      if (!ex && !job.doc.backfill) notify_(job.doc, d);   // งานย้อนหลังไม่ต้องส่งอีเมลแจ้งเตือน
       return { ok: true, doc: d };
     }
     save_(col, id, d, ex && ex.row); return { ok: true, doc: d };   // reviews, audit
