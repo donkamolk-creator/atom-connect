@@ -375,6 +375,75 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 .page-in{animation:pagein .5s .18s both ease-out}
 @keyframes pagein{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.flyby{display:none}}
+/* brief wizard (zone A) */
+.bf-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 26px}
+.bf-steps button{width:100%;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:600;font-size:17px;text-align:left;color:var(--mute)}
+.bf-steps b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-family:Anuphan,sans-serif}
+.bf-steps button.ok b{background:var(--gbg);color:var(--g)}
+.bf-steps button[aria-current=step]{border-color:var(--indigo);color:var(--ink)}
+.bf-steps button[aria-current=step] b{background:var(--grad);color:#fff}
+.bf-steps button:disabled{cursor:default;opacity:.6}
+@media(max-width:640px){.bf-steps button{flex-direction:column;gap:4px;padding:8px 4px;font-size:14px;text-align:center;line-height:1.2}}
+.bf-q{font-size:24px;margin-bottom:6px}
+.bf-gh{font:600 18px/1.3 Anuphan,sans-serif;color:var(--mute);margin:22px 0 10px}
+.bf-gh small{font:500 15px Sarabun,sans-serif;margin-left:8px;color:var(--o)}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tcard{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);min-height:92px;font:inherit;color:inherit}
+.tcard .ti{flex:none;width:48px;height:48px;border-radius:12px;background:var(--soft);color:var(--indigo);display:grid;place-items:center}
+.tcard svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tcard b{display:block;font:600 19px/1.25 Anuphan,sans-serif}
+.tcard small{display:block;color:var(--mute);font-size:15px;line-height:1.4;margin-top:3px}
+.tcard:hover:not(:disabled){border-color:var(--indigo)}
+.tcard[aria-pressed=true]{border-color:var(--indigo);box-shadow:0 0 0 4px light-dark(#E0E7FF,#26245a)}
+.tcard[aria-pressed=true] .ti{background:var(--grad);color:#fff}
+.tcard:disabled{opacity:.5;cursor:not-allowed;border-style:dashed}
+.bf-chosen{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--soft)}
+.bf-chosen .ti{flex:none;width:44px;height:44px;border-radius:10px;background:var(--grad);color:#fff;display:grid;place-items:center}
+.bf-chosen svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bf-chosen div{flex:1}.bf-chosen b{font:600 20px Anuphan,sans-serif}
+.bf-sec{border-top:1px solid var(--line);padding-top:22px;margin-top:24px}
+.bf-sec>h3{margin-bottom:4px}
+.bf-sec>.hint{margin:0 0 16px}
+.fld{margin-bottom:20px}
+.fld .chips{margin-top:2px}
+.fld.bad>input,.fld.bad>textarea,.fld.bad .chips,.fld.bad .themes,.fld.bad .cmode{outline:2px solid var(--r);outline-offset:4px;border-radius:10px}
+.chip.fit{border-style:dashed;color:var(--indigo)}
+.chip:has(input:disabled){opacity:.5}
+.bf-custom{margin-top:10px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.thc{position:relative;display:block;margin:0;padding:10px;border:2px solid var(--line);border-radius:12px;cursor:pointer;font-weight:500;background:var(--card)}
+.thc input{position:absolute;opacity:0;pointer-events:none}
+.thc:has(input:checked){border-color:var(--indigo);background:var(--soft)}
+.thc:has(input:focus-visible){outline:3px solid var(--indigo);outline-offset:2px}
+.thc .pal{display:flex;height:34px;border-radius:7px;overflow:hidden;margin-bottom:8px;border:1px solid var(--line)}
+.pal i{flex:1}
+.thc b{display:block;font-weight:600;line-height:1.3}
+.thc small{display:block;color:var(--mute);font-size:14px;line-height:1.35}
+.cmode{display:flex;flex-wrap:wrap;gap:10px}
+.cpick{margin-top:16px;padding:16px;border-radius:14px;background:var(--soft)}
+.sw-grid{display:flex;flex-wrap:wrap;gap:12px}
+.sw{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--indigo)}
+.sw[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--fg,#fff)}
+.picker{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:16px}
+.picker label{margin:0 0 6px;font-size:16px}
+.picker input[type=color]{width:60px;height:52px;padding:4px;cursor:pointer}
+.picker #bfHex{width:9.5em}
+.palette{display:flex;min-height:76px;border-radius:14px;overflow:hidden;margin-top:16px;border:1px solid var(--line)}
+.palette>div{flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:8px 10px;font-size:15px;font-weight:600;min-width:0}
+.palette button{align-self:flex-end;border:0;background:rgba(0,0,0,.28);color:#fff;border-radius:8px;width:32px;height:32px;font-size:18px;line-height:1}
+.palette .empty{justify-content:center;align-items:center;color:var(--mute);font-weight:500;background:var(--card)}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;margin:0;cursor:pointer}
+.check input{width:24px;height:24px;min-height:0;flex:none}
+.bf-nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;align-items:center}
+.bf-nav #bfReset{margin-left:auto}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.rv{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.rv h4{display:flex;justify-content:space-between;align-items:center;gap:10px;font:600 19px Anuphan,sans-serif;margin:0 0 10px}
+.rv .btn{min-height:40px;padding:0 14px;font-size:16px}
+.rv-sw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;margin-right:4px;border:1px solid var(--line)}
+@media (prefers-reduced-motion:no-preference){.bf-pane:not([hidden]){animation:bfIn .25s ease-out}}
+@keyframes bfIn{from{opacity:0;transform:translateX(12px)}}
 </style>
 <script>{const r=document.documentElement;try{const t=localStorage.getItem("atomconnect.theme");if(t==="light"||t==="dark")r.dataset.ui=t}catch(e){}const u=r.dataset.ui,t=r.dataset.theme;r.dataset.dark=u?u==="dark":t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}</script>
 </head>
@@ -386,7 +455,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
     <span class="spacer"></span>
     <span id="mode" class="mode off"><i></i><span id="modeText">กำลังโหลด…</span></span>
     <div class="ctl"><div class="theme" role="group" aria-label="โหมดสีหน้าเว็บ"><button type="button" id="dayBtn" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="thl">กลางวัน</span></button><button type="button" id="nightBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="thl">กลางคืน</span></button></div><button type="button" class="snd" id="sndBtn" aria-pressed="true" title="เปิด/ปิดเสียง"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="off" d="M17 9l5 6M22 9l-5 6"/></svg><span class="thl" id="sndTxt">เสียงเปิด</span></button></div>
-    <div class="clock"><b id="clock">--:--</b><span class="hrs"><br>รันงาน จันทร์–ศุกร์ 09:00–16:00 น.</span></div>
+    <div class="clock"><b id="clock">--:--</b><span class="hrs"><br>รับงาน จันทร์–ศุกร์ 09:00–16:00 น.</span></div>
   </div>
 </header>
 <div class="live">
@@ -422,7 +491,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
         <h1>วันนี้ให้ช่วยงานอะไรดีครับ</h1></div><img class="mas" src="mascot/m-wave.webp" alt="" width="118" height="118"></div>
         <form class="track" id="trackForm" novalidate>
       <label for="trackQ"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>ติดตามงาน</label>
-      <input id="trackQ" type="search" inputmode="text" autocomplete="off" placeholder="ใส่รหัสงาน เช่น ATM-103 หรือแค่ 103">
+      <input id="trackQ" type="search" inputmode="text" autocomplete="off" placeholder="ใส่รหัสงาน เช่น AT190225690001">
       <button class="btn pri" type="submit">ดูสถานะ</button>
       <div id="trackOut"></div>
     </form>
@@ -445,7 +514,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
     <div class="pipe" id="pipe"></div>
     <div id="listView" hidden>
       <div class="filters">
-        <div><label for="q">ค้นหา</label><input id="q" type="search" placeholder="รหัสงาน เช่น ATM-101 หรือชื่องาน" autocomplete="off"></div>
+        <div><label for="q">ค้นหา</label><input id="q" type="search" placeholder="รหัสงาน เช่น AT190225690001 หรือชื่องาน" autocomplete="off"></div>
         <div><label for="fCat">หมวดหมู่</label><select id="fCat"><option value="">ทุกหมวด</option><option value="pr">ประชาสัมพันธ์</option><option value="acad">นักวิชาการศึกษา</option><option value="free">งานส่วนตัว / ฟรีแลนซ์</option></select></div>
         <div><label for="fSt">สถานะ</label><select id="fSt"><option value="">ทุกสถานะ</option><option value="pending">รอดำเนินการ</option><option value="doing">กำลังทำ</option><option value="review">รอตรวจ</option><option value="done">เสร็จสิ้น</option></select></div>
       </div>
@@ -455,7 +524,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
     <div class="sec-h"><div><h2>ใช้งานง่ายใน 3 ขั้น</h2><p>ครั้งแรกที่ใช้ อ่านตรงนี้ก่อนได้เลย</p></div></div>
     <div class="guide">
       <div class="gstep"><img class="mas" src="mascot/m-checklist.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 1</span><h3>กรอกบรีฟให้ครบ</h3><p>กด "ส่งงาน" เลือกประเภทงาน แนบลิงก์ไฟล์และวันใช้งานจริง</p></div>
-      <div class="gstep"><img class="mas" src="mascot/m-study.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 2</span><h3>ได้รหัส ติดตามได้ตลอด</h3><p>จดรหัส ATM-xxx ไว้ ใส่ในช่องด้านบนเพื่อดูว่างานถึงขั้นไหน</p></div>
+      <div class="gstep"><img class="mas" src="mascot/m-study.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 2</span><h3>ได้รหัส ติดตามได้ตลอด</h3><p>รหัสอย่าง AT190225690001 บอกวันที่สั่งในตัว (19 ก.พ. 2569 งานที่ 1) ใส่ในช่องด้านบนเพื่อดูว่างานถึงขั้นไหน</p></div>
       <div class="gstep"><img class="mas" src="mascot/m-rocket.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 3</span><h3>รับไฟล์ แล้วให้รีวิว</h3><p>ขอแก้ผ่านระบบได้ทุกครั้ง พอเสร็จแล้วช่วยให้ดาวและความเห็น</p></div>
       <div class="tips"><h3>เคล็ดลับให้งานเสร็จไว</h3><img class="mas" src="mascot/m-idea.webp" alt="" loading="lazy" width="72" height="72">
         <ul><li>ส่งตัวอย่างงานที่ชอบมาด้วย ช่วยลดรอบแก้</li><li>ส่งก่อนวันใช้จริงอย่างน้อย 3 วันทำการ</li><li>"ด่วนมาก" ใช้เมื่อจำเป็นจริง ต้องระบุเหตุผล</li><li>ขอแก้ผ่านปุ่มในระบบ งานจะไม่ตกหล่น</li></ul></div>
@@ -481,49 +550,53 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
       </button>
     </div>
 
-    <form id="orgForm" class="card" novalidate>
-      <div class="form-head"><h2>ใบสั่งงานนักวิชาการศึกษา</h2><span class="muted small">ช่องที่มี <span style="color:var(--r)">*</span> ต้องกรอก</span></div>
-      <h3 style="margin-bottom:12px">ผู้สั่งงาน</h3>
-      <div class="grid2">
-        <div><label for="oEmail">อีเมลมหาวิทยาลัย <span class="req">*</span></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="ชื่อ@kku.ac.th"><div class="err" id="oEmailErr" hidden>ต้องเป็นอีเมล @kku.ac.th เท่านั้น</div></div>
-        <div><label for="oName">ชื่อ–สกุล <span class="req">*</span></label><input id="oName" autocomplete="name"></div>
-        <div><label for="oPos">ตำแหน่ง <span class="req">*</span></label><input id="oPos" placeholder="เช่น อาจารย์ / เจ้าหน้าที่บริหารงานทั่วไป"></div>
-        <div><label for="oDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="oDept" placeholder="เช่น ฝ่ายวิชาการ"></div>
-        <div class="full"><label for="oContact">ช่องทางติดต่อกลับ <span class="req">*</span></label><input id="oContact" placeholder="เบอร์ภายใน / มือถือ / LINE ID"></div>
-      </div>
+    <form id="orgForm" class="card bf" novalidate>
+      <div class="form-head"><h2>ใบสั่งงานนักวิชาการศึกษา</h2><span class="muted small" id="bfSaved">กรอกค้างไว้ได้ ระบบจำให้ในเครื่องนี้</span></div>
+      <ol class="bf-steps" id="bfSteps" aria-label="ขั้นตอนการสั่งงาน">
+        <li><button type="button" data-step="0"><b>1</b><span>เลือกงาน</span></button></li>
+        <li><button type="button" data-step="1"><b>2</b><span>รายละเอียด</span></button></li>
+        <li><button type="button" data-step="2"><b>3</b><span>ผู้สั่งงาน</span></button></li>
+        <li><button type="button" data-step="3"><b>4</b><span>ตรวจและส่ง</span></button></li>
+      </ol>
 
-      <h3 style="margin:26px 0 12px">ประเภทงาน</h3>
-      <div class="chips" role="radiogroup" aria-label="ประเภทงาน">
-        <label class="chip" id="chipPr"><input type="radio" name="oCat" id="oCatPr" value="pr" checked> งานประชาสัมพันธ์ (PR &amp; Media)<span id="lkPr" hidden>🔒 ยังไม่เปิดใช้งาน</span></label>
-        <label class="chip" id="chipAc"><input type="radio" name="oCat" id="oCatAc" value="acad"> งานนักวิชาการศึกษา (Academic)<span id="lkAc" hidden>🔒 ยังไม่เปิดใช้งาน</span></label>
-      </div>
+      <section class="bf-pane" data-pane="0">
+        <h3 class="bf-q">ต้องการงานแบบไหน</h3>
+        <p class="hint" style="margin:0 0 4px">แตะเลือก 1 อย่าง ถ้าไม่ตรงเลยเลือก "งานอื่น ๆ"</p>
+        <div id="bfTypes"></div>
+      </section>
 
-      <div id="prFields" class="grid2" style="margin-top:18px">
-        <div class="full"><label for="prHead">ข้อความพาดหัว <span class="req">*</span></label><input id="prHead" placeholder="เช่น เปิดรับสมัครกิจกรรม GE Challenge 2027"></div>
-        <div class="full"><label for="prDetail">รายละเอียด <span class="req">*</span></label><textarea id="prDetail" placeholder="ข้อความที่ต้องใส่ วัน เวลา สถานที่ โลโก้ที่ต้องมี โทนที่ต้องการ"></textarea></div>
-        <fieldset class="full"><legend>ขนาด / แพลตฟอร์ม <span class="req" style="color:var(--r)">*</span></legend>
-          <div class="chips" id="prPlat"></div>
-          <input id="prSizeOther" style="margin-top:10px" placeholder="ขนาดหรือแพลตฟอร์มอื่น ๆ (ถ้ามี)">
-        </fieldset>
-        <div><label for="prLink">ลิงก์ไฟล์แนบ (Google Drive)</label><input id="prLink" type="url" placeholder="https://drive.google.com/…"></div>
-        <div><label for="prDate">วันเผยแพร่จริง <span class="req">*</span></label><input id="prDate" type="date"></div>
-      </div>
+      <section class="bf-pane" data-pane="1" hidden>
+        <div class="bf-chosen" id="bfChosen"></div>
+        <div id="bfDetail"></div>
+      </section>
 
-      <div id="acFields" class="grid2" style="margin-top:18px" hidden>
-        <div class="full"><label for="acCourse">รหัสวิชา / ชื่อโครงการ <span class="req">*</span></label><input id="acCourse" placeholder="เช่น GE 000 101 หรือ โครงการพัฒนาสื่อการสอน"></div>
-        <div><label for="acType">ประเภทงาน <span class="req">*</span></label><select id="acType"><option value="">— เลือก —</option><option>สื่อการสอน</option><option>เอกสาร</option><option>รายงาน</option><option>จัดข้อมูล</option><option>อื่น ๆ</option></select></div>
-        <div><label for="acDate">กำหนดใช้งาน <span class="req">*</span></label><input id="acDate" type="date"></div>
-        <div class="full"><label for="acDetail">รายละเอียดงาน <span class="req">*</span></label><textarea id="acDetail" placeholder="ต้องการอะไร ใช้กับใคร จำนวนเท่าไร"></textarea></div>
-        <div class="full"><label for="acLink">ลิงก์ไฟล์ต้นฉบับ</label><input id="acLink" type="url" placeholder="https://drive.google.com/…"></div>
-      </div>
+      <section class="bf-pane" data-pane="2" hidden>
+        <h3 class="bf-q">ใครเป็นผู้สั่งงาน</h3>
+        <p class="hint" style="margin:0 0 16px">ใช้ติดต่อกลับเรื่องงานนี้ ติ๊กจำไว้ ครั้งหน้าไม่ต้องกรอกใหม่</p>
+        <div class="grid2">
+          <div class="fld" data-k="oEmail"><label for="oEmail">อีเมลมหาวิทยาลัย <span class="req">*</span></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="ชื่อ@kku.ac.th"><div class="err" id="oEmailErr" hidden>ต้องเป็นอีเมล @kku.ac.th เท่านั้น</div></div>
+          <div class="fld" data-k="oName"><label for="oName">ชื่อ–สกุล <span class="req">*</span></label><input id="oName" autocomplete="name"></div>
+          <div class="fld" data-k="oPos"><label for="oPos">ตำแหน่ง <span class="req">*</span></label><input id="oPos" placeholder="เช่น อาจารย์ / เจ้าหน้าที่บริหารงานทั่วไป"></div>
+          <div class="fld" data-k="oDept"><label for="oDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="oDept" placeholder="เช่น ฝ่ายวิชาการ"></div>
+          <div class="fld full" data-k="oContact"><label for="oContact">ช่องทางติดต่อกลับ <span class="req">*</span></label><input id="oContact" placeholder="เบอร์ภายใน / มือถือ / LINE ID"></div>
+          <label class="check full"><input type="checkbox" id="oRemember" checked> จำข้อมูลผู้สั่งงานไว้ในเครื่องนี้</label>
+        </div>
+      </section>
 
-      <div class="grid2" style="margin-top:18px">
-        <div><label for="oUrg">ความด่วน <span class="req">*</span></label><select id="oUrg"><option value="normal">ปกติ</option><option value="urgent">ด่วน</option><option value="very">ด่วนมาก</option></select></div>
-        <div id="oWhyWrap" hidden><label for="oWhy">เหตุผลที่ต้องด่วน / เดดไลน์จริง <span class="req">*</span></label><input id="oWhy" placeholder="เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น."></div>
+      <section class="bf-pane" data-pane="3" hidden>
+        <h3 class="bf-q">ตรวจบรีฟก่อนส่ง</h3>
+        <p class="hint" style="margin:0 0 16px">กด "แก้" ที่หัวข้อไหนก็ได้ ส่งแล้วบรีฟจะล็อกเป็นเวอร์ชัน 1.0</p>
+        <div id="bfReview"></div>
+        <div class="stamp" id="oStamp"></div>
+      </section>
+
+      <div class="err" id="oErr" hidden role="alert"></div>
+      <div class="bf-nav">
+        <button class="btn" type="button" id="bfBack">ย้อนกลับ</button>
+        <button class="btn pri" type="button" id="bfNext">ถัดไป</button>
+        <button class="btn pri" type="submit" id="oSubmit" hidden>ส่งบรีฟ</button>
+        <button class="btn ghost" type="button" id="bfReset">ล้างแล้วเริ่มใหม่</button>
       </div>
-      <div class="stamp" id="oStamp"></div>
-      <div class="err" id="oErr" hidden></div>
-      <div class="actions"><button class="btn pri" type="submit" id="oSubmit">ส่งใบสั่งงาน</button><button class="btn" type="reset">ล้างฟอร์ม</button></div>
       <div id="oDone"></div>
     </form>
 
@@ -747,9 +820,11 @@ function sample(){
 }
 
 /* ---------- header ---------- */
+function tickClock(){const d=bk(Date.now()),w=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getUTCDay()];const c=$('clock'),x=`${w} ${d.getUTCDate()} ${TH_MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()+543).slice(2)} · ${d.toISOString().slice(11,16)} น.`;if(c.textContent!==x)c.textContent=x}
+setInterval(tickClock,1000);
 function renderHeader(){
   const t=Date.now(),open=inHours(t),m=$('mode');
-  const d=bk(t);$('clock').textContent=d.toISOString().slice(11,16)+' น.';
+  tickClock();
   if(!open){m.className='mode off';$('modeText').textContent='นอกเวลารับงาน'}
   else if(S.state.mode==='online'){m.className='mode on';$('modeText').textContent=MODES.online}
   else{m.className='mode away';$('modeText').textContent=MODES[S.state.mode]||MODES.meeting}
@@ -768,7 +843,7 @@ const queuePos=j=>{const p=sortJobs(S.jobs.filter(x=>x.status==='pending'));cons
 const ago=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
 function renderBoard(){
   const h=bk(Date.now()).getUTCHours();
-  $('hi').textContent=h<12?'สวัสดีตอนเช้าครับ':h<17?'สวัสดีตอนบ่ายครับ':'สวัสดีตอนเย็นครับ';
+  $('hi').textContent=h<5?'สวัสดีตอนดึกครับ':h<12?'สวัสดีตอนเช้าครับ':h<17?'สวัสดีตอนบ่ายครับ':h<19?'สวัสดีตอนเย็นครับ':'สวัสดีตอนค่ำครับ';
   /* today card */
   const t=Date.now(),open=inHours(t),day=dayKey(nextOpen(t)),q=+S.state.quota||5;
   const used=S.jobs.filter(j=>j.queueDay===day).length,left=Math.max(0,q-used),full=left===0;
@@ -811,7 +886,7 @@ let lastTrack='';
 function showTrack(raw,quiet){
   const v=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');const out=$('trackOut');
   if(!v){out.innerHTML='';lastTrack='';return}
-  lastTrack=v;const code=/^\d+$/.test(v)?'ATM-'+v:v.replace(/^ATM(?=\d)/,'ATM-');
+  lastTrack=v;const code=/^\d{12}$/.test(v)?'AT'+v:/^\d+$/.test(v)?'ATM-'+v:v.replace(/^ATM(?=\d)/,'ATM-');
   const j=S.jobs.find(x=>x.code.toUpperCase()===code);
   if(!j){out.innerHTML=`<div class="tres has-m"><img class="mas" src="mascot/m-question.webp" alt=""><b>ไม่พบงานรหัส ${esc(code)}</b><span class="muted">ลองตรวจรหัสอีกครั้ง รหัสจะอยู่ในข้อความยืนยันตอนส่งบรีฟ</span></div>`;return}
   const idx=ST_ORDER.indexOf(j.status),pos=j.status==='pending'?queuePos(j):0;
@@ -844,7 +919,7 @@ function openJob(id){
   dlg.showModal();
 }
 function briefLabels(b){
-  const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน'};
+  const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน',colors:'โค้ดสี',spec:'สเปกงาน'};
   const o={};for(const k in L)if(b[k]!=null&&b[k]!=='')o[L[k]]=k==='submittedAt'?fmt(b[k]):k==='urgency'?URG[b[k]]:k==='date'?fmtD(b[k]):k==='portal'?(b[k]==='org'?'A · GE KKU':'B · ฟรีแลนซ์'):b[k];
   return o;
 }
@@ -870,7 +945,6 @@ $('dlgX').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
 /* ---------- order: org ---------- */
-$('prPlat').innerHTML=PLATFORMS.map((p,i)=>`<label class="chip"><input type="checkbox" id="plat${i}" value="${esc(p)}"> ${esc(p)}</label>`).join('');
 const SV={pr:['งานประชาสัมพันธ์','ประชาสัมพันธ์'],acad:['งานนักวิชาการศึกษา','งานวิชาการ'],free:['งานฟรีแลนซ์','ฟรีแลนซ์']};
 const SVM={open:'เปิดรับ',locked:'ล็อก · ยังไม่เปิด',hidden:'ซ่อนจากเว็บ'};
 function svcSt(k){const v=(S.state.svc||{})[k];if(v==='open'||v==='locked'||v==='hidden')return v;if(k==='free'&&S.state.freeOpen===false)return 'locked';return 'open'}
@@ -895,17 +969,238 @@ function renderFree(){
   $('orgDesc').textContent=os==='open'?openOrg.map(k=>SV[k][0]).join(' และ ')+' ยืนยันตัวตนด้วยอีเมล @kku.ac.th':'ตอนนี้ยังไม่เปิดรับงานในส่วนนี้';
   $('pickFree').hidden=fs==='hidden';$('pickFree').classList.toggle('off',fs==='locked');$('freeTag').textContent=fs==='open'?'โซน B':'โซน B · ยังไม่เปิดใช้งาน';
   $('freeDesc').textContent=fs==='open'?'เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE':'ตอนนี้ยังไม่เปิดรับงานส่วนตัว';
-  for(const [k,c,l,inp] of [['pr','chipPr','lkPr','oCatPr'],['acad','chipAc','lkAc','oCatAc']]){const v=svcSt(k);$(c).hidden=v==='hidden';$(c).classList.toggle('lock',v==='locked');$(l).hidden=v!=='locked';$(inp).disabled=v!=='open'}
-  syncCat();
+  renderTypes();
   const sig=[os,fs,...openOrg].join();if(renderFree.sig!==sig){renderFree.sig=sig;pickPortal(portalOrg)}
   if(document.activeElement?.closest?.('#svcRows')==null||!$('svcRows').children.length)
     $('svcRows').innerHTML=Object.keys(SV).map(k=>`<div class="svc-row"><div><b>${SV[k][0]}</b><span class="muted small">${k==='free'?'โซน B · บุคคลภายนอก':'โซน A · อีเมล @kku.ac.th'}</span></div><div class="seg" role="group" aria-label="${SV[k][0]}">${Object.entries(SVM).map(([v,t])=>`<button type="button" class="v-${v}" data-svc="${k}" data-v="${v}" aria-pressed="${svcSt(k)===v}">${t}</button>`).join('')}</div></div>`).join('');
   else $('svcRows').querySelectorAll('[data-svc]').forEach(b=>b.setAttribute('aria-pressed',svcSt(b.dataset.svc)===b.dataset.v))}
 $('pickOrg').onclick=()=>pickPortal(true);$('pickFree').onclick=()=>pickPortal(false);
-const ocat=()=>$('oCatAc').checked?'acad':'pr';
-function syncCat(){if(svcSt(ocat())!=='open'){const o=ocat()==='acad'?'pr':'acad';if(svcSt(o)==='open')$(o==='acad'?'oCatAc':'oCatPr').checked=true}const a=ocat()==='acad';$('acFields').hidden=!a;$('prFields').hidden=a}
-$('oCatPr').onchange=$('oCatAc').onchange=syncCat;
-$('oUrg').onchange=()=>{$('oWhyWrap').hidden=$('oUrg').value!=='very'};
+/* ---------- brief wizard (zone A) ---------- */
+const FIT='ตามความเหมาะสม';
+const BF_ICON={
+  poster:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  social:'<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 11.5h.01M12 11.5h.01M15 11.5h.01"/>',
+  video:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/>',
+  print:'<path d="M6 3h12v14H6zM12 17v4M8 21h8"/><path d="M9 7h6M9 10h6"/>',
+  cert:'<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-2.5 5 2.5-2-8"/>',
+  photo:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/>',
+  slides:'<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M7 8h6M7 11h10"/>',
+  doc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  report:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  data:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
+  other:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'
+};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${BF_ICON[k]||BF_ICON.other}</svg>`;
+const ch=(k,label,opts,o={})=>({k,t:'chips',label,opts,...o});
+const mu=(k,label,opts,o={})=>({k,t:'multi',label,opts,...o});
+const LOGOS=mu('logos','โลโก้ที่ต้องใส่',['โลโก้ มข.','โลโก้ GE / หน่วยงาน','โลโก้ผู้ร่วมจัด (แนบในลิงก์)','ไม่ต้องใส่โลโก้'],{hint:'เลือกได้หลายข้อ'});
+const TYPES=[
+  {k:'poster',cat:'pr',name:'โปสเตอร์ / อินโฟกราฟิก',ex:'ประชาสัมพันธ์กิจกรรม ขั้นตอน สรุปข้อมูล',design:1,
+   topic:'ข้อความพาดหัว',topicPh:'เช่น เปิดรับสมัคร GE Challenge 2027',detailPh:'ข้อความที่ต้องมีทั้งหมด วัน เวลา สถานที่ ช่องทางสมัคร QR Code ผู้ติดต่อ',
+   sizes:['A4 แนวตั้ง','A3 แนวตั้ง','โพสต์ 1:1 (1080×1080)','โพสต์ 4:5 (1080×1350)','สตอรี่ 9:16 (1080×1920)'],dateLabel:'วันที่ต้องเผยแพร่'},
+  {k:'social',cat:'pr',name:'โพสต์โซเชียล / ปกเพจ',ex:'Facebook, IG, LINE OA, ปกอีเวนต์',design:1,
+   topic:'หัวข้อโพสต์',topicPh:'เช่น ประมวลภาพพิธีไหว้ครู 2569',detailPh:'ข้อความ/ประเด็นที่อยากสื่อ ลิงก์หรือแฮชแท็กที่ต้องใส่',
+   sizes:['โพสต์ 1:1','โพสต์ 4:5','สตอรี่ 9:16','ปกเพจ Facebook (1640×624)','ปกอีเวนต์ (1920×1005)'],
+   extra:[ch('caption','ต้องการให้ช่วยเขียนแคปชันไหม',['เขียนให้ด้วย','มีแคปชันแล้ว (แนบในรายละเอียด)','ไม่ต้องมีแคปชัน'])],dateLabel:'วันที่ต้องโพสต์'},
+  {k:'video',cat:'pr',name:'วิดีโอ / Reels',ex:'คลิปสั้น ประมวลภาพ ตัดต่อกิจกรรม',design:1,
+   topic:'ชื่อคลิป / หัวข้อ',topicPh:'เช่น Reels ประมวลภาพกิจกรรมปีใหม่',detailPh:'เล่าเนื้อเรื่อง ลำดับเหตุการณ์ ข้อความที่ต้องขึ้นจอ',
+   sizes:['แนวตั้ง 9:16 (Reels / TikTok)','แนวนอน 16:9 (YouTube / จอ)','สี่เหลี่ยม 1:1'],
+   extra:[ch('length','ความยาว',['ไม่เกิน 15 วินาที','30 วินาที','1 นาที','1–3 นาที'],{req:1,fit:1}),
+          mu('vopts','ต้องมีอะไรบ้าง',['ซับไตเติล','เพลงประกอบ (ไม่ติดลิขสิทธิ์)','เสียงบรรยาย','โลโก้ต้น/ท้ายคลิป'],{hint:'เลือกได้หลายข้อ'})],
+   linkLabel:'ลิงก์ฟุตเทจ / ภาพ / เสียง (Google Drive)',linkReq:1,dateLabel:'วันที่ต้องเผยแพร่'},
+  {k:'print',cat:'pr',name:'ป้าย / Backdrop / Roll-up',ex:'ไวนิล ฉากหลังเวที ป้ายตั้งโต๊ะ',design:1,
+   topic:'ข้อความหลักบนป้าย',topicPh:'เช่น พิธีมอบเกียรติบัตร GE Awards 2569',detailPh:'ข้อความรอง วัน เวลา สถานที่ ใช้ติดตั้งที่ไหน',
+   sizes:['Roll-up 80×200 ซม.','ไวนิล 1×3 ม.','Backdrop 2.4×4.8 ม.','ป้ายตั้งโต๊ะ A5'],dateLabel:'วันที่ต้องใช้งาน (เผื่อเวลาพิมพ์)'},
+  {k:'cert',cat:'pr',name:'เกียรติบัตร / บัตรเชิญ',ex:'เกียรติบัตร การ์ดเชิญ ป้ายชื่อ',design:1,
+   topic:'ชื่องาน / กิจกรรม',topicPh:'เช่น เกียรติบัตรผู้เข้าร่วมโครงการ GE Camp',detailPh:'ข้อความบนเกียรติบัตร ผู้ลงนาม ตำแหน่ง วันที่',
+   sizes:['A4 แนวนอน','A4 แนวตั้ง','A5','การ์ด 5×7 นิ้ว'],
+   extra:[ch('names','จำนวนรายชื่อ',['1–20 ชื่อ','21–100 ชื่อ','มากกว่า 100 ชื่อ','แบบเดียว ไม่ใส่ชื่อ'],{req:1,hint:'ถ้ามีรายชื่อ แนบไฟล์ในลิงก์ด้านล่าง'})],dateLabel:'วันที่ต้องใช้งาน'},
+  {k:'photo',cat:'pr',name:'คัดภาพ / แต่งภาพ',ex:'เลือกภาพเด่น ปรับแสงสี ครอปลงโพสต์',
+   topic:'ชื่อกิจกรรม / ชุดภาพ',topicPh:'เช่น ภาพกิจกรรมจิตอาสา 12 ธ.ค.',detailPh:'อยากได้ภาพแบบไหน เน้นใคร ภาพที่ห้ามใช้',
+   extra:[ch('count','จำนวนภาพที่ต้องการ',['10 ภาพ','20 ภาพ','30 ภาพ','50 ภาพ'],{req:1,fit:1,custom:1}),
+          mu('use','นำไปใช้ทำอะไร',['โพสต์เพจ','รายงาน / เอกสาร','อัลบั้มที่ระลึก','เว็บไซต์'],{req:1}),
+          mu('edit','ให้ทำอะไรกับภาพบ้าง',['คัดภาพอย่างเดียว','ปรับแสงสี','ครอปตามขนาดโพสต์','ใส่โลโก้ / ลายน้ำ'],{req:1})],
+   linkLabel:'ลิงก์โฟลเดอร์ภาพ (Google Drive)',linkReq:1,dateLabel:'วันที่ต้องใช้ภาพ'},
+  {k:'slides',cat:'acad',name:'สไลด์ / สื่อการสอน',ex:'สไลด์บรรยาย สื่อประกอบรายวิชา',design:1,
+   topic:'รหัสวิชา / ชื่อเรื่อง',topicPh:'เช่น GE 000 102 บทที่ 3',detailPh:'ใช้สอนใคร ต้องการปรับอะไร เช่น จัดหน้าให้เป็นธีมเดียวกัน ทำภาพประกอบ',
+   sizes:['16:9 (จอทั่วไป)','4:3','A4 สำหรับพิมพ์'],
+   extra:[ch('pages','จำนวนหน้าโดยประมาณ',['ไม่เกิน 10 หน้า','11–30 หน้า','31–60 หน้า','มากกว่า 60 หน้า'],{req:1})],
+   linkLabel:'ลิงก์ไฟล์ต้นฉบับ',linkReq:1,dateLabel:'วันที่ต้องใช้สอน'},
+  {k:'doc',cat:'acad',name:'เอกสาร / รูปเล่ม',ex:'คู่มือ แผ่นพับ รูปเล่มรายงาน',design:1,
+   topic:'ชื่อเอกสาร',topicPh:'เช่น คู่มือนักศึกษา GE 2569',detailPh:'ต้องการจัดรูปแบบอะไร มีปก สารบัญ เลขหน้า หรือไม่',
+   sizes:['A4','A5','แผ่นพับ 3 ตอน'],
+   extra:[mu('format','ไฟล์ที่ต้องการ',['PDF','Word','ไฟล์พร้อมส่งโรงพิมพ์'],{req:1}),
+          ch('pages','จำนวนหน้าโดยประมาณ',['ไม่เกิน 10 หน้า','11–30 หน้า','31–60 หน้า','มากกว่า 60 หน้า'],{req:1})],
+   linkLabel:'ลิงก์ไฟล์ต้นฉบับ',linkReq:1,dateLabel:'วันที่ต้องใช้งาน'},
+  {k:'report',cat:'acad',name:'รายงาน / สรุปผล',ex:'สรุปผลประเมิน กราฟ ตาราง',
+   topic:'ชื่อรายงาน',topicPh:'เช่น สรุปผลประเมินรายวิชา ภาคต้น 2569',detailPh:'ต้องการสรุปประเด็นอะไร ใครจะเป็นผู้อ่าน',
+   extra:[mu('output','อยากได้ผลลัพธ์แบบไหน',['ตาราง','กราฟ','สรุปเป็นข้อความ','อินโฟกราฟิก'],{req:1}),
+          mu('format','ไฟล์ที่ต้องการ',['PDF','Word','Google Docs','PowerPoint'],{req:1})],
+   linkLabel:'ลิงก์ข้อมูลต้นฉบับ',linkReq:1,dateLabel:'วันที่ต้องใช้รายงาน'},
+  {k:'data',cat:'acad',name:'จัดข้อมูล / ตาราง',ex:'รวมไฟล์ จัดตาราง ทำสูตรคำนวณ',
+   topic:'ชื่องาน',topicPh:'เช่น รวมคะแนนนักศึกษา 5 กลุ่มเรียน',detailPh:'ข้อมูลอยู่ในรูปแบบไหน อยากได้ผลลัพธ์หน้าตาอย่างไร',
+   extra:[mu('task','ให้ทำอะไร',['รวมหลายไฟล์','จัดรูปแบบตาราง','ทำความสะอาดข้อมูล','ทำสูตร / คำนวณ'],{req:1}),
+          ch('output','ส่งงานเป็น',['Google Sheets','Excel'],{req:1})],
+   linkLabel:'ลิงก์ไฟล์ข้อมูล',linkReq:1,dateLabel:'วันที่ต้องใช้งาน'},
+  {k:'other',cat:'acad',name:'งานอื่น ๆ',ex:'งานที่ไม่อยู่ในรายการ',
+   topic:'ชื่องาน',topicPh:'สรุปสั้น ๆ ว่าต้องการอะไร',detailPh:'เล่ารายละเอียดให้มากที่สุด ใช้ทำอะไร ใครใช้ อยากได้หน้าตาแบบไหน',dateLabel:'วันที่ต้องใช้งาน'}
+];
+const BF_CAT={pr:'งานประชาสัมพันธ์',acad:'งานนักวิชาการศึกษา'};
+const THEMES=[
+  ['formal','ทางการ / สุภาพ','งานพิธี ประกาศ',['#1E3A8A','#FFFFFF','#C9A227']],
+  ['bright','สดใส / วัยรุ่น','กิจกรรมนักศึกษา',['#F97316','#FACC15','#22C55E','#3B82F6']],
+  ['minimal','มินิมอล / เรียบ','อ่านง่าย ไม่รก',['#FFFFFF','#E5E7EB','#111827']],
+  ['cute','น่ารัก / พาสเทล','เป็นมิตร อบอุ่น',['#FBCFE8','#C4B5FD','#BAE6FD','#FEF3C7']],
+  ['tech','ทันสมัย / เทคโนโลยี','นวัตกรรม ดิจิทัล',['#0F172A','#6366F1','#22D3EE']],
+  ['thai','ไทย / ประเพณี','วันสำคัญ ไหว้ครู',['#7C2D12','#D97706','#FDE68A','#14532D']],
+  ['fit',FIT,'ให้ผู้ออกแบบเลือกให้',['#3B82F6','#6366F1','#8B5CF6']]
+];
+const SWATCH=[['#B4451F','อิฐ'],['#1E3A8A','กรมท่า'],['#3B82F6','ฟ้า'],['#6366F1','คราม'],['#8B5CF6','ม่วง'],['#EC4899','ชมพู'],['#EF4444','แดง'],['#F97316','ส้ม'],['#FACC15','เหลือง'],['#22C55E','เขียว'],['#0F766E','เขียวหัวเป็ด'],['#C9A227','ทอง'],['#111827','ดำ'],['#FFFFFF','ขาว']];
+const BF_DRAFT='atomconnect.orgDraft',BF_ME='atomconnect.requester';
+const BF={step:0,max:0,type:null,vals:{},colors:[]};
+const bfT=()=>TYPES.find(t=>t.k===BF.type)||null;
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h);
+const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const fgOn=h=>lum(h)>.45?'#111827':'#FFFFFF';
+const swName=h=>(SWATCH.find(s=>s[0].toLowerCase()===h.toLowerCase())||[])[1]||'';
+function bfFields(T){
+  const f=[{k:'topic',t:'text',label:T.topic,req:1,ph:T.topicPh,sec:1},{k:'detail',t:'textarea',label:'รายละเอียด / ข้อความที่ต้องมี',req:1,ph:T.detailPh,sec:1}];
+  (T.extra||[]).forEach(x=>f.push({...x,sec:1}));
+  f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
+  if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
+  if(T.design){f.push({k:'theme',t:'theme',label:'ธีม / อารมณ์ของงาน',req:1,sec:2},{k:'color',t:'color',label:'โทนสี',req:1,sec:2},{...LOGOS,sec:2},{k:'ref',t:'url',label:'ตัวอย่างงานที่ชอบ',ph:'https://',hint:'ไม่บังคับ แนบลิงก์ภาพหรือเพจที่อยากได้ประมาณนี้',sec:2})}
+  f.push({k:'date',t:'date',label:T.dateLabel||'วันที่ต้องใช้งาน',req:1,sec:3},
+         ch('urg','ความด่วน',[['normal','ปกติ'],['urgent','ด่วน'],['very','ด่วนมาก']],{req:1,sec:3}),
+         {k:'why',t:'text',label:'เหตุผลที่ต้องด่วน / เดดไลน์จริง',req:1,ph:'เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น.',sec:3,when:v=>v.urg==='very'});
+  return f;
+}
+const optV=o=>Array.isArray(o)?o[0]:o,optL=o=>Array.isArray(o)?o[1]:o;
+function fldHtml(f){
+  const id='bf_'+f.k,rq=f.req?' <span class="req">*</span>':'',hint=f.hint?`<div class="hint">${esc(f.hint)}</div>`:'';
+  if(f.t==='text'||f.t==='url'||f.t==='date')return `<div class="fld" data-k="${f.k}"${f.when?' data-when':''}><label for="${id}">${esc(f.label)}${rq}</label><input id="${id}" data-v="${f.k}" type="${f.t==='url'?'url':f.t}"${f.t==='url'?' inputmode="url"':''} placeholder="${esc(f.ph||'')}">${hint}</div>`;
+  if(f.t==='textarea')return `<div class="fld" data-k="${f.k}"><label for="${id}">${esc(f.label)}${rq}</label><textarea id="${id}" data-v="${f.k}" placeholder="${esc(f.ph||'')}"></textarea>${hint}</div>`;
+  if(f.t==='chips'||f.t==='multi'){const ty=f.t==='chips'?'radio':'checkbox';
+    return `<fieldset class="fld" data-k="${f.k}"><legend>${esc(f.label)}${rq}</legend>${hint?hint.replace('class="hint"','class="hint" style="margin:-4px 0 8px"'):''}<div class="chips">${f.opts.map(o=>`<label class="chip"><input type="${ty}" name="${id}" value="${esc(optV(o))}"> ${esc(optL(o))}</label>`).join('')}${f.custom?`<label class="chip"><input type="${ty}" name="${id}" value="__custom"> กำหนดเอง</label>`:''}${f.fit?`<label class="chip fit"><input type="${ty}" name="${id}" value="${FIT}"> ✨ ${FIT}</label>`:''}</div>${f.custom?`<input class="bf-custom" data-v="${f.k}_custom" placeholder="ระบุ${esc(f.label)}" hidden>`:''}</fieldset>`}
+  if(f.t==='theme')return `<fieldset class="fld" data-k="theme"><legend>${esc(f.label)}${rq}</legend><div class="themes">${THEMES.map(([k,n,d,c])=>`<label class="thc"><input type="radio" name="bf_theme" value="${k}"><span class="pal">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${esc(n)}</b><small>${esc(d)}</small></label>`).join('')}</div></fieldset>`;
+  if(f.t==='color')return `<fieldset class="fld" data-k="color"><legend>${esc(f.label)}${rq}</legend><div class="cmode"><label class="chip"><input type="radio" name="bf_cmode" value="pick"> เลือกสีเอง</label><label class="chip"><input type="radio" name="bf_cmode" value="theme"> ใช้สีตามธีมที่เลือก</label><label class="chip fit"><input type="radio" name="bf_cmode" value="fit"> ✨ ${FIT}</label></div>
+    <div class="cpick" id="bfPick" hidden><div class="hint" style="margin:0 0 10px">แตะสีที่ต้องการ เลือกได้สูงสุด 5 สี</div><div class="sw-grid" id="bfSw">${SWATCH.map(([h,n])=>`<button type="button" class="sw" data-hex="${h}" style="background:${h};--fg:${fgOn(h)}" aria-pressed="false" aria-label="${n} ${h}" title="${n} ${h}"></button>`).join('')}</div>
+    <div class="picker"><div><label for="bfColor">หรือจิ้มสีเอง</label><input type="color" id="bfColor" value="#6366F1"></div><div><label for="bfHex">โค้ดสี</label><input id="bfHex" placeholder="#6366F1" maxlength="7" autocomplete="off"></div><button type="button" class="btn" id="bfAddHex">เพิ่มสีนี้</button></div>
+    <div class="palette" id="bfPalette" aria-live="polite"></div></div></fieldset>`;
+  return '';
+}
+function renderTypes(){
+  const st={pr:svcSt('pr'),acad:svcSt('acad')};
+  const sig=st.pr+st.acad+BF.type;if(renderTypes.sig===sig&&$('bfTypes').children.length)return;renderTypes.sig=sig;
+  if(BF.type&&st[bfT().cat]!=='open'){BF.type=null;if(BF.step>0)bfShow(0)}
+  $('bfTypes').innerHTML=['pr','acad'].filter(c=>st[c]!=='hidden').map(c=>`<h4 class="bf-gh">${BF_CAT[c]}${st[c]==='locked'?'<small>🔒 ยังไม่เปิดใช้งาน</small>':''}</h4><div class="types">${TYPES.filter(t=>t.cat===c).map(t=>`<button type="button" class="tcard" data-type="${t.k}" aria-pressed="${BF.type===t.k}"${st[c]!=='open'?' disabled':''}><span class="ti">${ico(t.k)}</span><span><b>${esc(t.name)}</b><small>${esc(t.ex)}</small></span></button>`).join('')}</div>`).join('');
+}
+const syncCat=()=>renderTypes();
+function renderDetail(){
+  const T=bfT();if(!T)return;const F=bfFields(T);
+  $('bfChosen').innerHTML=`<span class="ti">${ico(T.k)}</span><div><span class="muted small">${BF_CAT[T.cat]}</span><br><b>${esc(T.name)}</b></div><button type="button" class="btn sm" data-step="0">เปลี่ยนงาน</button>`;
+  const sec=(n,h,hint)=>{const fs=F.filter(f=>f.sec===n);return fs.length?`<div class="bf-sec"><h3>${h}</h3>${hint?`<p class="hint">${hint}</p>`:''}${fs.map(fldHtml).join('')}</div>`:''};
+  $('bfDetail').innerHTML=sec(1,'เนื้อหางาน','ยิ่งละเอียด งานยิ่งตรงใจ และไม่ต้องแก้หลายรอบ')+sec(2,'หน้าตางาน','ไม่แน่ใจข้อไหน เลือก "✨ ตามความเหมาะสม" ได้เลย')+sec(3,'กำหนดส่ง','');
+  bfApply();
+}
+function bfRead(){
+  const o={},p=$('bfDetail');
+  p.querySelectorAll('[data-v]').forEach(el=>o[el.dataset.v]=el.value.trim());
+  p.querySelectorAll('input[type=radio]:checked').forEach(el=>o[el.name.slice(3)]=el.value);
+  const multi={};p.querySelectorAll('input[type=checkbox]').forEach(el=>{const k=el.name.slice(3);multi[k]=multi[k]||[];if(el.checked)multi[k].push(el.value)});
+  Object.assign(o,multi);BF.vals={...BF.vals,...o};return BF.vals;
+}
+function bfApply(){
+  const v=BF.vals,p=$('bfDetail');
+  if(!v.urg)v.urg='normal';
+  p.querySelectorAll('[data-v]').forEach(el=>{if(v[el.dataset.v]!=null)el.value=v[el.dataset.v]});
+  p.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(el=>{const x=v[el.name.slice(3)];el.checked=Array.isArray(x)?x.includes(el.value):x===el.value});
+  bfSync();
+}
+function bfSync(){
+  const v=BF.vals,p=$('bfDetail');
+  p.querySelectorAll('.bf-custom').forEach(el=>{const k=el.dataset.v.replace(/_custom$/,'');const x=v[k];el.hidden=!(Array.isArray(x)?x.includes('__custom'):x==='__custom')});
+  p.querySelectorAll('[data-when]').forEach(el=>{el.hidden=v.urg!=='very'});
+  const pk=$('bfPick');if(pk){pk.hidden=v.cmode!=='pick';bfPalette()}
+  const lg=v.logos||[];p.querySelectorAll('input[name=bf_logos]').forEach(el=>{el.disabled=lg.includes('ไม่ต้องใส่โลโก้')&&el.value!=='ไม่ต้องใส่โลโก้'});
+}
+function bfPalette(){
+  const c=BF.colors;
+  $('bfSw').querySelectorAll('.sw').forEach(b=>b.setAttribute('aria-pressed',c.some(x=>x.toLowerCase()===b.dataset.hex.toLowerCase())));
+  $('bfPalette').innerHTML=c.length?c.map((h,i)=>`<div style="background:${h};color:${fgOn(h)}"><span>${esc(swName(h)||'สีที่ ' +(i+1))}<br>${h.toUpperCase()}</span><button type="button" data-rm="${i}" aria-label="เอาสี ${h} ออก">×</button></div>`).join(''):'<div class="empty">ยังไม่ได้เลือกสี</div>';
+}
+function bfAddColor(h){h=h.toUpperCase();if(!hexOk(h)){toast('โค้ดสีต้องเป็นแบบ #RRGGBB เช่น #6366F1');return}
+  if(BF.colors.some(x=>x.toUpperCase()===h)){BF.colors=BF.colors.filter(x=>x.toUpperCase()!==h)}else if(BF.colors.length>=5){toast('เลือกได้สูงสุด 5 สี');return}else BF.colors.push(h);
+  bfPalette();bfSave()}
+const bfDisp=(f,v)=>{let x=v[f.k];if(f.t==='theme')return (THEMES.find(t=>t[0]===x)||[])[1]||'';
+  if(f.t==='color')return v.cmode==='fit'?FIT:v.cmode==='theme'?'ตามธีมที่เลือก':BF.colors.join(', ');
+  if(f.t==='chips'){if(x==='__custom')return v[f.k+'_custom']||'';const o=(f.opts||[]).find(o=>optV(o)===x);return o?optL(o):x||''}
+  if(f.t==='multi')return (x||[]).map(y=>y==='__custom'?v[f.k+'_custom']:y).filter(Boolean).join(', ');
+  if(f.t==='date')return x?fmtD(x):'';return x||''};
+function bfMark(k,msg){const el=document.querySelector(`#orgForm .fld[data-k="${k}"]`);if(!el)return;el.classList.add('bad');const e=document.createElement('div');e.className='err bf-e';e.textContent=msg;el.append(e)}
+function bfValidate(s){
+  document.querySelectorAll('#orgForm .fld.bad').forEach(el=>el.classList.remove('bad'));document.querySelectorAll('#orgForm .bf-e').forEach(el=>el.remove());
+  const er=$('oErr');er.hidden=true;const miss=[];
+  if(s===0){if(!bfT())miss.push(['','เลือกประเภทงานก่อน']);else if(svcSt(bfT().cat)!=='open')miss.push(['','ประเภทงานนี้ยังไม่เปิดรับ'])}
+  if(s===1){const T=bfT();if(!T)return bfValidate(0);const v=bfRead();
+    for(const f of bfFields(T)){if(f.when&&!f.when(v))continue;const d=bfDisp(f,v);
+      if(f.t==='url'&&v[f.k]&&!url(v[f.k])){miss.push([f.k,'ลิงก์ต้องขึ้นต้นด้วย https://']);continue}
+      if(f.t==='color'&&f.req){if(!v.cmode)miss.push([f.k,'เลือกโทนสี หรือ "ตามความเหมาะสม"']);else if(v.cmode==='pick'&&!BF.colors.length)miss.push([f.k,'แตะเลือกสีอย่างน้อย 1 สี']);else if(v.cmode==='theme'&&(!v.theme||v.theme==='fit'))miss.push([f.k,'เลือกธีมด้านบนก่อน หรือเปลี่ยนเป็น "ตามความเหมาะสม"']);continue}
+      if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
+      else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
+  if(s===2){[['oEmail','อีเมลมหาวิทยาลัย'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อกลับ']].forEach(([k,l])=>{if(!$(k).value.trim())miss.push([k,'กรอก'+l])});
+    const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th'])}
+  if(!miss.length)return true;
+  miss.forEach(([k,m])=>k&&bfMark(k,m));
+  er.hidden=false;er.textContent=miss.length===1?miss[0][1]:`ยังขาดอีก ${miss.length} ข้อ: `+miss.map(m=>m[1]).join(' · ');
+  (document.querySelector('#orgForm .fld.bad')||er).scrollIntoView({block:'center',behavior:'smooth'});return false;
+}
+function bfShow(n,quiet){
+  BF.step=n;BF.max=Math.max(BF.max,n);
+  document.querySelectorAll('#orgForm .bf-pane').forEach(p=>p.hidden=+p.dataset.pane!==n);
+  $('bfSteps').querySelectorAll('button').forEach(b=>{const i=+b.dataset.step;b.toggleAttribute('aria-current',i===n);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('ok',i<BF.max&&i!==n);b.disabled=i>BF.max||(i>0&&!bfT())});
+  $('bfBack').hidden=n===0;$('bfNext').hidden=n===3;$('oSubmit').hidden=n!==3;
+  if(n===1&&!$('bfDetail').children.length)renderDetail();
+  if(n===3){bfRead();bfReview();stamps()}
+  $('oErr').hidden=true;
+  const top=$('orgForm').getBoundingClientRect().top;if(!quiet&&(top<0||top>innerHeight*.6))$('orgForm').scrollIntoView({block:'start',behavior:'smooth'});
+  bfSave();
+}
+function bfGo(n){if(n>BF.step){for(let s=BF.step;s<n;s++){if(!bfValidate(s)){if(s!==BF.step)bfShow(s);return}}}bfShow(n)}
+function bfReview(){
+  const T=bfT(),v=BF.vals,F=bfFields(T),row=(l,x,raw)=>x?`<dt>${esc(l)}</dt><dd>${raw?x:esc(x)}</dd>`:'';
+  const col=v.cmode==='pick'?BF.colors.map(h=>`<span class="rv-sw" style="background:${h}"></span>${h}`).join('&nbsp; '):'';
+  const box=(h,step,inner)=>`<div class="rv"><h4>${h}<button type="button" class="btn" data-step="${step}">แก้</button></h4><dl class="kv">${inner}</dl></div>`;
+  $('bfReview').innerHTML=box('งานที่สั่ง',0,row('ประเภท',BF_CAT[T.cat]+' · '+T.name))
+   +box('เนื้อหา',1,F.filter(f=>f.sec===1).map(f=>row(f.label,bfDisp(f,v))).join(''))
+   +(F.some(f=>f.sec===2)?box('หน้าตางาน',1,F.filter(f=>f.sec===2).map(f=>f.t==='color'&&col?row(f.label,col,1):row(f.label,bfDisp(f,v))).join('')):'')
+   +box('กำหนดส่ง',1,F.filter(f=>f.sec===3&&(!f.when||f.when(v))).map(f=>row(f.label,bfDisp(f,v))).join(''))
+   +box('ผู้สั่งงาน',2,row('ชื่อ',$('oName').value.trim())+row('ตำแหน่ง',$('oPos').value.trim())+row('หน่วยงาน',$('oDept').value.trim())+row('อีเมล',$('oEmail').value.trim())+row('ติดต่อ',$('oContact').value.trim()));
+}
+function bfSave(){try{localStorage.setItem(BF_DRAFT,JSON.stringify({step:BF.step,max:BF.max,type:BF.type,vals:BF.vals,colors:BF.colors}));
+  if($('oRemember').checked)localStorage.setItem(BF_ME,JSON.stringify({e:$('oEmail').value.trim(),n:$('oName').value.trim(),p:$('oPos').value.trim(),d:$('oDept').value.trim(),c:$('oContact').value.trim()}));else localStorage.removeItem(BF_ME)}catch(e){}}
+function bfLoad(){try{const me=JSON.parse(localStorage.getItem(BF_ME)||'null');if(me){$('oEmail').value=me.e||'';$('oName').value=me.n||'';$('oPos').value=me.p||'';$('oDept').value=me.d||'';$('oContact').value=me.c||''}
+  const d=JSON.parse(localStorage.getItem(BF_DRAFT)||'null');if(d&&d.type&&TYPES.some(t=>t.k===d.type)){BF.type=d.type;BF.vals=d.vals||{};BF.colors=(d.colors||[]).filter(hexOk).slice(0,5);BF.max=Math.min(d.max||0,3);
+    $('bfSaved').textContent='กรอกต่อจากที่ค้างไว้ได้เลย';return Math.min(d.step||0,2)}}catch(e){}return 0}
+function bfClear(){BF.type=null;BF.vals={};BF.colors=[];BF.max=0;$('bfDetail').innerHTML='';renderTypes.sig='';renderTypes();try{localStorage.removeItem(BF_DRAFT)}catch(e){}$('bfSaved').textContent='กรอกค้างไว้ได้ ระบบจำให้ในเครื่องนี้';bfShow(0)}
+$('orgForm').addEventListener('click',e=>{
+  const t=e.target.closest('[data-type]');if(t&&!t.disabled){const changed=BF.type!==t.dataset.type;BF.type=t.dataset.type;renderTypes();if(changed)$('bfDetail').innerHTML='';BF.max=Math.max(BF.max,1);bfShow(1);return}
+  const s=e.target.closest('[data-step]');if(s&&!s.disabled){bfGo(+s.dataset.step);return}
+  const sw=e.target.closest('.sw');if(sw){bfAddColor(sw.dataset.hex);return}
+  const rm=e.target.closest('[data-rm]');if(rm){BF.colors.splice(+rm.dataset.rm,1);bfPalette();bfSave();return}
+  if(e.target.id==='bfAddHex'){const h=$('bfHex').value.trim()||$('bfColor').value;bfAddColor(h.startsWith('#')?h:'#'+h);return}
+});
+$('orgForm').addEventListener('input',e=>{
+  if(e.target.id==='bfColor'){$('bfHex').value=e.target.value.toUpperCase();return}
+  if(e.target.id==='bfHex'){const h=e.target.value.trim();if(hexOk(h))$('bfColor').value=h.toLowerCase();return}
+  if(e.target.closest('#bfDetail')){bfRead();bfSync()}
+  const f=e.target.closest('.fld.bad');if(f){f.classList.remove('bad');f.querySelectorAll('.bf-e').forEach(x=>x.remove())}
+  clearTimeout(bfSave.t);bfSave.t=setTimeout(bfSave,400);
+});
+$('orgForm').addEventListener('change',e=>{if(e.target.closest('#bfDetail')){bfRead();bfSync();if(e.target.name==='bf_cmode'&&e.target.value==='pick')bfPalette()}bfSave()});
+$('bfNext').onclick=()=>bfGo(BF.step+1);
+$('bfBack').onclick=()=>bfShow(Math.max(0,BF.step-1));
+$('bfReset').onclick=()=>{const b=$('bfReset');if(b.dataset.arm){delete b.dataset.arm;b.textContent='ล้างแล้วเริ่มใหม่';bfClear();toast('ล้างบรีฟแล้ว ข้อมูลผู้สั่งงานยังจำไว้');return}
+  b.dataset.arm=1;b.textContent='กดอีกครั้งเพื่อล้างบรีฟ';setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent='ล้างแล้วเริ่มใหม่'}},3500)};
 $('oEmail').addEventListener('blur',()=>{const v=$('oEmail').value.trim();$('oEmailErr').hidden=!v||isKku(v)});
 function stampHtml(){
   const p=plan();const when=new Date(p.start).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.';
@@ -915,35 +1210,34 @@ function stampHtml(){
 }
 function stamps(){const [c,t]=stampHtml();for(const id of['oStamp','fStamp']){$(id).className='stamp '+c;$(id).textContent=t}}
 function nextNum(){return Math.max(100,...S.jobs.map(j=>+j.num||0))+1}
+/* รหัสติดตาม: AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) เช่น AT190225690001 · นับตามเวลาไทย */
+const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const codePrefix=t=>{const d=bk(t);return 'AT'+String(d.getUTCDate()).padStart(2,'0')+String(d.getUTCMonth()+1).padStart(2,'0')+(d.getUTCFullYear()+543)};
+function nextCode(t){const p=codePrefix(t);const n=Math.max(0,...S.jobs.map(j=>String(j.code||'')).filter(c=>c.startsWith(p)).map(c=>+c.slice(p.length)||0))+1;return p+String(n).padStart(4,'0')}
+const codeInfo=c=>{const m=/^AT(\d{2})(\d{2})(\d{4})(\d{4})$/.exec(String(c||''));return m?`สั่งวันที่ ${+m[1]} ${TH_MON[+m[2]-1]||'?'} ${m[3]} · งานที่ ${+m[4]} ของวันนั้น`:''};
 async function createJob(job,brief,who){
   const saved=await put('jobs',job.id,job);if(saved)Object.assign(job,saved);brief.code=job.code;
   try{await put('briefs',job.id,brief)}catch(e){}
   await log('รับงานใหม่',job,URG[job.urgency],who);
 }
 $('orgForm').onsubmit=async e=>{
-  e.preventDefault();const v=id=>$(id).value.trim(),er=$('oErr');er.hidden=true;
-  if(svcSt(ocat())!=='open'){er.hidden=false;er.textContent='ประเภทงานนี้ยังไม่เปิดรับ';return}
-  const cat=ocat(),plats=PLATFORMS.filter((_,i)=>$('plat'+i).checked).concat(v('prSizeOther')?[v('prSizeOther')]:[]);
-  const need=[['oEmail','อีเมล'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อ']].concat(cat==='pr'?[['prHead','ข้อความพาดหัว'],['prDetail','รายละเอียด'],['prDate','วันเผยแพร่จริง']]:[['acCourse','รหัสวิชา / ชื่อโครงการ'],['acType','ประเภทงาน'],['acDate','กำหนดใช้งาน'],['acDetail','รายละเอียดงาน']]);
-  const miss=need.filter(([id])=>!v(id)).map(x=>x[1]);
-  if(cat==='pr'&&!plats.length)miss.push('ขนาด / แพลตฟอร์ม');
-  if($('oUrg').value==='very'&&!v('oWhy'))miss.push('เหตุผลที่ต้องด่วน / เดดไลน์จริง');
-  let msg=miss.length?'กรุณากรอก: '+miss.join(', '):'';
-  if(!msg&&!isKku(v('oEmail'))){msg='อีเมลต้องลงท้ายด้วย @kku.ac.th';$('oEmailErr').hidden=false}
-  const lk=cat==='pr'?v('prLink'):v('acLink');if(!msg&&lk&&!url(lk))msg='ลิงก์ไฟล์ต้องขึ้นต้นด้วย https://';
-  if(msg){er.hidden=false;er.textContent=msg;er.scrollIntoView({block:'center'});return}
-  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code='ATM-'+num;
-  const title=cat==='pr'?v('prHead'):`${v('acCourse')} · ${v('acType')}`;
-  const pub={detail:cat==='pr'?v('prDetail'):v('acDetail'),platform:cat==='pr'?plats.join(', '):v('acType'),link:lk,date:cat==='pr'?v('prDate'):v('acDate')};
-  const job={id,num,code,portal:'org',cat,title,requester:v('oName'),dept:v('oDept'),pub,urgency:$('oUrg').value,urgentReason:$('oUrg').value==='very'?v('oWhy'):'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:v('oEmail'),name:v('oName'),position:v('oPos'),dept:v('oDept'),contact:v('oContact'),category:CAT[cat],headline:cat==='pr'?v('prHead'):'',course:cat==='acad'?v('acCourse'):'',workType:cat==='acad'?v('acType'):'',detail:pub.detail,platform:pub.platform,link:lk,date:pub.date,urgency:job.urgency,urgentReason:job.urgentReason};
+  e.preventDefault();const er=$('oErr');
+  if(BF.step!==3){bfGo(BF.step+1);return}
+  for(const s of [0,1,2])if(!bfValidate(s)){bfShow(s);bfValidate(s);return}
+  const T=bfT(),v=bfRead(),F=bfFields(T),cat=T.cat,val=id=>$(id).value.trim();
+  if(svcSt(cat)!=='open'){er.hidden=false;er.textContent='ประเภทงานนี้ยังไม่เปิดรับ';return}
+  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now);
+  const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
+  const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
+  const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
+  const job={id,num,code,portal:'org',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:val('oContact'),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):''};
   $('oSubmit').disabled=true;
-  try{await createJob(job,brief,v('oEmail'));$('orgForm').reset();syncCat();$('oWhyWrap').hidden=true;
-    $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว และล็อกเป็น Version 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">จดรหัสนี้ไว้ ใส่ในช่องติดตามงานที่หน้าแรกเพื่อดูสถานะ</p></div>`;$('oDone').scrollIntoView({block:'center'})}
-  catch(err){er.hidden=false;er.textContent=/closed/.test(err&&err.message||'')?'ขออภัย ประเภทงานนี้เพิ่งปิดรับ กรุณาลองใหม่ภายหลัง':denyMsg(err);if(/closed/.test(err&&err.message||''))setTimeout(pull,300)}
+  try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
+    $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · จดรหัสนี้ไว้ ใส่ในช่องติดตามงานที่หน้าแรกเพื่อดูสถานะ</p></div>`;$('oDone').scrollIntoView({block:'center'})}
+  catch(err){er.hidden=false;er.textContent=/closed/.test(err&&err.message||'')?'ประเภทงานนี้เพิ่งปิดรับ ลองใหม่ภายหลัง':denyMsg(err);if(/closed/.test(err&&err.message||''))setTimeout(pull,300)}
   $('oSubmit').disabled=false;
 };
-$('orgForm').addEventListener('reset',()=>setTimeout(()=>{syncCat();$('oWhyWrap').hidden=true;$('oErr').hidden=true;$('oEmailErr').hidden=true}));
 
 /* ---------- order: freelance ---------- */
 let svc=SERVICES[0].k;
@@ -957,7 +1251,7 @@ $('freeForm').onsubmit=async e=>{
   const s=SERVICES.find(x=>x.k===svc);
   let msg=!v('fName')?'กรุณากรอกชื่อผู้ติดต่อ':!(v('fEmail')||v('fPhone')||v('fLine'))?'กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง':!v('fDetail')?'กรุณาเล่ารายละเอียดงาน':v('fLink')&&!url(v('fLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
   if(msg){er.hidden=false;er.textContent=msg;return}
-  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code='ATM-'+num,freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
+  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now),freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
   const job={id,num,code,portal:'free',freeNo,cat:'free',urgency:'normal',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
   const brief={code,version:'1.0',portal:'free',submittedAt:now,name:v('fName'),email:v('fEmail'),phone:v('fPhone'),line:v('fLine'),service:`${s.name} (เริ่มต้น ${s.price} ฿ · ${s.days} วัน · แก้ฟรี ${s.revs} ครั้ง)`,detail:v('fDetail'),link:v('fLink'),date:v('fDue'),budget:v('fBudget')};
   lastFreeBrief=Object.entries(briefLabels(brief)).map(([k,x])=>`${k}: ${x}`).join('\n');
@@ -1186,7 +1480,7 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
   if(g==='portfolio'){location.hash='portfolio';return}
   location.hash='order';pickPortal(g==='org')};
 setInterval(()=>{renderHeader();stamps()},30000);
-route();syncCat();render();
+route();render();bfShow(bfLoad(),1);
 
 /* ---------- boot ---------- */
 function demo(){DEMO=true;CAN_EDIT=true;LOADED=true;
