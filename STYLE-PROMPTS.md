@@ -41,7 +41,7 @@ Create a sample promotional poster, square 1:1, that clearly demonstrates the "�
 Headline in Thai, render exactly: "กิจกรรม GE 2569"
 Small supporting line in Thai: "วันศุกร์ 16 ม.ค. 2569 · อาคาร GE"
 Style: minimal, clean Swiss-style design; lots of white space, strict grid, left-aligned crisp sans-serif typography, one or two thin lines, no decoration, calm and highly readable.
-Color palette: white #FFFFFF, light gray #E5E7EB, #FFFFFF #111827.
+Color palette: white #FFFFFF, light gray #E5E7EB, black #111827.
 Keep text minimal; the goal is to show the look and mood of the style at a glance. No watermark.
 ```
 
