@@ -144,10 +144,13 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .act.pri{background:var(--grad);border-color:transparent;color:#fff}
 .act.off{opacity:.6}.act.off .ic{background:var(--line);color:var(--mute)}
 .portal.off{opacity:.65}.portal.off .tag{background:var(--obg);color:var(--o)}
-.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-.sw-btn{position:relative;flex:none;width:64px;height:36px;border-radius:999px;border:0;background:var(--line);cursor:pointer;transition:background .2s}
-.sw-btn::after{content:"";position:absolute;top:4px;left:4px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
-.sw-btn[aria-checked=true]{background:var(--grad)}.sw-btn[aria-checked=true]::after{transform:translateX(28px)}
+.svc-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:14px 0;border-top:1px solid var(--line)}
+.svc-row:first-of-type{border-top:0;padding-top:4px}
+.svc-row b{font-size:18px}.svc-row .muted{display:block}
+.seg button[aria-pressed=true].v-open{border-color:var(--g);background:var(--gbg);color:var(--g)}
+.seg button[aria-pressed=true].v-locked{border-color:var(--o);background:var(--obg);color:var(--o)}
+.seg button[aria-pressed=true].v-hidden{border-color:var(--mute);background:var(--soft);color:var(--ink)}
+.chip.lock{opacity:.55;cursor:not-allowed;border-style:dashed}
 .act.pri .ic{background:rgba(255,255,255,.2);color:#fff}.act.pri span{color:rgba(255,255,255,.9)}
 .today{display:flex;flex-direction:column;gap:14px}
 .today h2{font-size:22px}
@@ -424,7 +427,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
       <div id="trackOut"></div>
     </form>
         <div class="acts">
-          <button type="button" class="act pri" data-go="org"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>สั่งงานนักวิชาการศึกษา</b><span>ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
+          <button type="button" class="act pri" data-go="org" id="goOrg"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>สั่งงานนักวิชาการศึกษา</b><span id="goOrgSub">ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
           <button type="button" class="act" data-go="free" id="goFree"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span><b>จ้างงานฟรีแลนซ์</b><span id="goFreeSub">โปสเตอร์ · วิดีโอ · สื่อการสอน</span></span></button>
           <button type="button" class="act" data-go="queue"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></span><span><b>ดูคิวทั้งหมด</b><span>ค้นหา กรองตามหมวด/สถานะ</span></span></button>
           <button type="button" class="act" data-go="portfolio"><span class="ic"><svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span><b>ผลงาน &amp; รีวิว</b><span>ดูงานที่เสร็จ ให้คะแนน</span></span></button>
@@ -465,9 +468,9 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
     <p class="muted" style="margin:6px 0 0">เลือกประเภทงานก่อน แล้วกรอกบรีฟให้ครบ บรีฟจะถูกล็อกเป็นเวอร์ชัน 1.0 ทันทีที่ส่ง</p></div></div>
     <div class="portals">
       <button type="button" class="portal" id="pickOrg" aria-pressed="true">
-        <span class="tag">โซน A</span>
+        <span class="tag" id="orgTag">โซน A</span>
         <h3>สั่งงานนักวิชาการศึกษา</h3>
-        <p>งานประชาสัมพันธ์ และงานนักวิชาการศึกษา ยืนยันตัวตนด้วยอีเมล @kku.ac.th</p>
+        <p id="orgDesc">งานประชาสัมพันธ์ และงานนักวิชาการศึกษา ยืนยันตัวตนด้วยอีเมล @kku.ac.th</p>
         <img class="mas" src="mascot/m-study.webp" alt="" width="110" height="110">
       </button>
       <button type="button" class="portal" id="pickFree" aria-pressed="false">
@@ -491,8 +494,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 
       <h3 style="margin:26px 0 12px">ประเภทงาน</h3>
       <div class="chips" role="radiogroup" aria-label="ประเภทงาน">
-        <label class="chip"><input type="radio" name="oCat" id="oCatPr" value="pr" checked> งานประชาสัมพันธ์ (PR &amp; Media)</label>
-        <label class="chip"><input type="radio" name="oCat" id="oCatAc" value="acad"> งานนักวิชาการศึกษา (Academic)</label>
+        <label class="chip" id="chipPr"><input type="radio" name="oCat" id="oCatPr" value="pr" checked> งานประชาสัมพันธ์ (PR &amp; Media)<span id="lkPr" hidden>🔒 ยังไม่เปิดใช้งาน</span></label>
+        <label class="chip" id="chipAc"><input type="radio" name="oCat" id="oCatAc" value="acad"> งานนักวิชาการศึกษา (Academic)<span id="lkAc" hidden>🔒 ยังไม่เปิดใช้งาน</span></label>
       </div>
 
       <div id="prFields" class="grid2" style="margin-top:18px">
@@ -526,8 +529,8 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 
     <div id="freeClosed" class="card" hidden style="text-align:center;padding:32px 22px">
       <img class="mas" src="mascot/m-sleep.webp" alt="" width="120" height="120" style="height:120px;width:auto">
-      <h2 style="margin:10px 0 6px">ปิดรับงานฟรีแลนซ์ชั่วคราว</h2>
-      <p class="muted" style="margin:0">ตอนนี้ยังไม่รับงานส่วนตัวใหม่ เปิดรับเมื่อไหร่จะกลับมาสั่งได้ที่หน้านี้</p>
+      <h2 style="margin:10px 0 6px" id="zcT">🔒 ยังไม่เปิดใช้งาน</h2>
+      <p class="muted" style="margin:0" id="zcP">ตอนนี้ยังไม่เปิดรับงานประเภทนี้ เปิดรับเมื่อไหร่จะกลับมาสั่งได้ที่หน้านี้</p>
     </div>
 
     <form id="freeForm" class="card" novalidate hidden>
@@ -609,11 +612,12 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
             <div style="flex:1"><label for="quota">โควตาคิวต่อวัน</label><input id="quota" type="number" min="1" max="50"></div>
             <button class="btn" id="quotaSave" type="button">บันทึก</button>
           </div>
-          <div class="sw">
-            <div><b id="freeSwLbl">รับงานฟรีแลนซ์</b><div class="muted small" id="freeSwTxt">เปิดรับอยู่</div></div>
-            <button type="button" class="sw-btn" id="freeToggle" role="switch" aria-checked="true" aria-labelledby="freeSwLbl"></button>
-          </div>
         </div>
+      </div>
+      <div class="card" style="margin-bottom:22px">
+        <h3 style="margin-bottom:6px">เปิด/ปิดรับงานแต่ละประเภท</h3>
+        <p class="hint" style="margin:0 0 8px">เปิดรับ = สั่งได้ตามปกติ · ล็อก = ยังเห็นบนเว็บแต่ขึ้นว่า "ยังไม่เปิดใช้งาน" · ซ่อน = เอาออกจากเว็บ คนสั่งจะไม่เห็นเลย</p>
+        <div id="svcRows"></div>
       </div>
       <div class="card" id="notifyCard" hidden style="margin-bottom:22px">
         <h3 style="margin-bottom:6px">อีเมลแจ้งเตือนงานใหม่</h3>
@@ -867,18 +871,39 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
 /* ---------- order: org ---------- */
 $('prPlat').innerHTML=PLATFORMS.map((p,i)=>`<label class="chip"><input type="checkbox" id="plat${i}" value="${esc(p)}"> ${esc(p)}</label>`).join('');
-const freeOpen=()=>S.state.freeOpen!==false;
+const SV={pr:['งานประชาสัมพันธ์','ประชาสัมพันธ์'],acad:['งานนักวิชาการศึกษา','งานวิชาการ'],free:['งานฟรีแลนซ์','ฟรีแลนซ์']};
+const SVM={open:'เปิดรับ',locked:'ล็อก · ยังไม่เปิด',hidden:'ซ่อนจากเว็บ'};
+function svcSt(k){const v=(S.state.svc||{})[k];if(v==='open'||v==='locked'||v==='hidden')return v;if(k==='free'&&S.state.freeOpen===false)return 'locked';return 'open'}
+const zoneSt=ks=>{const a=ks.map(svcSt);return a.includes('open')?'open':a.includes('locked')?'locked':'hidden'};
+const orgSt=()=>zoneSt(['pr','acad']),freeOpen=()=>svcSt('free')==='open';
 let portalOrg=true;
-function pickPortal(org){portalOrg=org;const fo=freeOpen();$('pickOrg').setAttribute('aria-pressed',org);$('pickFree').setAttribute('aria-pressed',!org);$('orgForm').hidden=!org;$('freeForm').hidden=org||!fo;$('freeClosed').hidden=org||fo;stamps()}
-function renderFree(){const fo=freeOpen();
-  $('goFree').classList.toggle('off',!fo);$('goFreeSub').textContent=fo?'โปสเตอร์ · วิดีโอ · สื่อการสอน':'ปิดรับชั่วคราว';
-  $('pickFree').classList.toggle('off',!fo);$('freeTag').textContent=fo?'โซน B':'โซน B · ปิดรับชั่วคราว';
-  $('freeDesc').textContent=fo?'เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE':'ตอนนี้ปิดรับงานส่วนตัวชั่วคราว';
-  $('freeToggle').setAttribute('aria-checked',fo);$('freeSwTxt').textContent=fo?'เปิดรับอยู่ คนภายนอกสั่งงานได้':'ปิดรับอยู่ หน้าสั่งงานโซน B จะซ่อนฟอร์ม';
-  if($('freeForm').hidden===fo||$('freeClosed').hidden===!fo)pickPortal(portalOrg)}
+function pickPortal(org){const os=orgSt(),fs=svcSt('free');
+  if(org&&os==='hidden'&&fs!=='hidden')org=false;else if(!org&&fs==='hidden'&&os!=='hidden')org=true;
+  portalOrg=org;const st=org?os:fs,both=os==='hidden'&&fs==='hidden';
+  $('pickOrg').setAttribute('aria-pressed',org);$('pickFree').setAttribute('aria-pressed',!org);
+  $('orgForm').hidden=!org||os!=='open';$('freeForm').hidden=org||fs!=='open';
+  $('freeClosed').hidden=st==='open'&&!both;
+  $('zcT').textContent=both?'ตอนนี้ยังไม่เปิดรับงาน':'🔒 ยังไม่เปิดใช้งาน';
+  $('zcP').textContent=both?'ขออภัย ตอนนี้ยังไม่เปิดรับงานทุกประเภท กลับมาใหม่ภายหลังนะครับ':(org?'งานนักวิชาการศึกษายังไม่เปิดรับ':'งานฟรีแลนซ์ยังไม่เปิดรับ')+' เปิดรับเมื่อไหร่จะกลับมาสั่งได้ที่หน้านี้';
+  stamps()}
+function renderFree(){
+  const os=orgSt(),fs=svcSt('free'),openOrg=['pr','acad'].filter(k=>svcSt(k)==='open');
+  const L='🔒 ยังไม่เปิดใช้งาน';
+  $('goOrg').hidden=os==='hidden';$('goOrg').classList.toggle('off',os==='locked');$('goOrgSub').textContent=os==='open'?openOrg.map(k=>SV[k][1]).join(' · '):L;
+  $('goFree').hidden=fs==='hidden';$('goFree').classList.toggle('off',fs==='locked');$('goFreeSub').textContent=fs==='open'?'โปสเตอร์ · วิดีโอ · สื่อการสอน':L;
+  $('pickOrg').hidden=os==='hidden';$('pickOrg').classList.toggle('off',os==='locked');$('orgTag').textContent=os==='open'?'โซน A':'โซน A · ยังไม่เปิดใช้งาน';
+  $('orgDesc').textContent=os==='open'?openOrg.map(k=>SV[k][0]).join(' และ ')+' ยืนยันตัวตนด้วยอีเมล @kku.ac.th':'ตอนนี้ยังไม่เปิดรับงานในส่วนนี้';
+  $('pickFree').hidden=fs==='hidden';$('pickFree').classList.toggle('off',fs==='locked');$('freeTag').textContent=fs==='open'?'โซน B':'โซน B · ยังไม่เปิดใช้งาน';
+  $('freeDesc').textContent=fs==='open'?'เปิดรับบุคคลภายนอก ติดต่อด้วยอีเมล เบอร์โทร หรือ LINE':'ตอนนี้ยังไม่เปิดรับงานส่วนตัว';
+  for(const [k,c,l,inp] of [['pr','chipPr','lkPr','oCatPr'],['acad','chipAc','lkAc','oCatAc']]){const v=svcSt(k);$(c).hidden=v==='hidden';$(c).classList.toggle('lock',v==='locked');$(l).hidden=v!=='locked';$(inp).disabled=v!=='open'}
+  syncCat();
+  const sig=[os,fs,...openOrg].join();if(renderFree.sig!==sig){renderFree.sig=sig;pickPortal(portalOrg)}
+  if(document.activeElement?.closest?.('#svcRows')==null||!$('svcRows').children.length)
+    $('svcRows').innerHTML=Object.keys(SV).map(k=>`<div class="svc-row"><div><b>${SV[k][0]}</b><span class="muted small">${k==='free'?'โซน B · บุคคลภายนอก':'โซน A · อีเมล @kku.ac.th'}</span></div><div class="seg" role="group" aria-label="${SV[k][0]}">${Object.entries(SVM).map(([v,t])=>`<button type="button" class="v-${v}" data-svc="${k}" data-v="${v}" aria-pressed="${svcSt(k)===v}">${t}</button>`).join('')}</div></div>`).join('');
+  else $('svcRows').querySelectorAll('[data-svc]').forEach(b=>b.setAttribute('aria-pressed',svcSt(b.dataset.svc)===b.dataset.v))}
 $('pickOrg').onclick=()=>pickPortal(true);$('pickFree').onclick=()=>pickPortal(false);
 const ocat=()=>$('oCatAc').checked?'acad':'pr';
-function syncCat(){const a=ocat()==='acad';$('acFields').hidden=!a;$('prFields').hidden=a}
+function syncCat(){if(svcSt(ocat())!=='open'){const o=ocat()==='acad'?'pr':'acad';if(svcSt(o)==='open')$(o==='acad'?'oCatAc':'oCatPr').checked=true}const a=ocat()==='acad';$('acFields').hidden=!a;$('prFields').hidden=a}
 $('oCatPr').onchange=$('oCatAc').onchange=syncCat;
 $('oUrg').onchange=()=>{$('oWhyWrap').hidden=$('oUrg').value!=='very'};
 $('oEmail').addEventListener('blur',()=>{const v=$('oEmail').value.trim();$('oEmailErr').hidden=!v||isKku(v)});
@@ -897,6 +922,7 @@ async function createJob(job,brief,who){
 }
 $('orgForm').onsubmit=async e=>{
   e.preventDefault();const v=id=>$(id).value.trim(),er=$('oErr');er.hidden=true;
+  if(svcSt(ocat())!=='open'){er.hidden=false;er.textContent='ประเภทงานนี้ยังไม่เปิดรับ';return}
   const cat=ocat(),plats=PLATFORMS.filter((_,i)=>$('plat'+i).checked).concat(v('prSizeOther')?[v('prSizeOther')]:[]);
   const need=[['oEmail','อีเมล'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อ']].concat(cat==='pr'?[['prHead','ข้อความพาดหัว'],['prDetail','รายละเอียด'],['prDate','วันเผยแพร่จริง']]:[['acCourse','รหัสวิชา / ชื่อโครงการ'],['acType','ประเภทงาน'],['acDate','กำหนดใช้งาน'],['acDetail','รายละเอียดงาน']]);
   const miss=need.filter(([id])=>!v(id)).map(x=>x[1]);
@@ -914,7 +940,7 @@ $('orgForm').onsubmit=async e=>{
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,v('oEmail'));$('orgForm').reset();syncCat();$('oWhyWrap').hidden=true;
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว และล็อกเป็น Version 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">จดรหัสนี้ไว้ ใส่ในช่องติดตามงานที่หน้าแรกเพื่อดูสถานะ</p></div>`;$('oDone').scrollIntoView({block:'center'})}
-  catch(err){er.hidden=false;er.textContent=denyMsg(err)}
+  catch(err){er.hidden=false;er.textContent=/closed/.test(err&&err.message||'')?'ขออภัย ประเภทงานนี้เพิ่งปิดรับ กรุณาลองใหม่ภายหลัง':denyMsg(err);if(/closed/.test(err&&err.message||''))setTimeout(pull,300)}
   $('oSubmit').disabled=false;
 };
 $('orgForm').addEventListener('reset',()=>setTimeout(()=>{syncCat();$('oWhyWrap').hidden=true;$('oErr').hidden=true;$('oEmailErr').hidden=true}));
@@ -938,7 +964,7 @@ $('freeForm').onsubmit=async e=>{
   $('fSubmit').disabled=true;
   try{await createJob(job,brief,v('fName'));$('freeForm').reset();
     $('fDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">คิวงานส่วนตัว #${String(job.freeNo).padStart(2,'0')}</div><p style="margin:6px 0 0">รหัสอ้างอิง ${esc(job.code)} · รับเข้าระบบ ${fmt(p.start)} จะติดต่อกลับเพื่อยืนยันราคาและเริ่มงาน</p></div>`}
-  catch(err){if(/closed/.test(err&&err.message||'')){S.state.freeOpen=false;render();toast('ขออภัย ตอนนี้ปิดรับงานฟรีแลนซ์ชั่วคราว');$('fSubmit').disabled=false;return}
+  catch(err){if(/closed/.test(err&&err.message||'')){toast('ขออภัย งานฟรีแลนซ์เพิ่งปิดรับ');setTimeout(pull,300);$('fSubmit').disabled=false;return}
     $('fDone').innerHTML=`<div class="done-box" style="border-color:var(--o);background:var(--obg)"><b>ยังส่งเข้าระบบไม่ได้</b><p style="margin:6px 0 10px">บุคคลภายนอกที่ยังไม่ได้รับสิทธิ์บันทึก ส่งเข้าระบบโดยตรงไม่ได้ กดคัดลอกบรีฟนี้แล้วส่งให้ทางช่องทางที่ติดต่อกันอยู่</p><button class="btn" type="button" id="copyBrief">คัดลอกบรีฟ</button></div>`;
     $('copyBrief').onclick=async()=>{try{await navigator.clipboard.writeText(lastFreeBrief);toast('คัดลอกบรีฟแล้ว')}catch(x){toast('คัดลอกไม่สำเร็จ')}}}
   $('fSubmit').disabled=false;
@@ -1033,7 +1059,7 @@ function renderAdmin(){
 const adminTitle=j=>j.portal==='free'?`${pubTitle(j)}${S.briefs[j.id]?.name?' · '+S.briefs[j.id].name:''}`:j.title;
 $('modeSeg').onclick=async e=>{const b=e.target.closest('[data-mode]');if(!b)return;try{await put('meta','state',{...S.state,mode:b.dataset.mode});await log('เปลี่ยนสถานะเป็น '+MODES[b.dataset.mode])}catch(x){toast(denyMsg())}};
 $('nowSel').onchange=async()=>{try{await put('meta','state',{...S.state,now:$('nowSel').value})}catch(x){toast(denyMsg())}};
-$('freeToggle').onclick=async()=>{const on=!freeOpen();try{await put('meta','state',{...S.state,freeOpen:on});await log(on?'เปิดรับงานฟรีแลนซ์':'ปิดรับงานฟรีแลนซ์');toast(on?'เปิดรับงานฟรีแลนซ์แล้ว':'ปิดรับงานฟรีแลนซ์แล้ว')}catch(x){toast(denyMsg())}};
+$('svcRows').onclick=async e=>{const b=e.target.closest('[data-svc]');if(!b)return;const k=b.dataset.svc,v=b.dataset.v;if(svcSt(k)===v)return;try{await put('meta','state',{...S.state,svc:{...(S.state.svc||{}),[k]:v}});await log(`${SV[k][0]}: ${SVM[v]}`);toast(`${SV[k][0]} → ${SVM[v]}`)}catch(x){toast(denyMsg())}};
 $('quotaSave').onclick=async()=>{const n=Math.max(1,Math.min(50,+$('quota').value||5));try{await put('meta','state',{...S.state,quota:n});toast('ตั้งโควตา '+n+' งานต่อวัน')}catch(x){toast(denyMsg())}};
 $('aq').oninput=$('aSt').onchange=renderAdmin;
 $('ajobs').onclick=async e=>{
