@@ -444,6 +444,24 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 .rv-sw{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-4px;margin-right:4px;border:1px solid var(--line)}
 @media (prefers-reduced-motion:no-preference){.bf-pane:not([hidden]){animation:bfIn .25s ease-out}}
 @keyframes bfIn{from{opacity:0;transform:translateX(12px)}}
+/* year log */
+.yl-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.yl-ctl{display:flex;gap:14px;flex-wrap:wrap;margin:16px 0 6px}
+.yl-ctl>div{min-width:220px}
+.yl-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0 18px}
+.yl-sum div{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.yl-sum b{display:block;font:700 30px/1.1 Anuphan,sans-serif}
+.yl-sum span{color:var(--mute);font-size:15px}
+.yl-row{display:grid;grid-template-columns:46px 1fr;gap:12px;border-top:1px solid var(--line);padding:14px 0}
+.yl-no{font:700 22px Anuphan,sans-serif;color:var(--indigo);text-align:center}
+.yl-row h4{font:600 19px/1.35 Anuphan,sans-serif;margin:0 0 4px}
+.yl-tl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--mute);margin:4px 0}
+.yl-tl b{color:var(--ink);font-weight:600}
+.yl-ev{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.yl-ev a{font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:var(--soft)}
+.tag.ok{background:var(--gbg);color:var(--g)}.tag.late{background:var(--obg);color:var(--o)}.tag.miss{background:var(--rbg);color:var(--r)}
+.fin-need{padding:12px 14px;border-radius:12px;background:var(--obg);color:var(--o);font-weight:600;margin-bottom:14px}
 </style>
 <script>{const r=document.documentElement;try{const t=localStorage.getItem("atomconnect.theme");if(t==="light"||t==="dark")r.dataset.ui=t}catch(e){}const u=r.dataset.ui,t=r.dataset.theme;r.dataset.dark=u?u==="dark":t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches}</script>
 </head>
@@ -686,6 +704,16 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
             <button class="btn" id="quotaSave" type="button">บันทึก</button>
           </div>
         </div>
+      </div>
+      <div class="card yl" id="ylCard" style="margin-bottom:22px">
+        <div class="yl-head"><div><h3 style="margin-bottom:4px">สมุดผลงานงานนักวิชาการศึกษา</h3><p class="hint" style="margin:0">เรียงตามวันที่สั่ง พร้อมหลักฐานของแต่ละงาน ใช้ประกอบการประเมินปลายปี</p></div>
+          <div class="actions" style="margin:0"><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
+        <div class="yl-ctl">
+          <div><label for="ylRange">ช่วงเวลา</label><select id="ylRange"></select></div>
+          <div><label for="ylSt">งานที่แสดง</label><select id="ylSt"><option value="done">เสร็จแล้วเท่านั้น</option><option value="all">ทุกสถานะ</option></select></div>
+        </div>
+        <div id="ylSum"></div>
+        <div id="ylList"></div>
       </div>
       <div class="card" style="margin-bottom:22px">
         <h3 style="margin-bottom:6px">เปิด/ปิดรับงานแต่ละประเภท</h3>
@@ -1336,6 +1364,7 @@ $('port').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.close
 /* ---------- admin ---------- */
 function renderAdmin(){
   $('adminLock').hidden=CAN_EDIT;$('adminBody').hidden=!CAN_EDIT;if(!CAN_EDIT)return;
+  renderYearLog();
   $('modeSeg').innerHTML=Object.entries(MODES).map(([k,t])=>`<button type="button" class="m" data-mode="${k}" aria-pressed="${S.state.mode===k}">${t}</button>`).join('');
   const act=sortJobs(S.jobs.filter(j=>j.status!=='done'));
   const ns=$('nowSel');if(document.activeElement!==ns){ns.innerHTML='<option value="">— ไม่ระบุ —</option>'+act.map(j=>`<option value="${esc(j.code)}">${esc(j.code)} · ${esc(adminTitle(j))}</option>`).join('');ns.value=S.state.now||''}
@@ -1360,6 +1389,7 @@ $('ajobs').onclick=async e=>{
   const s=e.target.closest('[data-st]'),r=e.target.closest('[data-rev]'),f=e.target.closest('[data-file]'),o=e.target.closest('[data-open]');
   if(o)return openJob(o.dataset.open);
   if(s){const j=S.jobs.find(x=>x.id===s.dataset.id);if(!j||j.status===s.dataset.st)return;const st=s.dataset.st,p={status:st};
+    if(st==='done'&&j.portal==='org'&&!hasFinal(j))return adminFile(j.id,true);
     if(st==='doing'&&!j.startedAt)p.startedAt=Date.now();if(st==='done')p.doneAt=Date.now();else p.doneAt=null;
     try{await patchJob(j,p);await log(`${ST[j.status]} → ${ST[st]}`,j);if(st==='doing'&&!S.state.now)await put('meta','state',{...S.state,now:j.code})}catch(x){toast(denyMsg())}}
   if(r)adminRev(r.dataset.rev);
@@ -1379,21 +1409,68 @@ function adminRev(id){
     try{await patchJob(cur,{revs:[...(cur.revs||[]),{n:nn,by:v('arName'),email:v('arEmail'),at:Date.now(),note:v('arNote'),link:v('arLink'),src:'admin'}],files,status:'doing'});await log('+1 Rev → Rev '+nn,cur,v('arNote'),v('arEmail'));dlg.close();toast(`${cur.code} บันทึก Rev ${nn} แล้ว`)}catch(x){$('arErr').hidden=false;$('arErr').textContent=denyMsg()}};
   dlg.showModal();
 }
-function adminFile(id){
+const hasFinal=j=>(j.files||[]).some(f=>/final/i.test(f.label)&&url(f.link));
+function adminFile(id,closing){
   const j=S.jobs.find(x=>x.id===id);if(!j)return;const nd=(j.files||[]).filter(x=>/^Draft/.test(x.label)).length+1;
-  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">แนบไฟล์งาน</h2>`;
-  $('dlgBody').innerHTML=`<form id="afForm" novalidate class="grid2"><div><label for="afLabel">เวอร์ชัน</label><select id="afLabel"><option>Draft ${nd}</option><option>Final</option></select></div><div><label for="afLink">ลิงก์ไฟล์ <span class="req">*</span></label><input id="afLink" type="url" placeholder="https://"></div>
+  $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">${closing?'ปิดงาน: แนบหลักฐานไฟล์ Final':'แนบไฟล์งาน'}</h2>`;
+  $('dlgBody').innerHTML=`${closing?'<div class="fin-need">งานนักวิชาการศึกษาต้องมีไฟล์ Final ก่อนปิดงาน จะได้เป็นหลักฐานตอนประเมินปลายปี</div>':''}<form id="afForm" novalidate class="grid2"><div><label for="afLabel">เวอร์ชัน</label><select id="afLabel"${closing?' disabled':''}><option${closing?'':' selected'}>Draft ${nd}</option><option${closing?' selected':''}>Final</option></select></div><div><label for="afLink">ลิงก์ไฟล์ <span class="req">*</span></label><input id="afLink" type="url" placeholder="https://"></div>
+   <div class="full"><label for="afNote">สรุปสิ่งที่ส่งมอบ</label><input id="afNote" placeholder="เช่น โปสเตอร์ A3 1 ชิ้น + ไฟล์ลงเพจ 2 ขนาด"></div>
    <div class="full err" id="afErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit">บันทึกไฟล์</button></div></form>`;
   $('afForm').onsubmit=async e=>{e.preventDefault();const lk=$('afLink').value.trim(),lb=$('afLabel').value;if(!url(lk)){$('afErr').hidden=false;$('afErr').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
-    const cur=S.jobs.find(x=>x.id===id),p={files:[...(cur.files||[]),{label:lb,link:lk,at:Date.now()}]};if(lb==='Final'&&cur.status!=='done'){p.status='review'}
-    try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);dlg.close();toast('บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
+    const cur=S.jobs.find(x=>x.id===id),nt=$('afNote').value.trim(),p={files:[...(cur.files||[]),{label:lb,link:lk,at:Date.now(),...(nt?{note:nt}:{})}]};if(closing){p.status='done';p.doneAt=Date.now()}else if(lb==='Final'&&cur.status!=='done'){p.status='review'}
+    try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);if(closing)await log(`${ST[cur.status]} → ${ST.done}`,cur);dlg.close();toast(closing?cur.code+' ปิดงานพร้อมหลักฐานแล้ว':'บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
   dlg.showModal();
 }
+/* ---------- สมุดผลงานประจำปี (งานนักวิชาการศึกษา) ---------- */
+const beY=t=>bk(t).getUTCFullYear()+543,fyOf=t=>{const d=bk(t);return d.getUTCFullYear()+543+(d.getUTCMonth()>=9?1:0)};
+const fmtDay=t=>t?new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit'}):'–';
+function ylRanges(){const org=S.jobs.filter(j=>j.portal==='org'),now=Date.now(),fy=new Set([fyOf(now),...org.map(j=>fyOf(j.createdAt||now))]),cy=new Set([beY(now),...org.map(j=>beY(j.createdAt||now))]);
+  return [...[...fy].sort((a,b)=>b-a).map(y=>['fy'+y,`ปีงบประมาณ ${y} (1 ต.ค. ${String(y-1).slice(2)} – 30 ก.ย. ${String(y).slice(2)})`]),...[...cy].sort((a,b)=>b-a).map(y=>['cy'+y,`ปี พ.ศ. ${y} (ม.ค.–ธ.ค.)`]),['all','ทั้งหมด']]}
+function ylJobs(){const r=$('ylRange').value||'fy'+fyOf(Date.now()),st=$('ylSt').value,k=r.slice(0,2),y=+r.slice(2);
+  return S.jobs.filter(j=>j.portal==='org'&&(st==='all'||j.status==='done')&&(r==='all'||(k==='fy'?fyOf(j.createdAt||0)===y:beY(j.createdAt||0)===y))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.code).localeCompare(String(b.code)))}
+function ylFacts(j){const b=S.briefs[j.id]||{},need=j.pub?.date||b.date||'',fin=(j.files||[]).filter(f=>/final/i.test(f.label)&&url(f.link)),drafts=(j.files||[]).filter(f=>/^draft/i.test(f.label)&&url(f.link)),rv=S.reviews.filter(r=>r.jobId===j.id);
+  let due='';if(need&&j.doneAt){const late=Math.round((Date.parse(dayKey(j.doneAt))-Date.parse(need))/DAY);due=late<=0?'ok':'late:'+late}
+  return {b,need,fin,drafts,rv,due,type:b.workType||TYPES.find(t=>t.k===j.type)?.name||j.pub?.platform||'',spec:b.spec||''}}
+function renderYearLog(){
+  if(!$('ylCard'))return;const sel=$('ylRange'),cur=sel.value,opts=ylRanges();
+  if(sel.dataset.sig!==opts.map(o=>o[0]).join()){sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');sel.dataset.sig=opts.map(o=>o[0]).join();sel.value=opts.some(o=>o[0]===cur)?cur:opts[0][0]}
+  const L=ylJobs(),F=L.map(ylFacts),done=L.filter(j=>j.status==='done'),withDue=F.filter(f=>f.due),onTime=withDue.filter(f=>f.due==='ok').length,noFin=L.filter((j,i)=>j.status==='done'&&!F[i].fin.length).length,stars=F.flatMap(f=>f.rv);
+  const avgDays=done.length?done.reduce((s,j)=>s+Math.max(0,(j.doneAt||0)-(j.receivedAt||j.createdAt||0)),0)/done.length/DAY:0;
+  $('ylSum').innerHTML=`<div class="yl-sum"><div><b>${L.length}</b><span>งานในช่วงนี้</span></div><div><b style="color:var(--g)">${done.length}</b><span>เสร็จแล้ว</span></div><div><b>${withDue.length?Math.round(onTime/withDue.length*100)+'%':'–'}</b><span>ส่งทันวันที่ต้องใช้</span></div><div><b>${done.length?avgDays.toFixed(1):'–'}</b><span>วันเฉลี่ยต่องาน</span></div><div><b style="color:#F59E0B">${stars.length?avg(stars).toFixed(1):'–'}</b><span>คะแนนเฉลี่ย (${stars.length} รีวิว)</span></div><div><b style="color:${noFin?'var(--r)':'var(--g)'}">${noFin}</b><span>งานเสร็จที่ยังไม่มีไฟล์ Final</span></div></div>`;
+  $('ylList').innerHTML=L.length?L.map((j,i)=>{const f=F[i];return `<div class="yl-row"><div class="yl-no">${i+1}</div><div>
+    <div class="muted small"><b style="color:var(--indigo)">${esc(j.code)}</b> · ${esc(CAT[j.cat])}${f.type?' · '+esc(f.type):''}</div>
+    <h4>${esc(j.title||'')}</h4>
+    <div class="muted small">ผู้สั่ง ${esc(f.b.name||j.requester||'–')}${f.b.position?' · '+esc(f.b.position):''}${(f.b.dept||j.dept)?' · '+esc(f.b.dept||j.dept):''}</div>
+    <div class="yl-tl"><span>สั่ง <b>${fmtDay(j.createdAt)}</b></span><span>เริ่ม <b>${fmtDay(j.startedAt)}</b></span><span>เสร็จ <b>${fmtDay(j.doneAt)}</b></span><span>ต้องใช้ <b>${f.need?fmtD(f.need):'–'}</b></span><span>ใช้เวลา <b>${dur(j)}</b></span><span>แก้ <b>${(j.revs||[]).length} ครั้ง</b></span></div>
+    <div class="yl-ev">${j.status!=='done'?`<span class="tag">${esc(ST[j.status])}</span>`:f.due==='ok'?'<span class="tag ok">ทันกำหนด</span>':f.due?`<span class="tag late">เลยกำหนด ${f.due.slice(5)} วัน</span>`:''}
+      ${f.fin.map(x=>`<a href="${esc(url(x.link))}" target="_blank" rel="noopener">ไฟล์ Final</a>${x.note?` <span class="muted small">(${esc(x.note)})</span>`:''}`).join(' ')}${j.status==='done'&&!f.fin.length?'<span class="tag miss">ยังไม่มีไฟล์ Final</span>':''}
+      ${f.drafts.length?`<span class="muted small">Draft ${f.drafts.length} ไฟล์</span>`:''}${f.rv.length?`<span class="stars" aria-label="${avg(f.rv).toFixed(1)} ดาว">${starStr(avg(f.rv))}</span>`:''}
+      <button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟและประวัติ</button>${j.status==='done'&&!f.fin.length?`<button class="btn sm pri" type="button" data-file="${esc(j.id)}">แนบ Final</button>`:''}</div></div></div>`}).join('')
+   :`<div class="empty">${LOADED?'ยังไม่มีงานนักวิชาการศึกษาในช่วงนี้':'กำลังโหลด…'}</div>`;
+}
+$('ylRange').onchange=$('ylSt').onchange=renderYearLog;
+$('ylList').onclick=e=>{const o=e.target.closest('[data-open]'),f=e.target.closest('[data-file]');if(o)openJob(o.dataset.open);if(f)adminFile(f.dataset.file)};
+function ylPrintHtml(){
+  const L=ylJobs(),F=L.map(ylFacts),rl=$('ylRange').selectedOptions[0]?.textContent||'',e=esc;
+  const rows=L.map((j,i)=>{const f=F[i];return `<tr><td class="c">${i+1}</td><td><b>${e(j.code)}</b><br>${e(CAT[j.cat])}${f.type?'<br>'+e(f.type):''}</td><td><b>${e(j.title||'')}</b>${f.spec?`<div class="sp">${e(f.spec).replace(/\n/g,'<br>')}</div>`:''}</td><td>${e(f.b.name||j.requester||'')}${(f.b.dept||j.dept)?'<br>'+e(f.b.dept||j.dept):''}</td>
+   <td>สั่ง ${fmtDay(j.createdAt)}<br>เริ่ม ${fmtDay(j.startedAt)}<br>เสร็จ ${fmtDay(j.doneAt)}<br>ต้องใช้ ${f.need?fmtD(f.need):'–'}</td><td class="c">${dur(j)}<br>${j.status!=='done'?e(ST[j.status]):f.due==='ok'?'ทันกำหนด':f.due?'เลย '+f.due.slice(5)+' วัน':''}</td><td class="c">${(j.revs||[]).length}</td>
+   <td>${f.fin.map(x=>`<a href="${e(url(x.link))}">${e(url(x.link))}</a>${x.note?'<br>'+e(x.note):''}`).join('<br>')||'<i>ไม่มีไฟล์ Final</i>'}${f.drafts.length?`<br>Draft ${f.drafts.length} ไฟล์`:''}</td><td class="c">${f.rv.length?avg(f.rv).toFixed(1):'–'}</td></tr>`}).join('');
+  return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สมุดผลงาน ${e(rl)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:12mm}body{font:13px/1.45 Sarabun,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 2px}p{margin:0 0 10px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef0ff}td.c,th.c{text-align:center}.sp{color:#444;font-size:12px;margin-top:3px}a{color:#3730a3;word-break:break-all}tr{break-inside:avoid}.sig{margin-top:28px;display:flex;justify-content:flex-end}.sig div{text-align:center;width:260px}</style></head><body>
+   <h1>สมุดผลงาน งานนักวิชาการศึกษา · ATOM connect</h1><p>${e(rl)} · ${L.length} งาน · เรียงตามวันที่สั่ง · พิมพ์เมื่อ ${fmt(Date.now())}</p>
+   <table><thead><tr><th class="c">ที่</th><th>รหัส / ประเภท</th><th>ชื่องานและสเปก</th><th>ผู้สั่ง</th><th>ลำดับเวลา</th><th class="c">ระยะเวลา</th><th class="c">แก้</th><th>หลักฐาน (ไฟล์ Final)</th><th class="c">คะแนน</th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="c">ไม่มีงานในช่วงนี้</td></tr>'}</tbody></table>
+   <div class="sig"><div>ลงชื่อ ......................................................<br>( ดลกมล กาญจนางกูร )<br>ผู้ปฏิบัติงาน</div></div></body></html>`}
+$('ylPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาตป๊อปอัปแล้วลองอีกครั้ง');return}w.document.write(ylPrintHtml());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)};
+$('ylCsv').onclick=()=>{const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  const H=['ที่','รหัสงาน','หมวด','ประเภทงาน','ชื่องาน','สเปกงาน','ผู้สั่ง','ตำแหน่ง','หน่วยงาน','วันที่สั่ง','วันที่เริ่ม','วันที่เสร็จ','วันที่ต้องใช้','ใช้เวลา','ตามกำหนด','จำนวนครั้งที่แก้','ไฟล์ Final','สิ่งที่ส่งมอบ','จำนวน Draft','คะแนนรีวิว','สถานะ'];
+  const L=ylJobs(),R=L.map((j,i)=>{const f=ylFacts(j);return [i+1,j.code,CAT[j.cat],f.type,j.title,f.spec,f.b.name||j.requester,f.b.position,f.b.dept||j.dept,fmtDay(j.createdAt),fmtDay(j.startedAt),fmtDay(j.doneAt),f.need,dur(j),f.due==='ok'?'ทัน':f.due?'เลย '+f.due.slice(5)+' วัน':'',(j.revs||[]).length,f.fin.map(x=>x.link).join(' '),f.fin.map(x=>x.note||'').filter(Boolean).join(' / '),f.drafts.length,f.rv.length?avg(f.rv).toFixed(1):'',ST[j.status]]});
+  const data='\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n'),name='สมุดผลงาน-'+($('ylRange').value||'')+'.csv';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();toast('ดาวน์โหลด '+name)};
+
 function csv(){
   const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const H=['รหัสงาน','โซน','หมวดหมู่','ชื่องาน','ผู้สั่งงาน','อีเมล','ตำแหน่ง','หน่วยงาน','ความด่วน','เหตุผลที่ด่วน','สถานะ','ส่งบรีฟ','รับเข้าระบบ','เริ่มทำ','เสร็จสิ้น','ใช้เวลา','จำนวน Rev','รายละเอียดการแก้ไข','ไฟล์ Final','ไฟล์ทั้งหมด','คะแนนรีวิว'];
   const R=S.jobs.slice().sort((a,b)=>a.num-b.num).map(j=>{const b=S.briefs[j.id]||{},rv=S.reviews.filter(r=>r.jobId===j.id),fin=(j.files||[]).filter(f=>f.label==='Final').pop();
-    return [j.code,j.portal==='org'?'GE KKU':'ฟรีแลนซ์',CAT[j.cat],j.portal==='free'?(b.service||pubTitle(j)):j.title,b.name||j.requester||'',b.email||'',b.position||'',b.dept||j.dept||'',URG[j.urgency],j.urgentReason||'',ST[j.status],fmt(j.createdAt),fmt(j.receivedAt),j.startedAt?fmt(j.startedAt):'',j.doneAt?fmt(j.doneAt):'',dur(j),(j.revs||[]).length,(j.revs||[]).map(r=>`Rev ${r.n} ${fmt(r.at)} ${r.by}${r.email?' <'+r.email+'>':''}: ${r.note}`).join(' | '),fin?fin.link:'',(j.files||[]).map(f=>f.label+': '+f.link).join(' | '),rv.length?avg(rv).toFixed(1):'']});
+    return [j.code,j.portal==='org'?'นักวิชาการศึกษา':'ฟรีแลนซ์',CAT[j.cat],j.portal==='free'?(b.service||pubTitle(j)):j.title,b.name||j.requester||'',b.email||'',b.position||'',b.dept||j.dept||'',URG[j.urgency],j.urgentReason||'',ST[j.status],fmt(j.createdAt),fmt(j.receivedAt),j.startedAt?fmt(j.startedAt):'',j.doneAt?fmt(j.doneAt):'',dur(j),(j.revs||[]).length,(j.revs||[]).map(r=>`Rev ${r.n} ${fmt(r.at)} ${r.by}${r.email?' <'+r.email+'>':''}: ${r.note}`).join(' | '),fin?fin.link:'',(j.files||[]).map(f=>f.label+': '+f.link).join(' | '),rv.length?avg(rv).toFixed(1):'']});
   return '\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n');
 }
 let DL=null;
