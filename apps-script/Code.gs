@@ -100,7 +100,11 @@ function put_(b, admin) {
       }
       const jobs = all_('jobs');
       if (!admin) { d.status = 'pending'; d.revs = []; d.files = []; }
-      if (!admin && d.portal === 'free') { const st = find_('meta', 'state'); if (st && st.doc.freeOpen === false) throw new Error('freelance closed'); }
+      if (!admin) {   // ประเภทงานที่ปิดรับ (ล็อก/ซ่อน) ส่งเข้ามาไม่ได้
+        const st = find_('meta', 'state'), sv = (st && st.doc.svc) || {}, k = d.portal === 'free' ? 'free' : d.cat;
+        const v = sv[k] || (k === 'free' && st && st.doc.freeOpen === false ? 'locked' : 'open');
+        if (v !== 'open') throw new Error('service closed');
+      }
       const max = Math.max.apply(null, [100].concat(jobs.map(j => +j.num || 0)));
       if (!(+d.num > 100) || jobs.some(j => +j.num === +d.num)) d.num = max + 1;
       d.code = 'ATM-' + d.num;
