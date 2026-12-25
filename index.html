@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.5.1">
+<meta name="version" content="1.6.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect</title>
+<title>ATOM connect · เวอร์ชัน 1.6.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -742,7 +742,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       </div>
       <div class="card yl" id="ylCard" style="margin-bottom:22px">
         <div class="yl-head"><div><h3 style="margin-bottom:4px">สมุดผลงานงานนักวิชาการศึกษา</h3><p class="hint" style="margin:0">เรียงตามวันที่สั่ง พร้อมหลักฐานของแต่ละงาน ใช้ประกอบการประเมินปลายปี</p></div>
-          <div class="actions" style="margin:0"><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
+          <div class="actions" style="margin:0"><button class="btn" id="bkBtn" type="button">+ บันทึกงานย้อนหลัง</button><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
         <div class="yl-ctl">
           <div><label for="ylRange">ช่วงเวลา</label><select id="ylRange"></select></div>
           <div><label for="ylSt">งานที่แสดง</label><select id="ylSt"><option value="done">เสร็จแล้วเท่านั้น</option><option value="all">ทุกสถานะ</option></select></div>
@@ -801,6 +801,12 @@ const URG={very:'ด่วนมาก',urgent:'ด่วน',normal:'ปกต�
 const URG_RANK={very:0,urgent:1,normal:2};
 const MODES={online:'กำลังรันงาน (Online)',meeting:'ติดประชุม',shoot:'ออกถ่ายงาน'};
 const HOUR=3600e3,DAY=24*HOUR,TZ=7*HOUR;
+/* นาฬิกาที่เชื่อถือได้: เทียบกับเวลาเซิร์ฟเวอร์ (Cloudflare / Apps Script) เผื่อนาฬิกาเครื่องผู้ใช้ตั้งผิด */
+let SKEW=0,SKEW_OK=false;try{const k=JSON.parse(sessionStorage.getItem('atomconnect.skew')||'null');if(k&&typeof k.v==='number'){SKEW=k.v;SKEW_OK=true}}catch(e){}
+const NOW=()=>Date.now()+SKEW;
+function setSkew(server,sent,got){if(!(server>0))return;const v=server-(sent+got)/2;const changed=Math.abs(v-SKEW)>30e3;SKEW=Math.abs(v)<5e3?0:v;SKEW_OK=true;try{sessionStorage.setItem('atomconnect.skew',JSON.stringify({v:SKEW}))}catch(e){}
+  if(changed){if(Math.abs(SKEW)>=60e3&&!setSkew.told){setSkew.told=1;const h=Math.abs(SKEW)/HOUR;setTimeout(()=>toast(`นาฬิกาเครื่องนี้${SKEW<0?'เร็ว':'ช้า'}ไป ${h>=1?h.toFixed(1)+' ชม.':Math.round(h*60)+' นาที'} เว็บใช้เวลาไทยจากเซิร์ฟเวอร์แทนให้แล้ว`),1500)}if(typeof render==='function'&&typeof LOADED!=='undefined')try{render()}catch(e){}}}
+async function syncClock(){try{const t0=Date.now(),r=await fetch(location.href.split('#')[0],{method:'HEAD',cache:'no-store'}),t1=Date.now(),d=Date.parse(r.headers.get('date')||'');if(d)setSkew(d+500,t0,t1)}catch(e){}}
 
 /* ---------- state ---------- */
 const S={jobs:[],reviews:[],briefs:{},audit:[],state:{mode:'online',now:'',quota:5}};
@@ -819,7 +825,7 @@ const url=u=>/^https:\/\//i.test(String(u||'').trim())?String(u).trim():'';
 const link=(u,t)=>url(u)?`<a href="${esc(url(u))}" target="_blank" rel="noopener">${esc(t||'เปิดลิงก์')}</a>`:'';
 const fmt=t=>t?new Date(t).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})+' น.':'–';
 const fmtD=d=>{if(!d)return'–';const [y,m,dd]=String(d).split('-').map(Number);if(!y)return esc(d);return new Date(Date.UTC(y,m-1,dd)).toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'})};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const uid=()=>NOW().toString(36)+Math.random().toString(36).slice(2,7);
 const isKku=e=>/^[^\s@]+@kku\.ac\.th$/i.test(String(e||'').trim());
 function toast(m){const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.append(t);setTimeout(()=>t.remove(),3500)}
 
@@ -832,7 +838,7 @@ const inHours=t=>isWorkday(t)&&mins(t)>=540&&mins(t)<960;
 const at9=t=>{const d=bk(t);d.setUTCHours(9,0,0,0);return d.getTime()-TZ};
 function nextOpen(t){ if(inHours(t))return t; let s=at9(t); if(isWorkday(t)&&mins(t)<540)return s; do{s+=DAY}while(!isWorkday(s)); return s }
 function nextWorkday9(t){let s=at9(t);do{s+=DAY}while(!isWorkday(s));return s}
-function plan(now=Date.now()){
+function plan(now=NOW()){
   let start=nextOpen(now),off=start!==now,full=false;
   const q=+S.state.quota||5;
   for(let i=0;i<30;i++){const k=dayKey(start);const n=S.jobs.filter(j=>j.queueDay===k).length;if(n<q)break;full=true;start=nextWorkday9(start)}
@@ -859,12 +865,12 @@ async function patchJob(job,patch){
 }
 async function log(action,job,detail,who){
   const id=uid();
-  try{await put('audit',id,{id,at:Date.now(),action,code:job?job.code:'',detail:detail||'',who:who||''})}catch(e){}
+  try{await put('audit',id,{id,at:NOW(),action,code:job?job.code:'',detail:detail||'',who:who||''})}catch(e){}
 }
 
 /* ---------- sample data for preview mode ---------- */
 function sample(){
-  const now=Date.now(),d=n=>now-n*DAY;
+  const now=NOW(),d=n=>now-n*DAY;
   const mk=(num,o)=>({id:'s'+num,num,code:'ATM-'+num,revs:[],files:[],urgency:'normal',createdAt:d(5),receivedAt:d(5),queueDay:dayKey(d(5)),...o});
   S.jobs=[
     mk(101,{portal:'org',cat:'pr',title:'โปสเตอร์รับสมัคร GE Challenge 2027',requester:'อ.สมศรี ใจดี',dept:'ฝ่ายวิชาการ',pub:{detail:'โปสเตอร์ A3 + FB Post โทนสดใส ใส่ QR สมัคร',platform:'โปสเตอร์ A3, FB Post',date:'2027-01-05'},status:'done',createdAt:d(12),receivedAt:d(12),doneAt:d(9),
@@ -884,10 +890,10 @@ function sample(){
 }
 
 /* ---------- header ---------- */
-function tickClock(){const d=bk(Date.now()),w=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getUTCDay()];const c=$('clock'),x=`${w} ${d.getUTCDate()} ${TH_MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()+543).slice(2)} · ${d.toISOString().slice(11,16)} น.`;if(c.textContent!==x)c.textContent=x}
+function tickClock(){const d=bk(NOW()),w=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'][d.getUTCDay()];const c=$('clock'),x=`${w} ${d.getUTCDate()} ${TH_MON[d.getUTCMonth()]} ${String(d.getUTCFullYear()+543).slice(2)} · ${d.toISOString().slice(11,16)} น.`;if(c.textContent!==x)c.textContent=x}
 setInterval(tickClock,1000);
 function renderHeader(){
-  const t=Date.now(),open=inHours(t),m=$('mode');
+  const t=NOW(),open=inHours(t),m=$('mode');
   tickClock();
   if(!open){m.className='mode off';$('modeText').textContent='นอกเวลารับงาน'}
   else if(S.state.mode==='online'){m.className='mode on';$('modeText').textContent=MODES.online}
@@ -906,10 +912,10 @@ let view='pipe';
 const queuePos=j=>{const p=sortJobs(S.jobs.filter(x=>x.status==='pending'));const i=p.findIndex(x=>x.id===j.id);return i<0?0:i+1};
 const ago=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
 function renderBoard(){
-  const h=bk(Date.now()).getUTCHours();
+  const h=bk(NOW()).getUTCHours();
   $('hi').textContent=h<5?'สวัสดีตอนดึกครับ':h<12?'สวัสดีตอนเช้าครับ':h<17?'สวัสดีตอนบ่ายครับ':h<19?'สวัสดีตอนเย็นครับ':'สวัสดีตอนค่ำครับ';
   /* today card */
-  const t=Date.now(),open=inHours(t),day=dayKey(nextOpen(t)),q=+S.state.quota||5;
+  const t=NOW(),open=inHours(t),day=dayKey(nextOpen(t)),q=+S.state.quota||5;
   const used=S.jobs.filter(j=>j.queueDay===day).length,left=Math.max(0,q-used),full=left===0;
   const label=open?'คิววันนี้':'คิววัน'+new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long'});
   const active=S.jobs.filter(j=>j.status!=='done'),very=active.filter(j=>j.urgency==='very').length;
@@ -1002,7 +1008,7 @@ async function submitRev(e,j){
   const msg=!isKku(em)?'ต้องยืนยันด้วยอีเมล @kku.ac.th':!nm?'กรุณากรอกชื่อ':!nt?'กรุณาระบุรายละเอียดที่ขอแก้':lk&&!url(lk)?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
   if(msg){er.hidden=false;er.textContent=msg;return}
   const cur=S.jobs.find(x=>x.id===j.id)||j,n=(cur.revs||[]).length+1;
-  try{await patchJob(cur,{revs:[...(cur.revs||[]),{n,by:nm,email:em,at:Date.now(),note:nt,link:lk,src:'requester'}],status:cur.status==='pending'?'pending':'doing'});
+  try{await patchJob(cur,{revs:[...(cur.revs||[]),{n,by:nm,email:em,at:NOW(),note:nt,link:lk,src:'requester'}],status:cur.status==='pending'?'pending':'doing'});
     await log('ขอแก้ไข Rev '+n,cur,nt,em);dlg.close();toast(`บันทึก Rev ${n} ของ ${cur.code} แล้ว`)}
   catch(err){er.hidden=false;er.textContent=denyMsg(err)}
 }
@@ -1293,7 +1299,7 @@ $('orgForm').onsubmit=async e=>{
   for(const s of [0,1,2])if(!bfValidate(s)){bfShow(s);bfValidate(s);return}
   const T=bfT(),v=bfRead(),F=bfFields(T),cat=T.cat,val=id=>$(id).value.trim();
   if(svcSt(cat)!=='open'){er.hidden=false;er.textContent='ประเภทงานนี้ยังไม่เปิดรับ';return}
-  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now,'org');
+  const now=NOW(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now,'org');
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
@@ -1318,7 +1324,7 @@ $('freeForm').onsubmit=async e=>{
   const s=SERVICES.find(x=>x.k===svc);
   let msg=!v('fName')?'กรุณากรอกชื่อผู้ติดต่อ':!(v('fEmail')||v('fPhone')||v('fLine'))?'กรอกช่องทางติดต่ออย่างน้อย 1 ช่อง':!v('fDetail')?'กรุณาเล่ารายละเอียดงาน':v('fLink')&&!url(v('fLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
   if(msg){er.hidden=false;er.textContent=msg;return}
-  const now=Date.now(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now,'free'),freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
+  const now=NOW(),p=plan(now),num=nextNum(),id=uid(),code=nextCode(now,'free'),freeNo=S.jobs.filter(j=>j.portal==='free').length+1;
   const job={id,num,code,portal:'free',freeNo,cat:'free',urgency:'normal',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
   const brief={code,version:'1.0',portal:'free',submittedAt:now,name:v('fName'),email:v('fEmail'),phone:v('fPhone'),line:v('fLine'),service:`${s.name} (เริ่มต้น ${s.price} ฿ · ${s.days} วัน · แก้ฟรี ${s.revs} ครั้ง)`,detail:v('fDetail'),link:v('fLink'),date:v('fDue'),budget:v('fBudget')};
   lastFreeBrief=Object.entries(briefLabels(brief)).map(([k,x])=>`${k}: ${x}`).join('\n');
@@ -1395,7 +1401,7 @@ function openReview(id){
    <div style="margin-top:16px"><label for="rwName">ชื่อที่แสดง</label><input id="rwName" placeholder="เช่น ฝ่ายวิชาการ"></div>
    <div class="err" id="rwErr" hidden></div><div class="actions"><button class="btn pri" type="submit">ส่งรีวิว</button></div></form>`;
   $('rwForm').onsubmit=async e=>{e.preventDefault();const s=document.querySelector('input[name=rwStar]:checked');if(!s){$('rwErr').hidden=false;$('rwErr').textContent='กรุณาเลือกจำนวนดาว';return}
-    const rid=uid();try{await put('reviews',rid,{id:rid,jobId:j.id,code:j.code,stars:+s.value,text:$('rwText').value.trim(),name:$('rwName').value.trim(),at:Date.now()});dlg.close();toast('ขอบคุณสำหรับรีวิว')}catch(err){$('rwErr').hidden=false;$('rwErr').textContent=denyMsg(err)}};
+    const rid=uid();try{await put('reviews',rid,{id:rid,jobId:j.id,code:j.code,stars:+s.value,text:$('rwText').value.trim(),name:$('rwName').value.trim(),at:NOW()});dlg.close();toast('ขอบคุณสำหรับรีวิว')}catch(err){$('rwErr').hidden=false;$('rwErr').textContent=denyMsg(err)}};
   dlg.showModal();
 }
 $('port').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-open]');if(r)openReview(r.dataset.review);if(o)openJob(o.dataset.open)};
@@ -1429,7 +1435,7 @@ $('ajobs').onclick=async e=>{
   if(o)return openJob(o.dataset.open);
   if(s){const j=S.jobs.find(x=>x.id===s.dataset.id);if(!j||j.status===s.dataset.st)return;const st=s.dataset.st,p={status:st};
     if(st==='done'&&j.portal==='org'&&!hasFinal(j))return adminFile(j.id,true);
-    if(st==='doing'&&!j.startedAt)p.startedAt=Date.now();if(st==='done')p.doneAt=Date.now();else p.doneAt=null;
+    if(st==='doing'&&!j.startedAt)p.startedAt=NOW();if(st==='done')p.doneAt=NOW();else p.doneAt=null;
     try{await patchJob(j,p);await log(`${ST[j.status]} → ${ST[st]}`,j);if(st==='doing'&&!S.state.now)await put('meta','state',{...S.state,now:j.code})}catch(x){toast(denyMsg())}}
   if(r)adminRev(r.dataset.rev);
   if(f)adminFile(f.dataset.file);
@@ -1444,8 +1450,8 @@ function adminRev(id){
     const msg=!v('arEmail')||!v('arName')||!v('arNote')?'กรอกอีเมล ชื่อ และรายละเอียดให้ครบ':(j.portal==='org'&&!isKku(v('arEmail')))?'งานในองค์กรต้องยืนยันด้วยอีเมล @kku.ac.th':v('arLink')&&!url(v('arLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':'';
     if(msg){$('arErr').hidden=false;$('arErr').textContent=msg;return}
     const cur=S.jobs.find(x=>x.id===id),nn=(cur.revs||[]).length+1,files=[...(cur.files||[])];
-    if(v('arLink'))files.push({label:'Draft '+(files.filter(x=>/^Draft/.test(x.label)).length+1),link:v('arLink'),at:Date.now()});
-    try{await patchJob(cur,{revs:[...(cur.revs||[]),{n:nn,by:v('arName'),email:v('arEmail'),at:Date.now(),note:v('arNote'),link:v('arLink'),src:'admin'}],files,status:'doing'});await log('+1 Rev → Rev '+nn,cur,v('arNote'),v('arEmail'));dlg.close();toast(`${cur.code} บันทึก Rev ${nn} แล้ว`)}catch(x){$('arErr').hidden=false;$('arErr').textContent=denyMsg()}};
+    if(v('arLink'))files.push({label:'Draft '+(files.filter(x=>/^Draft/.test(x.label)).length+1),link:v('arLink'),at:NOW()});
+    try{await patchJob(cur,{revs:[...(cur.revs||[]),{n:nn,by:v('arName'),email:v('arEmail'),at:NOW(),note:v('arNote'),link:v('arLink'),src:'admin'}],files,status:'doing'});await log('+1 Rev → Rev '+nn,cur,v('arNote'),v('arEmail'));dlg.close();toast(`${cur.code} บันทึก Rev ${nn} แล้ว`)}catch(x){$('arErr').hidden=false;$('arErr').textContent=denyMsg()}};
   dlg.showModal();
 }
 const hasFinal=j=>(j.files||[]).some(f=>/final/i.test(f.label)&&url(f.link));
@@ -1456,16 +1462,16 @@ function adminFile(id,closing){
    <div class="full"><label for="afNote">สรุปสิ่งที่ส่งมอบ</label><input id="afNote" placeholder="เช่น โปสเตอร์ A3 1 ชิ้น + ไฟล์ลงเพจ 2 ขนาด"></div>
    <div class="full err" id="afErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit">บันทึกไฟล์</button></div></form>`;
   $('afForm').onsubmit=async e=>{e.preventDefault();const lk=$('afLink').value.trim(),lb=$('afLabel').value;if(!url(lk)){$('afErr').hidden=false;$('afErr').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
-    const cur=S.jobs.find(x=>x.id===id),nt=$('afNote').value.trim(),p={files:[...(cur.files||[]),{label:lb,link:lk,at:Date.now(),...(nt?{note:nt}:{})}]};if(closing){p.status='done';p.doneAt=Date.now()}else if(lb==='Final'&&cur.status!=='done'){p.status='review'}
+    const cur=S.jobs.find(x=>x.id===id),nt=$('afNote').value.trim(),p={files:[...(cur.files||[]),{label:lb,link:lk,at:NOW(),...(nt?{note:nt}:{})}]};if(closing){p.status='done';p.doneAt=NOW()}else if(lb==='Final'&&cur.status!=='done'){p.status='review'}
     try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);if(closing)await log(`${ST[cur.status]} → ${ST.done}`,cur);dlg.close();toast(closing?cur.code+' ปิดงานพร้อมหลักฐานแล้ว':'บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
   dlg.showModal();
 }
 /* ---------- สมุดผลงานประจำปี (งานนักวิชาการศึกษา) ---------- */
 const beY=t=>bk(t).getUTCFullYear()+543,fyOf=t=>{const d=bk(t);return d.getUTCFullYear()+543+(d.getUTCMonth()>=9?1:0)};
 const fmtDay=t=>t?new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit'}):'–';
-function ylRanges(){const org=S.jobs.filter(j=>j.portal==='org'),now=Date.now(),fy=new Set([fyOf(now),...org.map(j=>fyOf(j.createdAt||now))]),cy=new Set([beY(now),...org.map(j=>beY(j.createdAt||now))]);
+function ylRanges(){const org=S.jobs.filter(j=>j.portal==='org'),now=NOW(),fy=new Set([fyOf(now),...org.map(j=>fyOf(j.createdAt||now))]),cy=new Set([beY(now),...org.map(j=>beY(j.createdAt||now))]);
   return [...[...fy].sort((a,b)=>b-a).map(y=>['fy'+y,`ปีงบประมาณ ${y} (1 ต.ค. ${String(y-1).slice(2)} – 30 ก.ย. ${String(y).slice(2)})`]),...[...cy].sort((a,b)=>b-a).map(y=>['cy'+y,`ปี พ.ศ. ${y} (ม.ค.–ธ.ค.)`]),['all','ทั้งหมด']]}
-function ylJobs(){const r=$('ylRange').value||'fy'+fyOf(Date.now()),st=$('ylSt').value,k=r.slice(0,2),y=+r.slice(2);
+function ylJobs(){const r=$('ylRange').value||'fy'+fyOf(NOW()),st=$('ylSt').value,k=r.slice(0,2),y=+r.slice(2);
   return S.jobs.filter(j=>j.portal==='org'&&(st==='all'||j.status==='done')&&(r==='all'||(k==='fy'?fyOf(j.createdAt||0)===y:beY(j.createdAt||0)===y))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.code).localeCompare(String(b.code)))}
 function ylFacts(j){const b=S.briefs[j.id]||{},need=j.pub?.date||b.date||'',fin=(j.files||[]).filter(f=>/final/i.test(f.label)&&url(f.link)),drafts=(j.files||[]).filter(f=>/^draft/i.test(f.label)&&url(f.link)),rv=S.reviews.filter(r=>r.jobId===j.id);
   let due='';if(need&&j.doneAt){const late=Math.round((Date.parse(dayKey(j.doneAt))-Date.parse(need))/DAY);due=late<=0?'ok':'late:'+late}
@@ -1477,7 +1483,7 @@ function renderYearLog(){
   const avgDays=done.length?done.reduce((s,j)=>s+Math.max(0,(j.doneAt||0)-(j.receivedAt||j.createdAt||0)),0)/done.length/DAY:0;
   $('ylSum').innerHTML=`<div class="yl-sum"><div><b>${L.length}</b><span>งานในช่วงนี้</span></div><div><b style="color:var(--g)">${done.length}</b><span>เสร็จแล้ว</span></div><div><b>${withDue.length?Math.round(onTime/withDue.length*100)+'%':'–'}</b><span>ส่งทันวันที่ต้องใช้</span></div><div><b>${done.length?avgDays.toFixed(1):'–'}</b><span>วันเฉลี่ยต่องาน</span></div><div><b style="color:#F59E0B">${stars.length?avg(stars).toFixed(1):'–'}</b><span>คะแนนเฉลี่ย (${stars.length} รีวิว)</span></div><div><b style="color:${noFin?'var(--r)':'var(--g)'}">${noFin}</b><span>งานเสร็จที่ยังไม่มีไฟล์ Final</span></div></div>`;
   $('ylList').innerHTML=L.length?L.map((j,i)=>{const f=F[i];return `<div class="yl-row"><div class="yl-no">${i+1}</div><div>
-    <div class="muted small"><b style="color:var(--indigo)">${esc(j.code)}</b> · ${esc(CAT[j.cat])}${f.type?' · '+esc(f.type):''}</div>
+    <div class="muted small"><b style="color:var(--indigo)">${esc(j.code)}</b> · ${esc(CAT[j.cat])}${f.type?' · '+esc(f.type):''}${j.backfill?' <span class="tag">บันทึกย้อนหลัง</span>':''}</div>
     <h4>${esc(j.title||'')}</h4>
     <div class="muted small">ผู้สั่ง ${esc(f.b.name||j.requester||'–')}${f.b.position?' · '+esc(f.b.position):''}${(f.b.dept||j.dept)?' · '+esc(f.b.dept||j.dept):''}</div>
     <div class="yl-tl"><span>สั่ง <b>${fmtDay(j.createdAt)}</b></span><span>เริ่ม <b>${fmtDay(j.startedAt)}</b></span><span>เสร็จ <b>${fmtDay(j.doneAt)}</b></span><span>ต้องใช้ <b>${f.need?fmtD(f.need):'–'}</b></span><span>ใช้เวลา <b>${dur(j)}</b></span><span>แก้ <b>${(j.revs||[]).length} ครั้ง</b></span></div>
@@ -1495,7 +1501,7 @@ function ylPrintHtml(){
    <td>สั่ง ${fmtDay(j.createdAt)}<br>เริ่ม ${fmtDay(j.startedAt)}<br>เสร็จ ${fmtDay(j.doneAt)}<br>ต้องใช้ ${f.need?fmtD(f.need):'–'}</td><td class="c">${dur(j)}<br>${j.status!=='done'?e(ST[j.status]):f.due==='ok'?'ทันกำหนด':f.due?'เลย '+f.due.slice(5)+' วัน':''}</td><td class="c">${(j.revs||[]).length}</td>
    <td>${f.fin.map(x=>`<a href="${e(url(x.link))}">${e(url(x.link))}</a>${x.note?'<br>'+e(x.note):''}`).join('<br>')||'<i>ไม่มีไฟล์ Final</i>'}${f.drafts.length?`<br>Draft ${f.drafts.length} ไฟล์`:''}</td><td class="c">${f.rv.length?avg(f.rv).toFixed(1):'–'}</td></tr>`}).join('');
   return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สมุดผลงาน ${e(rl)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:12mm}body{font:13px/1.45 Sarabun,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 2px}p{margin:0 0 10px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef0ff}td.c,th.c{text-align:center}.sp{color:#444;font-size:12px;margin-top:3px}a{color:#3730a3;word-break:break-all}tr{break-inside:avoid}.sig{margin-top:28px;display:flex;justify-content:flex-end}.sig div{text-align:center;width:260px}</style></head><body>
-   <h1>สมุดผลงาน งานนักวิชาการศึกษา · ATOM connect</h1><p>${e(rl)} · ${L.length} งาน · เรียงตามวันที่สั่ง · พิมพ์เมื่อ ${fmt(Date.now())}</p>
+   <h1>สมุดผลงาน งานนักวิชาการศึกษา · ATOM connect</h1><p>${e(rl)} · ${L.length} งาน · เรียงตามวันที่สั่ง · พิมพ์เมื่อ ${fmt(NOW())}</p>
    <table><thead><tr><th class="c">ที่</th><th>รหัส / ประเภท</th><th>ชื่องานและสเปก</th><th>ผู้สั่ง</th><th>ลำดับเวลา</th><th class="c">ระยะเวลา</th><th class="c">แก้</th><th>หลักฐาน (ไฟล์ Final)</th><th class="c">คะแนน</th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="c">ไม่มีงานในช่วงนี้</td></tr>'}</tbody></table>
    <div class="sig"><div>ลงชื่อ ......................................................<br>( ดลกมล กาญจนางกูร )<br>ผู้ปฏิบัติงาน</div></div></body></html>`}
 $('ylPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาตป๊อปอัปแล้วลองอีกครั้ง');return}w.document.write(ylPrintHtml());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)};
@@ -1505,6 +1511,48 @@ $('ylCsv').onclick=()=>{const q=x=>{const s=String(x??'');return /[",\n]/.test(s
   const data='\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n'),name='สมุดผลงาน-'+($('ylRange').value||'')+'.csv';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();toast('ดาวน์โหลด '+name)};
 
+/* ---------- บันทึกงานย้อนหลัง (แอดมินกรอกแทนผู้สั่ง) ---------- */
+const bkAt=(d,h)=>Date.parse(d+'T'+String(h).padStart(2,'0')+':00:00+07:00');
+function openBackfill(){dlg.dataset.wk='';const today=dayKey(NOW());
+  $('dlgHead').innerHTML=`<div class="muted small">สมุดผลงาน · งาน GE · เวอร์ชัน ${APP_VER}</div><h2 style="margin-top:4px">บันทึกงานย้อนหลัง</h2>`;
+  $('dlgBody').innerHTML=`<p class="hint" style="margin:0 0 16px">สำหรับงานที่ทำเสร็จไปแล้วแต่ผู้สั่งไม่ได้กรอกบรีฟ ระบบจะออกรหัส GE-AT ตามวันที่สั่งจริง ปิดงานพร้อมหลักฐาน และเรียงในสมุดผลงานตามวันที่ ไม่ส่งอีเมลแจ้งเตือน</p>
+  <form id="bkForm" novalidate class="grid2">
+    <div><label for="bkType">ประเภทงาน <span class="req">*</span></label><select id="bkType">${['pr','acad'].map(c=>`<optgroup label="${BF_CAT[c]}">${TYPES.filter(t=>t.cat===c).map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div><label for="bkTitle">ชื่องาน <span class="req">*</span></label><input id="bkTitle" placeholder="เช่น โปสเตอร์ไหว้ครู 2569"></div>
+    <div class="full"><label for="bkDetail">รายละเอียดงาน / สเปก</label><textarea id="bkDetail" placeholder="ขนาด จำนวนชิ้น ใช้ที่ไหน ฯลฯ"></textarea></div>
+    <div><label for="bkName">ผู้สั่งงาน <span class="req">*</span></label><input id="bkName" placeholder="ชื่อ–สกุล"></div>
+    <div><label for="bkDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="bkDept"></div>
+    <div><label for="bkPos">ตำแหน่ง</label><input id="bkPos"></div>
+    <div><label for="bkEmail">อีเมลผู้สั่ง</label><input id="bkEmail" type="email" placeholder="ไม่บังคับ"></div>
+    <div><label for="bkOrder">วันที่สั่งงาน <span class="req">*</span></label><input id="bkOrder" type="date" max="${today}"></div>
+    <div><label for="bkDone">วันที่ทำเสร็จ <span class="req">*</span></label><input id="bkDone" type="date" max="${today}"></div>
+    <div><label for="bkStart">วันที่เริ่มทำ</label><input id="bkStart" type="date" max="${today}"><div class="hint">ไม่ใส่ = วันเดียวกับวันที่สั่ง</div></div>
+    <div><label for="bkNeed">วันที่ต้องใช้งาน</label><input id="bkNeed" type="date"><div class="hint">ใส่แล้วสมุดผลงานจะบอกว่าทันกำหนดไหม</div></div>
+    <div class="full"><label for="bkLink">ลิงก์ไฟล์ Final (หลักฐาน) <span class="req">*</span></label><input id="bkLink" type="url" placeholder="https://drive.google.com/…"></div>
+    <div><label for="bkNote">สรุปสิ่งที่ส่งมอบ</label><input id="bkNote" placeholder="เช่น โปสเตอร์ A3 1 ชิ้น"></div>
+    <div><label for="bkRev">แก้ไปกี่ครั้ง</label><input id="bkRev" type="number" min="0" max="20" value="0"></div>
+    <div class="full err" id="bkErr" hidden role="alert"></div>
+    <div class="full actions" style="margin:0"><button class="btn pri" type="submit" id="bkSave">บันทึกงานย้อนหลัง</button><label class="check"><input type="checkbox" id="bkMore"> บันทึกแล้วกรอกงานถัดไปต่อ</label></div>
+  </form>`;
+  $('bkForm').onsubmit=submitBackfill;if(!dlg.open)dlg.showModal();setTimeout(()=>$('bkTitle').focus(),50)}
+async function submitBackfill(e){e.preventDefault();const v=id=>$(id).value.trim(),er=$('bkErr'),today=dayKey(NOW());
+  const miss=[['bkTitle','ชื่องาน'],['bkName','ผู้สั่งงาน'],['bkDept','หน่วยงาน'],['bkOrder','วันที่สั่งงาน'],['bkDone','วันที่ทำเสร็จ'],['bkLink','ลิงก์ไฟล์ Final']].filter(([k])=>!v(k)).map(x=>x[1]);
+  const msg=miss.length?'ยังขาด: '+miss.join(' · '):!url(v('bkLink'))?'ลิงก์ต้องขึ้นต้นด้วย https://':v('bkOrder')>today||v('bkDone')>today?'วันที่สั่ง / วันที่เสร็จ ต้องไม่เกินวันนี้':v('bkDone')<v('bkOrder')?'วันที่เสร็จต้องไม่ก่อนวันที่สั่ง':v('bkStart')&&(v('bkStart')<v('bkOrder')||v('bkStart')>v('bkDone'))?'วันที่เริ่มต้องอยู่ระหว่างวันที่สั่งกับวันที่เสร็จ':v('bkEmail')&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('bkEmail'))?'รูปแบบอีเมลไม่ถูกต้อง':'';
+  if(msg){er.hidden=false;er.textContent=msg;return}er.hidden=true;
+  const T=TYPES.find(t=>t.k===$('bkType').value)||TYPES[TYPES.length-1],created=bkAt(v('bkOrder'),9),started=bkAt(v('bkStart')||v('bkOrder'),9),done=bkAt(v('bkDone'),16),nRev=Math.max(0,Math.min(20,+v('bkRev')||0));
+  const id=uid(),num=nextNum(),code=nextCode(created,'org'),note=v('bkNote');
+  const job={id,num,code,portal:'org',cat:T.cat,type:T.k,title:v('bkTitle'),requester:v('bkName'),dept:v('bkDept'),pub:{detail:v('bkDetail'),platform:T.name,link:'',date:v('bkNeed')},urgency:'normal',urgentReason:'',status:'done',
+    revs:Array.from({length:nRev},(_,i)=>({n:i+1,by:v('bkName'),at:done,note:'บันทึกย้อนหลัง',src:'admin'})),files:[{label:'Final',link:url(v('bkLink')),at:done,...(note?{note}:{})}],createdAt:created,receivedAt:created,startedAt:started,doneAt:done,queueDay:v('bkOrder'),backfill:true};
+  const brief={code,version:'1.0',portal:'org',submittedAt:created,email:v('bkEmail'),name:v('bkName'),position:v('bkPos'),dept:v('bkDept'),contact:'',category:CAT[T.cat],workType:T.name,headline:v('bkTitle'),detail:v('bkDetail')||'(บันทึกย้อนหลังโดยแอดมิน)',date:v('bkNeed'),urgency:'normal',spec:`ประเภทงาน: ${BF_CAT[T.cat]} · ${T.name}\nบันทึกย้อนหลังโดยแอดมิน`};
+  $('bkSave').disabled=true;
+  try{const saved=await put('jobs',id,job);if(saved)Object.assign(job,saved);brief.code=job.code;try{await put('briefs',id,brief)}catch(x){}
+    await log('บันทึกงานย้อนหลัง',job,'สั่ง '+fmtD(v('bkOrder'))+' · เสร็จ '+fmtD(v('bkDone')));
+    toast(job.code+' บันทึกย้อนหลังแล้ว');
+    if($('bkMore').checked){const keep={n:v('bkName'),d:v('bkDept'),p:v('bkPos'),e:v('bkEmail'),t:$('bkType').value};openBackfill();$('bkName').value=keep.n;$('bkDept').value=keep.d;$('bkPos').value=keep.p;$('bkEmail').value=keep.e;$('bkType').value=keep.t;$('bkMore').checked=true}
+    else dlg.close()}
+  catch(x){er.hidden=false;er.textContent=denyMsg(x);$('bkSave').disabled=false}}
+$('bkBtn').onclick=openBackfill;
+
 function csv(){
   const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const H=['รหัสงาน','โซน','หมวดหมู่','ชื่องาน','ผู้สั่งงาน','อีเมล','ตำแหน่ง','หน่วยงาน','ความด่วน','เหตุผลที่ด่วน','สถานะ','ส่งบรีฟ','รับเข้าระบบ','เริ่มทำ','เสร็จสิ้น','ใช้เวลา','จำนวน Rev','รายละเอียดการแก้ไข','ไฟล์ Final','ไฟล์ทั้งหมด','คะแนนรีวิว'];
@@ -1513,7 +1561,7 @@ function csv(){
   return '\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n');
 }
 let DL=null;
-$('csvBtn').onclick=async()=>{const name='atom-connect-'+dayKey(Date.now())+'.csv';
+$('csvBtn').onclick=async()=>{const name='atom-connect-'+dayKey(NOW())+'.csv';
   if(DL){try{await DL.save({filename:name,data:csv()});toast('ดาวน์โหลด '+name);return}catch(e){}}
   if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();toast('ดาวน์โหลด '+name);return}
   try{await navigator.clipboard.writeText(csv().slice(1));toast('ดาวน์โหลดไม่ได้ในหน้านี้ คัดลอก CSV ไว้ให้แล้ว วางใน Google Sheets ได้เลย')}catch(e){toast('ดาวน์โหลดไม่สำเร็จ')}};
@@ -1600,13 +1648,14 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.5.1';
+const APP_VER='1.6.0';
 const CHANGELOG=[
-  ['1.5.1','26 ธ.ค. 2569',['แก้ป้าย "เกียรตินิยมอันดับ 2" ในหน้าผลงาน ตัวอักษรเป็นสีขาวชัด ไม่จมกับพื้นหลัง']],
-  ['1.5.0','26 ธ.ค. 2569',['รหัสงาน GE ขึ้นต้นด้วย GE-AT งานฟรีแลนซ์ขึ้นต้นด้วย AT แยกลำดับกันชัดเจน','ทัวร์แนะนำการใช้งานครั้งแรก และปุ่ม "วิธีใช้" เปิดดูซ้ำได้ทุกเมื่อ','คำแนะนำสั้น ๆ ตอนเจอฟีเจอร์ที่ยังไม่เคยใช้','"งานของฉัน" จำรหัสงานที่ส่งจากเครื่องนี้ กดดูสถานะได้ทันที','ปุ่มคัดลอกรหัส และลิงก์ติดตามงานส่งต่อให้คนอื่นได้','ดูดสีจากหน้าจอได้ในขั้นเลือกโทนสี (เบราว์เซอร์ที่รองรับ)','แสดงเลขเวอร์ชันท้ายหน้าเว็บ พร้อมหน้า "มีอะไรใหม่"']],
-  ['1.4.0','26 ธ.ค. 2569',['ฟอร์มสั่งงานนักวิชาการศึกษาแบบ 4 ขั้น เลือกประเภท ธีม สี ขนาด','รหัสติดตามบอกวันที่สั่งในตัว','เวลาทั้งเว็บเป็นเวลาประเทศไทย','สมุดผลงานประจำปี เรียงตามวันที่สั่ง พิมพ์เป็น PDF ได้','ต้องแนบไฟล์ Final ก่อนปิดงาน GE']],
-  ['1.3.0','24 ธ.ค. 2569',['ย้ายเว็บขึ้น Cloudflare Pages ที่ atom-connect.pages.dev']],
-  ['1.2.0','24 ธ.ค. 2569',['เปิดรับ / ล็อก / ซ่อน งานแต่ละประเภทได้จากหน้าจัดการระบบ']],
+  ['1.6.0','25 ธ.ค. 2569',['เวลาทั้งเว็บซิงก์กับเวลาเซิร์ฟเวอร์ แสดงเวลาไทยถูกต้องแม้นาฬิกาเครื่องตั้งผิด','แอดมินบันทึกงานย้อนหลังได้ (งานที่ผู้สั่งไม่ได้กรอกบรีฟ) ใส่วันที่สั่งจริง วันที่เสร็จ และลิงก์ Final ได้รหัส GE-AT ตามวันที่สั่ง และเรียงในสมุดผลงาน','ชื่อแท็บเบราว์เซอร์และหัวหน้าต่างแสดงเลขเวอร์ชัน']],
+  ['1.5.1','25 ธ.ค. 2569',['แก้ป้าย "เกียรตินิยมอันดับ 2" ในหน้าผลงาน ตัวอักษรเป็นสีขาวชัด ไม่จมกับพื้นหลัง']],
+  ['1.5.0','25 ธ.ค. 2569',['รหัสงาน GE ขึ้นต้นด้วย GE-AT งานฟรีแลนซ์ขึ้นต้นด้วย AT แยกลำดับกันชัดเจน','ทัวร์แนะนำการใช้งานครั้งแรก และปุ่ม "วิธีใช้" เปิดดูซ้ำได้ทุกเมื่อ','คำแนะนำสั้น ๆ ตอนเจอฟีเจอร์ที่ยังไม่เคยใช้','"งานของฉัน" จำรหัสงานที่ส่งจากเครื่องนี้ กดดูสถานะได้ทันที','ปุ่มคัดลอกรหัส และลิงก์ติดตามงานส่งต่อให้คนอื่นได้','ดูดสีจากหน้าจอได้ในขั้นเลือกโทนสี (เบราว์เซอร์ที่รองรับ)','แสดงเลขเวอร์ชันท้ายหน้าเว็บ พร้อมหน้า "มีอะไรใหม่"']],
+  ['1.4.0','25 ธ.ค. 2569',['ฟอร์มสั่งงานนักวิชาการศึกษาแบบ 4 ขั้น เลือกประเภท ธีม สี ขนาด','รหัสติดตามบอกวันที่สั่งในตัว','เวลาทั้งเว็บเป็นเวลาประเทศไทย','สมุดผลงานประจำปี เรียงตามวันที่สั่ง พิมพ์เป็น PDF ได้','ต้องแนบไฟล์ Final ก่อนปิดงาน GE']],
+  ['1.3.0','25 ธ.ค. 2569',['ย้ายเว็บขึ้น Cloudflare Pages ที่ atom-connect.pages.dev']],
+  ['1.2.0','25 ธ.ค. 2569',['เปิดรับ / ล็อก / ซ่อน งานแต่ละประเภทได้จากหน้าจัดการระบบ']],
   ['1.1.0','23 ธ.ค. 2569',['เชื่อม Google Sheet และแจ้งเตือนงานใหม่ทางอีเมลทันที','เปลี่ยนอีเมลรับแจ้งเตือนได้จากหน้าเว็บ']],
   ['1.0.0','23 ธ.ค. 2569',['เปิดใช้งาน ATOM connect: รับบรีฟ คิวงาน ติดตามสถานะ ผลงานและรีวิว']]
 ];
@@ -1616,11 +1665,11 @@ const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
 /* ---------- footer version + what's new ---------- */
-function renderVer(){const el=$('verLine');if(!el)return;
+function renderVer(){const tt='ATOM connect · เวอร์ชัน '+APP_VER;if(document.title!==tt)document.title=tt;const el=$('verLine');if(!el)return;
   const mm=v=>String(v).split('.').slice(0,2).join('.'),mis=CAN_EDIT&&API_VER&&mm(API_VER)!==mm(APP_VER);   // PATCH ต่างกันได้ (แก้เฉพาะหน้าเว็บ)
   el.innerHTML=`<button type="button" class="linkbtn" data-help="new">เวอร์ชัน ${APP_VER}</button>${CAN_EDIT&&API_VER?` <span class="muted">· ระบบหลังบ้าน ${esc(API_VER)}</span>`:''}${mis?' <span class="tag late">เวอร์ชันเว็บกับหลังบ้านไม่ตรงกัน</span>':''}`}
 function showNew(){dlg.dataset.wk='';
-  $('dlgHead').innerHTML=`<div class="muted small">ATOM connect</div><h2 style="margin-top:4px">มีอะไรใหม่</h2>`;
+  $('dlgHead').innerHTML=`<div class="muted small">ATOM connect · เวอร์ชัน ${APP_VER}</div><h2 style="margin-top:4px">มีอะไรใหม่</h2>`;
   $('dlgBody').innerHTML=CHANGELOG.map(([v,d,items],i)=>`<section class="cl${i?'':' cur'}"><h3>เวอร์ชัน ${v}${i?'':' <span class="tag ok">ล่าสุด</span>'}<small>${d}</small></h3><ul>${items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`).join('');
   lsSet(LSK.ver,APP_VER);if(!dlg.open)dlg.showModal()}
 function showHelp(){dlg.dataset.wk='';
@@ -1699,7 +1748,7 @@ setInterval(autoTips,4000);
 
 /* ---------- งานของฉัน (จำในเครื่องนี้) ---------- */
 const myJobs=()=>lsGet(LSK.mine,[]).filter(x=>x&&x.code);
-function rememberJob(j){const L=myJobs().filter(x=>x.id!==j.id);L.unshift({id:j.id,code:j.code,title:pubTitle(j),at:j.createdAt||Date.now()});lsSet(LSK.mine,L.slice(0,12));renderMine()}
+function rememberJob(j){const L=myJobs().filter(x=>x.id!==j.id);L.unshift({id:j.id,code:j.code,title:pubTitle(j),at:j.createdAt||NOW()});lsSet(LSK.mine,L.slice(0,12));renderMine()}
 function renderMine(){const el=$('mine');if(!el)return;const L=myJobs();
   if(!L.length){el.innerHTML='';return}
   el.innerHTML=`<span class="lab">งานของฉันในเครื่องนี้</span>${L.slice(0,6).map(x=>{const j=S.jobs.find(y=>y.id===x.id||y.code===x.code);const code=j?j.code:x.code;return `<button type="button" class="mj" data-code="${esc(code)}" title="${esc(x.title||'')}"><b>${esc(code)}</b>${j?`<span class="pill s-${esc(j.status)}">${esc(ST[j.status])}</span>`:''}</button>`}).join('')}<button type="button" class="linkbtn" id="mineClear">ล้างรายการ</button>`}
@@ -1723,7 +1772,7 @@ function firstRun(){
     b.querySelector('.ghost').onclick=()=>{lsSet(LSK.ver,APP_VER);b.remove()};b.querySelector('.pri').addEventListener('click',()=>b.remove());document.body.append(b)}}
 
 setInterval(()=>{renderHeader();stamps()},30000);
-route();render();bfShow(bfLoad(),1);deepTrack();firstRun();
+route();render();bfShow(bfLoad(),1);deepTrack();firstRun();syncClock();setInterval(syncClock,600e3);
 
 /* ---------- boot ---------- */
 function demo(){DEMO=true;CAN_EDIT=true;LOADED=true;
@@ -1731,7 +1780,7 @@ function demo(){DEMO=true;CAN_EDIT=true;LOADED=true;
   if(!ok)sample();render()}
 async function pull(){
   if(!API)return;
-  try{const r=await call({a:'pull'});
+  try{const t0=Date.now(),r=await call({a:'pull'});if(r.now)setSkew(r.now,t0,Date.now());
     S.jobs=r.jobs||[];S.reviews=r.reviews||[];if(r.state)S.state={mode:'online',now:'',quota:5,...r.state};
     if(r.admin){S.briefs=r.briefs||{};S.audit=r.audit||[]}else{S.briefs={};S.audit=[]}
     if(r.admin&&r.notifyEmail!=null&&document.activeElement!==$('notifyEmail')&&!$('notifyEmail').dataset.dirty)$('notifyEmail').value=r.notifyEmail;
