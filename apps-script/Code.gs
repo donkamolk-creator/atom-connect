@@ -5,7 +5,7 @@
  * แล้วแก้ 2 บรรทัดด้านล่างนี้ (หรือปล่อยว่างก็ได้)
  */
 const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่รับแจ้งเตือน (ว่าง = อีเมลบัญชี Google นี้) · เปลี่ยนทีหลังได้ในแท็บ "จัดการระบบ" ของเว็บ ไม่ต้องแก้ตรงนี้
-const SITE_URL    = 'https://donkamolk-creator.github.io/atom-connect/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
+const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
