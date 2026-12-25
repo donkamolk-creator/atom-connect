@@ -13,6 +13,7 @@ const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 
 
 function sheet_(col) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (ss.getSpreadsheetTimeZone() !== 'Asia/Bangkok') ss.setSpreadsheetTimeZone('Asia/Bangkok');   // เวลาในชีตเป็นเวลาไทย
   let s = ss.getSheetByName(col);
   if (!s) { s = ss.insertSheet(col); s.appendRow(['id', 'updatedAt', 'json']); }
   return s;
@@ -107,10 +108,10 @@ function put_(b, admin) {
       }
       const max = Math.max.apply(null, [100].concat(jobs.map(j => +j.num || 0)));
       if (!(+d.num > 100) || jobs.some(j => +j.num === +d.num)) d.num = max + 1;
-      d.code = 'ATM-' + d.num;
       if (d.portal === 'free') d.freeNo = jobs.filter(j => j.portal === 'free').length + 1;
       const now = Date.now();
       if (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000) d.createdAt = now;
+      d.code = newCode_(jobs, +d.createdAt);
       save_(col, id, d); return { ok: true, doc: d };
     }
     if (ex && !admin) throw new Error('exists');
@@ -141,6 +142,14 @@ function requesterRevOk_(o, n) {
   return n.status === o.status || n.status === 'doing';
 }
 
+/* รหัสติดตาม: AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) เช่น AT190225690001 (นับตามเวลาไทย) */
+function newCode_(jobs, t) {
+  const tz = 'Asia/Bangkok', dt = new Date(t);
+  const p = 'AT' + Utilities.formatDate(dt, tz, 'ddMM') + (+Utilities.formatDate(dt, tz, 'yyyy') + 543);
+  const n = jobs.reduce((m, j) => { const c = String(j.code || ''); return c.indexOf(p) === 0 ? Math.max(m, +c.slice(p.length) || 0) : m; }, 0) + 1;
+  return p + ('000' + n).slice(-4);
+}
+
 function notify_(job, brief) {
   try {
     const to = notifyTo_();
@@ -151,15 +160,17 @@ function notify_(job, brief) {
     const lines = [
       'มีงานใหม่เข้าคิว ATOM connect', '',
       'รหัสงาน: ' + job.code,
-      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'GE KKU'),
+      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'สั่งงานนักวิชาการศึกษา'),
       'ชื่องาน: ' + title,
       'ผู้สั่ง: ' + (brief.name || job.requester || '-') + (brief.dept || job.dept ? ' · ' + (brief.dept || job.dept) : ''),
       'ความด่วน: ' + (URG_TH[job.urgency] || 'ปกติ') + (job.urgentReason ? ' (' + job.urgentReason + ')' : ''),
       'วันที่ต้องใช้: ' + (pub.date || brief.date || '-'),
       'รายละเอียด: ' + String(pub.detail || brief.detail || '-').slice(0, 300),
+      brief.spec ? 'สเปกงาน:\n' + String(brief.spec).slice(0, 1500) : null,
+      pub.link || brief.link ? 'ลิงก์ไฟล์: ' + (pub.link || brief.link) : null,
       'ติดต่อ: ' + [brief.email, brief.phone, brief.line ? 'LINE ' + brief.line : '', brief.contact].filter(Boolean).join(' · '),
       'ส่งเมื่อ: ' + f(job.createdAt) + ' · รับเข้าระบบ: ' + f(job.receivedAt)
-    ];
+    ].filter(x => x !== null);
     if (SITE_URL) lines.push('', 'เปิดคิวงาน: ' + SITE_URL);
     const subject = (job.urgency === 'very' ? 'ด่วนมาก · ' : '') + '[ATOM connect] งานใหม่ ' + job.code + ' ' + title;
     MailApp.sendEmail({ to: to, subject: subject.slice(0, 240), body: lines.join('\n'), name: 'ATOM connect' });
