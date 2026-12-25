@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.6.0">
+<meta name="version" content="1.7.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.6.0</title>
+<title>ATOM connect · เวอร์ชัน 1.7.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +76,41 @@ nav.tabs a{flex:none;display:flex;align-items:center;min-height:56px;padding:0 1
 nav.tabs a[aria-current=page]{color:var(--ink);border-image:var(--grad) 1;border-bottom-width:4px;border-bottom-style:solid}
 main{padding-block:28px 60px}
 [hidden]{display:none!important}
+/* v1.7 brief view */
+.bv{display:grid;gap:14px}
+.bv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 16px;border-radius:14px;background:var(--soft)}
+.bv-sum>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bv-sum b{font-size:18px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.bv-k{font-size:14px;color:var(--mute)}
+.bv-due{align-self:flex-start;margin-top:4px;font-size:14px;font-weight:600;padding:1px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.bv-due.hot{background:#FEE2E2;color:#991B1B;border-color:#FCA5A5}
+.bv-why{margin:0;padding:10px 14px;border-radius:12px;border:1px solid #FCA5A5;background:light-dark(#FEF2F2,#3A1C1C)}
+.bv-sec{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.bv-sec h3{font-size:18px;margin:0 0 10px}
+.bv-head{font-size:22px;font-weight:700;line-height:1.4;margin:0 0 8px;overflow-wrap:anywhere}
+.bv-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:17px;line-height:1.7;padding:12px 14px;border-radius:10px;background:var(--soft);margin-bottom:10px}
+.bv-detail:last-child{margin-bottom:0}
+.bv-theme{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.bv-theme .pal{display:flex;width:96px;height:44px;flex:none;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.bv-cols{display:flex;flex-wrap:wrap;gap:8px 14px}
+.bv-col{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bv-col i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line);display:inline-block}
+.bv-col code,.sty-row code{font-size:14px}
+.bv-ai{background:light-dark(#F8FAFF,#151C33)}
+.bv-sty{margin-bottom:10px}
+.bv-sty .chip{font-size:15px}
+.bv-prompt{width:100%;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;resize:vertical;background:var(--card)}
+.thv{position:relative;display:block;margin-bottom:8px}
+.thv .pal{margin-bottom:0!important}
+.thv img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-top:6px;border:1px solid var(--line)}
+.thc small.look{margin-top:4px;font-size:13px}
+.sty-list{display:grid;gap:12px}
+.sty-row{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px}
+.sty-img{position:relative}
+.sty-img .pal{display:flex;height:40px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.sty-img img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:8px;margin-top:6px}
+@media (max-width:560px){.bv-sum{grid-template-columns:1fr 1fr}.sty-row{grid-template-columns:80px 1fr}}
+
 .banner{background:var(--ybg);color:var(--ink);border:2px solid var(--y);border-radius:12px;padding:10px 16px;margin-bottom:20px;font-size:16px}
 .banner.info{background:var(--bbg);border-color:var(--b)}
 
@@ -742,7 +777,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       </div>
       <div class="card yl" id="ylCard" style="margin-bottom:22px">
         <div class="yl-head"><div><h3 style="margin-bottom:4px">สมุดผลงานงานนักวิชาการศึกษา</h3><p class="hint" style="margin:0">เรียงตามวันที่สั่ง พร้อมหลักฐานของแต่ละงาน ใช้ประกอบการประเมินปลายปี</p></div>
-          <div class="actions" style="margin:0"><button class="btn" id="bkBtn" type="button">+ บันทึกงานย้อนหลัง</button><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
+          <div class="actions" style="margin:0"><button class="btn" id="bkBtn" type="button">+ บันทึกงานย้อนหลัง</button><button class="btn" id="styBtn" type="button">ภาพตัวอย่างสไตล์</button><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
         <div class="yl-ctl">
           <div><label for="ylRange">ช่วงเวลา</label><select id="ylRange"></select></div>
           <div><label for="ylSt">งานที่แสดง</label><select id="ylSt"><option value="done">เสร็จแล้วเท่านั้น</option><option value="all">ทุกสถานะ</option></select></div>
@@ -978,6 +1013,7 @@ function openJob(id){
   const kv=rows=>`<dl class="kv">${rows.filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[2]?r[1]:esc(r[1])}</dd>`).join('')}</dl>`;
   let snap;
   if(priv&&!(CAN_EDIT&&b)) snap=`<p class="muted">งานส่วนตัว / ฟรีแลนซ์ แสดงเฉพาะสถานะ รายละเอียดลูกค้าเห็นได้เฉพาะแอดมิน</p>`+kv([['ส่งบรีฟเมื่อ',fmt(j.createdAt)],['รับเข้าระบบ',fmt(j.receivedAt)]]);
+  else if(CAN_EDIT&&b&&b.portal!=='free') snap=briefView(j,b);
   else if(CAN_EDIT&&b) snap=kv(Object.entries(briefLabels(b)));
   else snap=kv([['ผู้สั่งงาน',j.requester],['หน่วยงาน',j.dept],['รายละเอียด',p.detail],['ขนาด / แพลตฟอร์ม',p.platform],['ไฟล์แนบ',link(p.link,'เปิดไฟล์แนบ'),1],[j.cat==='pr'?'วันเผยแพร่':'กำหนดใช้งาน',fmtD(p.date)],['เหตุผลที่ด่วน',j.urgentReason],['ส่งบรีฟเมื่อ',fmt(j.createdAt)],['รับเข้าระบบ',fmt(j.receivedAt)]]);
   const revs=(j.revs||[]).slice().sort((a,b)=>a.n-b.n);
@@ -988,8 +1024,110 @@ function openJob(id){
    <div><h3 style="margin-bottom:10px">Revision Log</h3>${revs.length?`<div class="tl">${revs.map(r=>`<div><b>Rev ${r.n}</b> · ${fmt(r.at)}<br><span class="muted small">สั่งแก้โดย ${esc(priv&&!CAN_EDIT?'ผู้ว่าจ้าง':r.by)}${r.email&&!priv?' ('+esc(r.email)+')':''}</span><div>${esc(priv&&!CAN_EDIT?'(รายละเอียดส่วนตัว)':r.note)}</div>${!priv||CAN_EDIT?link(r.link,'ไฟล์อ้างอิง'):''}</div>`).join('')}</div>`:'<p class="muted" style="margin:0">ยังไม่มีการขอแก้ไข</p>'}</div>
    ${j.status!=='pending'&&!priv?revForm(j):''}`;
   const f=$('rvForm');if(f)f.onsubmit=e=>submitRev(e,j);
-  dlg.showModal();
+  if($('bvPrompt')||$('bvCopyAll'))bindBriefView(j,b);
+  if(!dlg.open)dlg.showModal();
 }
+/* ---------- สไตล์งาน + พรอมต์สร้างภาพ (ใช้กับ ChatGPT / เครื่องมือเจนภาพ) ---------- */
+const STY={
+  formal:{look:'จัดวางสมมาตร พื้นที่ว่างเยอะ ตัวอักษรมีเชิง เส้นกรอบบางสีทอง ดูน่าเชื่อถือ',
+    en:'formal, elegant and trustworthy university announcement style; symmetrical centered layout, generous white space, thin gold line borders and small ornaments, classic serif-like headline typography, subtle paper texture, refined and ceremonial mood'},
+  bright:{look:'สีสดตัดกัน ตัวหนังสือหนาใหญ่ รูปทรงเรขาคณิต สติกเกอร์ ไอคอน ดูสนุก มีพลัง',
+    en:'bright, energetic campus-event style; bold chunky headline typography, playful geometric shapes, stickers, doodles and confetti, high-contrast colors, dynamic diagonal composition, fun and lively mood'},
+  minimal:{look:'ข้อความน้อย พื้นโล่ง จัดเป็นตาราง ชิดซ้าย ตัวหนังสือคมชัด ไม่มีลวดลาย',
+    en:'minimal, clean Swiss-style design; lots of white space, strict grid, left-aligned crisp sans-serif typography, one or two thin lines, no decoration, calm and highly readable'},
+  cute:{look:'สีพาสเทลนุ่ม มุมโค้งมน ภาพวาดการ์ตูนน่ารัก ตัวหนังสือกลม ดูอบอุ่นเป็นมิตร',
+    en:'cute, friendly pastel style; soft rounded shapes, kawaii hand-drawn illustrations and small mascot characters, rounded bubbly typography, warm and welcoming mood'},
+  tech:{look:'พื้นเข้ม แสงนีออนไล่สี เส้นวงจร กริดข้อมูล รูปทรง 3D ดูล้ำสมัย',
+    en:'modern futuristic technology style; dark background, glowing neon gradients, circuit lines, data grid and abstract 3D shapes, sleek geometric sans-serif typography, innovative digital mood'},
+  thai:{look:'ลายกนก ขอบประดับลายไทย ดอกบัว ดาวเรือง โทนทอง-แดงอิฐ ดูขลังมีประเพณี',
+    en:'traditional Thai heritage style; Thai kanok pattern ornaments and decorative borders, lotus and marigold motifs, traditional Thai looped typography, graceful and ceremonial mood (suitable for Wai Khru day)'},
+  fit:{look:'ผู้ออกแบบเลือกสไตล์ที่เหมาะกับเนื้อหาและกลุ่มเป้าหมายให้',
+    en:'a professional, clean and modern style that best suits the content and audience, using the brand gradient of blue, indigo and violet'}
+};
+const COLOR_EN={'#B4451F':'brick red','#1E3A8A':'navy blue','#3B82F6':'blue','#6366F1':'indigo','#8B5CF6':'violet','#EC4899':'pink','#EF4444':'red','#F97316':'orange','#FACC15':'yellow','#22C55E':'green','#0F766E':'teal','#C9A227':'gold','#111827':'black','#FFFFFF':'white','#E5E7EB':'light gray','#F59E0B':'amber','#FBCFE8':'pastel pink','#C4B5FD':'lavender','#BAE6FD':'sky blue','#FEF3C7':'cream','#0F172A':'dark navy','#22D3EE':'cyan','#7C2D12':'deep red-brown','#D97706':'gold','#FDE68A':'pale gold','#14532D':'dark green'};
+const colEn=h=>{const k=String(h).toUpperCase();return (COLOR_EN[k]?COLOR_EN[k]+' ':'')+k};
+const SUBJ={poster:'a promotional poster / infographic',social:'a social media post graphic',video:'a key visual (cover frame) for a short vertical video',print:'a large printed banner / stage backdrop',cert:'a certificate / invitation card',slides:'a presentation title slide and matching content-slide layout',doc:'a document / booklet cover',photo:'a photo collage layout',report:'an infographic report page',data:'a clean data dashboard page',other:'a graphic design piece'};
+function shapeOf(size,type){const s=String(size||'');
+  if(/1:1|สี่เหลี่ยม/.test(s))return 'square 1:1';
+  if(/9:16|สตอรี่|Roll-up/.test(s))return 'tall portrait 9:16';
+  if(/4:5/.test(s))return 'portrait 4:5';
+  if(/16:9|ปกเพจ|ปกอีเวนต์|1640|1920×1005/.test(s))return 'wide landscape 16:9';
+  if(/ไวนิล|Backdrop/.test(s))return 'extra-wide landscape banner';
+  if(/แนวนอน|4:3/.test(s))return 'landscape';
+  if(/แนวตั้ง|A3|A4|A5|5×7|แผ่นพับ/.test(s))return 'portrait (A-paper proportion)';
+  return {social:'square 1:1',video:'tall portrait 9:16',slides:'wide landscape 16:9',print:'extra-wide landscape banner',cert:'landscape'}[type]||'portrait (A-paper proportion)'}
+const oneLine=(t,n)=>{t=String(t||'').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t};
+/* พรอมต์สำหรับงานนี้ — o: {type,headline,detail,size,theme,colors[],logos,dept} */
+function imgPrompt(o,themeK){const st=STY[themeK]||STY.fit,th=THEMES.find(t=>t[0]===themeK),pal=(o.colors&&o.colors.length?o.colors:(th?th[3]:['#3B82F6','#6366F1','#8B5CF6'])).map(colEn).join(', ');
+  const logos=String(o.logos||'').split(/,\s*/).filter(x=>x&&!/ไม่ต้อง/.test(x));
+  return [`Create ${SUBJ[o.type]||SUBJ.other} for ${o.dept?o.dept+', ':''}General Education, Khon Kaen University (GE KKU), Thailand.`,
+    `Format: ${shapeOf(o.size,o.type)}${o.size&&o.size!==FIT?` (${o.size})`:''}.`,
+    o.headline?`Main headline in Thai, render exactly: "${oneLine(o.headline,120)}"`:'',
+    o.detail?`Supporting content to show (Thai, keep it short and legible): ${oneLine(o.detail,420)}`:'',
+    `Style: ${st.en}.`,
+    `Color palette: ${pal}.`,
+    `Layout: strong visual hierarchy, the headline is the largest element, supporting details grouped clearly${logos.length?`, reserve clean space at the top for logos (${logos.length} logo${logos.length>1?'s':''})`:''}.`,
+    `Typography: modern Thai font, spell every Thai word exactly as given, do not invent extra text, no watermark, no English unless provided.`
+  ].filter(Boolean).join('\n')}
+/* พรอมต์ภาพตัวอย่างของแต่ละสไตล์ (ให้ผู้สั่งงานดูว่าสไตล์หน้าตาเป็นอย่างไร) */
+function stylePrompt(k){const st=STY[k],th=THEMES.find(t=>t[0]===k);
+  return `Create a sample promotional poster, square 1:1, that clearly demonstrates the "${th[1]}" design style for a Thai university's General Education office (GE KKU).\nHeadline in Thai, render exactly: "กิจกรรม GE 2569"\nSmall supporting line in Thai: "วันศุกร์ 16 ม.ค. 2569 · อาคาร GE"\nStyle: ${st.en}.\nColor palette: ${th[3].map(colEn).join(', ')}.\nKeep text minimal; the goal is to show the look and mood of the style at a glance. No watermark.`}
+
+/* ---------- หน้าบรีฟแบบอ่านง่าย (แอดมิน) ---------- */
+function specMap(b){const m={};String(b.spec||'').split('\n').forEach(l=>{const i=l.indexOf(': ');if(i>0)m[l.slice(0,i).trim()]=l.slice(i+2).trim()});return m}
+function briefData(j,b){const m=specMap(b),T=TYPES.find(t=>t.k===(b.typeKey||j.type))||TYPES.find(t=>t.name===b.workType)||null;
+  const themeK=b.theme||(THEMES.find(t=>m['ธีม / อารมณ์ของงาน']&&t[1]===m['ธีม / อารมณ์ของงาน'])||[])[0]||'';
+  const colors=String(b.colors||'').split(/,\s*/).filter(hexOk);
+  const known=['ประเภทงาน','ขนาด','ธีม / อารมณ์ของงาน','โทนสี','โลโก้ที่ต้องใส่','ตัวอย่างงานที่ชอบ'];
+  const extra=Object.entries(m).filter(([k])=>!known.includes(k));
+  return {T,type:T?T.k:(j.type||'other'),design:!!(T&&T.design),headline:b.headline||j.title,detail:b.detail||'',size:b.platform||m['ขนาด']||'',theme:themeK,themeName:m['ธีม / อารมณ์ของงาน']||'',colorTxt:m['โทนสี']||'',colors,logos:m['โลโก้ที่ต้องใส่']||'',ref:m['ตัวอย่างงานที่ชอบ']||'',extra,dept:b.dept||j.dept}}
+function dueTxt(d){if(!d)return '';const t=Date.parse(d+'T16:00:00+07:00'),n=Math.round((Date.parse(d)-Date.parse(dayKey(NOW())))/DAY);
+  return isNaN(t)?'':n>1?`อีก ${n} วัน`:n===1?'พรุ่งนี้':n===0?'วันนี้':`เลยมา ${-n} วัน`}
+function briefView(j,b){const D=briefData(j,b),sec=(t,inner,cls='')=>inner?`<section class="bv-sec ${cls}"><h3>${t}</h3>${inner}</section>`:'';
+  const row=(l,x,raw)=>x?`<dt>${esc(l)}</dt><dd>${raw?x:esc(x)}</dd>`:'',due=dueTxt(b.date);
+  const done=j.status==='done';
+  const sum=`<div class="bv-sum">
+    <div><span class="bv-k">งาน</span><b>${esc(b.workType||(D.T&&D.T.name)||'')}</b></div>
+    ${D.size?`<div><span class="bv-k">ขนาด</span><b>${esc(D.size)}</b></div>`:''}
+    <div><span class="bv-k">ต้องใช้</span><b>${b.date?esc(fmtD(b.date)):'ไม่ระบุ'}</b>${due&&!done?`<span class="bv-due${/เลย|วันนี้|พรุ่งนี้/.test(due)?' hot':''}">${due}</span>`:''}</div>
+    <div><span class="bv-k">ความด่วน</span><b>${esc(URG[b.urgency]||URG[j.urgency]||'ปกติ')}</b></div></div>
+    ${b.urgentReason?`<p class="bv-why"><b>เหตุผลที่ด่วน:</b> ${esc(b.urgentReason)}</p>`:''}`;
+  const content=`${D.headline?`<p class="bv-head">${esc(D.headline)}</p>`:''}${D.detail?`<div class="bv-detail">${esc(D.detail)}</div>`:''}${D.extra.length?`<dl class="kv">${D.extra.map(([k,v])=>row(k,v)).join('')}</dl>`:''}`;
+  const th=THEMES.find(t=>t[0]===D.theme);
+  const lookRows=row('โทนสี',D.colors.length?`<span class="bv-cols">${D.colors.map(h=>`<span class="bv-col"><i style="background:${h}"></i>${esc(swName(h)||'')} <code>${h}</code></span>`).join('')}</span>`:D.colorTxt,D.colors.length)+row('โลโก้ที่ต้องใส่',D.logos)+row('ตัวอย่างที่ชอบ',D.ref?link(D.ref,'เปิดตัวอย่าง'):'',1);
+  const look=th||lookRows?`${th?`<div class="bv-theme"><span class="pal">${th[3].map(x=>`<i style="background:${x}"></i>`).join('')}</span><div><b>${esc(th[1])}</b><div class="muted small">${esc(STY[th[0]].look)}</div></div></div>`:''}
+    ${lookRows?`<dl class="kv">${lookRows}</dl>`:''}`:'';
+  const files=[b.link&&link(b.link,(D.T&&D.T.linkLabel)||'ไฟล์แนบจากผู้สั่ง'),D.ref&&link(D.ref,'ตัวอย่างงานที่ชอบ')].filter(Boolean);
+  const who=`<dl class="kv">${row('ชื่อ',b.name)}${row('ตำแหน่ง',b.position)}${row('หน่วยงาน',b.dept)}${row('อีเมล',b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:'',1)}${row('ติดต่อ',b.contact)}${row('ส่งบรีฟเมื่อ',b.submittedAt?fmt(b.submittedAt):'')}${row('รับเข้าคิว',j.receivedAt?fmt(j.receivedAt):'')}</dl>`;
+  const pr=D.design?`<p class="hint" style="margin:0 0 10px">ใช้เป็นภาพแนวทาง (mood / concept) วางใน ChatGPT ได้เลย เลือกสไตล์อื่นเพื่อเทียบได้ ถ้าตัวหนังสือไทยในภาพเพี้ยน ให้ใช้แค่เป็นแนวทาง แล้วพิมพ์ข้อความจริงในโปรแกรมออกแบบ</p>
+    <div class="chips bv-sty" role="radiogroup" aria-label="สไตล์ของพรอมต์">${THEMES.map(([k,n])=>`<label class="chip"><input type="radio" name="bvSty" value="${k}"${k===(D.theme||'fit')?' checked':''}> ${esc(n)}${k===D.theme?' (ผู้สั่งเลือก)':''}</label>`).join('')}</div>
+    <textarea id="bvPrompt" class="bv-prompt" readonly rows="9"></textarea>
+    <div class="actions" style="margin:10px 0 0"><button type="button" class="btn pri" id="bvCopy">คัดลอกพรอมต์</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">เปิด ChatGPT</a></div>`:'';
+  return `<div class="bv">${sum}${sec('สิ่งที่ต้องทำ',content)}${sec('หน้าตางาน',look)}${sec('ไฟล์และลิงก์',files.length?`<div class="files">${files.join('')}</div>`:'')}${sec('ผู้สั่งงาน',who)}${sec('พรอมต์สร้างภาพตัวอย่าง',pr,'bv-ai')}
+    <div class="actions" style="margin:4px 0 0"><button type="button" class="btn" id="bvCopyAll">คัดลอกบรีฟทั้งหมดเป็นข้อความ</button></div></div>`}
+function briefText(j,b){const D=briefData(j,b),L=[`บรีฟงาน ${j.code}`,`งาน: ${b.workType||''}${D.size?' · '+D.size:''}`,`ต้องใช้: ${b.date?fmtD(b.date):'ไม่ระบุ'} · ความด่วน: ${URG[b.urgency]||'ปกติ'}`];
+  if(b.urgentReason)L.push('เหตุผลที่ด่วน: '+b.urgentReason);
+  L.push('','สิ่งที่ต้องทำ','หัวข้อ: '+(D.headline||''),D.detail);D.extra.forEach(([k,v])=>L.push(k+': '+v));
+  if(D.design)L.push('','หน้าตางาน','สไตล์: '+(D.themeName||'-')+(STY[D.theme]?' ('+STY[D.theme].look+')':''),'โทนสี: '+(D.colors.length?D.colors.map(h=>(swName(h)?swName(h)+' ':'')+h).join(', '):D.colorTxt||'-'),'โลโก้: '+(D.logos||'-'));
+  if(b.link)L.push('','ไฟล์แนบ: '+b.link);if(D.ref)L.push('ตัวอย่างที่ชอบ: '+D.ref);
+  L.push('','ผู้สั่งงาน: '+[b.name,b.position,b.dept].filter(Boolean).join(' · '),[b.email,b.contact].filter(Boolean).join(' · '));
+  return L.filter(x=>x!=null).join('\n').replace(/\n{3,}/g,'\n\n').trim()}
+function bindBriefView(j,b){const ta=$('bvPrompt'),D=briefData(j,b);
+  const upd=()=>{if(!ta)return;const k=(document.querySelector('input[name="bvSty"]:checked')||{}).value||'fit';
+    ta.value=imgPrompt({type:D.type,headline:D.headline,detail:D.detail,size:D.size,colors:k===D.theme?D.colors:[],logos:D.logos,dept:D.dept},k)};
+  document.querySelectorAll('input[name="bvSty"]').forEach(r=>r.onchange=upd);upd();
+  const cp=(t,msg)=>navigator.clipboard.writeText(t).then(()=>toast(msg)).catch(()=>{toast('คัดลอกไม่ได้ ลองเลือกข้อความแล้วกด Ctrl+C')});
+  if($('bvCopy'))$('bvCopy').onclick=()=>cp(ta.value,'คัดลอกพรอมต์แล้ว วางใน ChatGPT ได้เลย');
+  if($('bvCopyAll'))$('bvCopyAll').onclick=()=>cp(briefText(j,b),'คัดลอกบรีฟแล้ว')}
+/* แผงภาพตัวอย่างสไตล์ (แอดมิน) */
+function openStyles(){dlg.dataset.wk='';
+  $('dlgHead').innerHTML=`<div class="muted small">ATOM connect · เวอร์ชัน ${APP_VER}</div><h2 style="margin-top:4px">ภาพตัวอย่างสไตล์</h2>`;
+  $('dlgBody').innerHTML=`<p class="hint" style="margin:0 0 14px">คัดลอกพรอมต์ของแต่ละสไตล์ไปสร้างภาพใน ChatGPT แล้วบันทึกเป็นไฟล์ <code>styles/ชื่อสไตล์.jpg</code> (เช่น <code>styles/formal.jpg</code>) อัปขึ้น GitHub ภาพจะไปขึ้นในการ์ดเลือกธีมของหน้าสั่งงานให้ผู้สั่งเห็นทันที</p>
+   <div class="sty-list">${THEMES.filter(t=>t[0]!=='fit').map(([k,n,d,c])=>`<div class="sty-row"><div class="sty-img"><span class="pal">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><img src="styles/${k}.jpg" alt="" loading="lazy" onerror="this.remove()"></div><div><b>${esc(n)}</b> <code>styles/${k}.jpg</code><div class="muted small">${esc(STY[k].look)}</div><button type="button" class="btn sm" data-sp="${k}" style="margin-top:8px">คัดลอกพรอมต์</button></div></div>`).join('')}</div>`;
+  $('dlgBody').querySelectorAll('[data-sp]').forEach(x=>x.onclick=()=>navigator.clipboard.writeText(stylePrompt(x.dataset.sp)).then(()=>toast('คัดลอกพรอมต์สไตล์แล้ว')).catch(()=>toast('คัดลอกไม่ได้')));
+  if(!dlg.open)dlg.showModal()}
+$('styBtn').onclick=openStyles;
+
 function briefLabels(b){
   const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน',colors:'โค้ดสี',spec:'สเปกงาน'};
   const o={};for(const k in L)if(b[k]!=null&&b[k]!=='')o[L[k]]=k==='submittedAt'?fmt(b[k]):k==='urgency'?URG[b[k]]:k==='date'?fmtD(b[k]):k==='portal'?(b[k]==='org'?'A · GE KKU':'B · ฟรีแลนซ์'):b[k];
@@ -1153,7 +1291,7 @@ function fldHtml(f){
   if(f.t==='textarea')return `<div class="fld" data-k="${f.k}"><label for="${id}">${esc(f.label)}${rq}</label><textarea id="${id}" data-v="${f.k}" placeholder="${esc(f.ph||'')}"></textarea>${hint}</div>`;
   if(f.t==='chips'||f.t==='multi'){const ty=f.t==='chips'?'radio':'checkbox';
     return `<fieldset class="fld" data-k="${f.k}"><legend>${esc(f.label)}${rq}</legend>${hint?hint.replace('class="hint"','class="hint" style="margin:-4px 0 8px"'):''}<div class="chips">${f.opts.map(o=>`<label class="chip"><input type="${ty}" name="${id}" value="${esc(optV(o))}"> ${esc(optL(o))}</label>`).join('')}${f.custom?`<label class="chip"><input type="${ty}" name="${id}" value="__custom"> กำหนดเอง</label>`:''}${f.fit?`<label class="chip fit"><input type="${ty}" name="${id}" value="${FIT}"> ✨ ${FIT}</label>`:''}</div>${f.custom?`<input class="bf-custom" data-v="${f.k}_custom" placeholder="ระบุ${esc(f.label)}" hidden>`:''}</fieldset>`}
-  if(f.t==='theme')return `<fieldset class="fld" data-k="theme"><legend>${esc(f.label)}${rq}</legend><div class="themes">${THEMES.map(([k,n,d,c])=>`<label class="thc"><input type="radio" name="bf_theme" value="${k}"><span class="pal">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span><b>${esc(n)}</b><small>${esc(d)}</small></label>`).join('')}</div></fieldset>`;
+  if(f.t==='theme')return `<fieldset class="fld" data-k="theme"><legend>${esc(f.label)}${rq}</legend><div class="themes">${THEMES.map(([k,n,d,c])=>`<label class="thc" title="${esc(STY[k].look)}"><input type="radio" name="bf_theme" value="${k}"><span class="thv"><span class="pal">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${k!=='fit'?`<img src="styles/${k}.jpg" alt="ตัวอย่างสไตล์${esc(n)}" loading="lazy" onerror="this.remove()">`:''}</span><b>${esc(n)}</b><small>${esc(d)}</small><small class="look">${esc(STY[k].look)}</small></label>`).join('')}</div></fieldset>`;
   if(f.t==='color')return `<fieldset class="fld" data-k="color"><legend>${esc(f.label)}${rq}</legend><div class="cmode"><label class="chip"><input type="radio" name="bf_cmode" value="pick"> เลือกสีเอง</label><label class="chip"><input type="radio" name="bf_cmode" value="theme"> ใช้สีตามธีมที่เลือก</label><label class="chip fit"><input type="radio" name="bf_cmode" value="fit"> ✨ ${FIT}</label></div>
     <div class="cpick" id="bfPick" hidden><div class="hint" style="margin:0 0 10px">แตะสีที่ต้องการ เลือกได้สูงสุด 5 สี</div><div class="sw-grid" id="bfSw">${SWATCH.map(([h,n])=>`<button type="button" class="sw" data-hex="${h}" style="background:${h};--fg:${fgOn(h)}" aria-pressed="false" aria-label="${n} ${h}" title="${n} ${h}"></button>`).join('')}</div>
     <div class="picker"><div><label for="bfColor">หรือจิ้มสีเอง</label><input type="color" id="bfColor" value="#6366F1"></div><div><label for="bfHex">โค้ดสี</label><input id="bfHex" placeholder="#6366F1" maxlength="7" autocomplete="off"></div><button type="button" class="btn" id="bfAddHex">เพิ่มสีนี้</button>${window.EyeDropper?'<button type="button" class="btn" id="bfDrop">ดูดสีจากหน้าจอ</button>':''}</div>
@@ -1304,7 +1442,7 @@ $('orgForm').onsubmit=async e=>{
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
   const job={id,num,code,portal:'org',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:val('oContact'),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):''};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:val('oContact'),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · รหัสนี้ถูกจำไว้ใน "งานของฉัน" ที่หน้าแรกแล้ว</p>${doneActions(job.code)}</div>`;rememberJob(job);$('oDone').scrollIntoView({block:'center'})}
@@ -1330,7 +1468,7 @@ $('freeForm').onsubmit=async e=>{
   lastFreeBrief=Object.entries(briefLabels(brief)).map(([k,x])=>`${k}: ${x}`).join('\n');
   $('fSubmit').disabled=true;
   try{await createJob(job,brief,v('fName'));$('freeForm').reset();
-    $('fDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">คิวงานส่วนตัว #${String(job.freeNo).padStart(2,'0')}</div><p style="margin:6px 0 0">รหัสอ้างอิง ${esc(job.code)} · รับเข้าระบบ ${fmt(p.start)} จะติดต่อกลับเพื่อยืนยันราคาและเริ่มงาน</p>${doneActions(job.code)}</div>`;rememberJob(job)}
+    $('fDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว · คิวงานส่วนตัว #${String(job.freeNo).padStart(2,'0')} · รับเข้าระบบ ${fmt(p.start)} จะติดต่อกลับเพื่อยืนยันราคาและเริ่มงาน</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · ใช้รหัสนี้ติดตามสถานะที่หน้าแรก</p>${doneActions(job.code)}</div>`;rememberJob(job)}
   catch(err){if(/closed/.test(err&&err.message||'')){toast('ขออภัย งานฟรีแลนซ์เพิ่งปิดรับ');setTimeout(pull,300);$('fSubmit').disabled=false;return}
     $('fDone').innerHTML=`<div class="done-box" style="border-color:var(--o);background:var(--obg)"><b>ยังส่งเข้าระบบไม่ได้</b><p style="margin:6px 0 10px">บุคคลภายนอกที่ยังไม่ได้รับสิทธิ์บันทึก ส่งเข้าระบบโดยตรงไม่ได้ กดคัดลอกบรีฟนี้แล้วส่งให้ทางช่องทางที่ติดต่อกันอยู่</p><button class="btn" type="button" id="copyBrief">คัดลอกบรีฟ</button></div>`;
     $('copyBrief').onclick=async()=>{try{await navigator.clipboard.writeText(lastFreeBrief);toast('คัดลอกบรีฟแล้ว')}catch(x){toast('คัดลอกไม่สำเร็จ')}}}
@@ -1543,7 +1681,7 @@ async function submitBackfill(e){e.preventDefault();const v=id=>$(id).value.trim
   const id=uid(),num=nextNum(),code=nextCode(created,'org'),note=v('bkNote');
   const job={id,num,code,portal:'org',cat:T.cat,type:T.k,title:v('bkTitle'),requester:v('bkName'),dept:v('bkDept'),pub:{detail:v('bkDetail'),platform:T.name,link:'',date:v('bkNeed')},urgency:'normal',urgentReason:'',status:'done',
     revs:Array.from({length:nRev},(_,i)=>({n:i+1,by:v('bkName'),at:done,note:'บันทึกย้อนหลัง',src:'admin'})),files:[{label:'Final',link:url(v('bkLink')),at:done,...(note?{note}:{})}],createdAt:created,receivedAt:created,startedAt:started,doneAt:done,queueDay:v('bkOrder'),backfill:true};
-  const brief={code,version:'1.0',portal:'org',submittedAt:created,email:v('bkEmail'),name:v('bkName'),position:v('bkPos'),dept:v('bkDept'),contact:'',category:CAT[T.cat],workType:T.name,headline:v('bkTitle'),detail:v('bkDetail')||'(บันทึกย้อนหลังโดยแอดมิน)',date:v('bkNeed'),urgency:'normal',spec:`ประเภทงาน: ${BF_CAT[T.cat]} · ${T.name}\nบันทึกย้อนหลังโดยแอดมิน`};
+  const brief={code,version:'1.0',portal:'org',submittedAt:created,email:v('bkEmail'),name:v('bkName'),position:v('bkPos'),dept:v('bkDept'),contact:'',category:CAT[T.cat],workType:T.name,headline:v('bkTitle'),detail:v('bkDetail')||'(บันทึกย้อนหลังโดยแอดมิน)',date:v('bkNeed'),urgency:'normal',spec:`ประเภทงาน: ${BF_CAT[T.cat]} · ${T.name}\nบันทึกย้อนหลังโดยแอดมิน`,typeKey:T.k};
   $('bkSave').disabled=true;
   try{const saved=await put('jobs',id,job);if(saved)Object.assign(job,saved);brief.code=job.code;try{await put('briefs',id,brief)}catch(x){}
     await log('บันทึกงานย้อนหลัง',job,'สั่ง '+fmtD(v('bkOrder'))+' · เสร็จ '+fmtD(v('bkDone')));
@@ -1648,8 +1786,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.6.0';
+const APP_VER='1.7.0';
 const CHANGELOG=[
+  ['1.7.0','25 ธ.ค. 2569',['หน้าบรีฟของแอดมินจัดเป็นส่วน ๆ อ่านง่าย: สรุปงาน · สิ่งที่ต้องทำ · หน้าตางาน · ไฟล์ · ผู้สั่งงาน','พรอมต์สร้างภาพตัวอย่าง (ChatGPT) ของแต่ละงาน เลือกเทียบสไตล์ได้ กดคัดลอกได้ทันที','การ์ดเลือกธีมมีภาพตัวอย่างและคำอธิบายหน้าตาของแต่ละสไตล์','ปุ่ม "ภาพตัวอย่างสไตล์" ในสมุดผลงาน มีพรอมต์ไว้สร้างภาพตัวอย่างใหม่','หน้ายืนยันงานฟรีแลนซ์แสดงรหัสติดตาม AT ตัวใหญ่']],
   ['1.6.0','25 ธ.ค. 2569',['เวลาทั้งเว็บซิงก์กับเวลาเซิร์ฟเวอร์ แสดงเวลาไทยถูกต้องแม้นาฬิกาเครื่องตั้งผิด','แอดมินบันทึกงานย้อนหลังได้ (งานที่ผู้สั่งไม่ได้กรอกบรีฟ) ใส่วันที่สั่งจริง วันที่เสร็จ และลิงก์ Final ได้รหัส GE-AT ตามวันที่สั่ง และเรียงในสมุดผลงาน','ชื่อแท็บเบราว์เซอร์และหัวหน้าต่างแสดงเลขเวอร์ชัน']],
   ['1.5.1','25 ธ.ค. 2569',['แก้ป้าย "เกียรตินิยมอันดับ 2" ในหน้าผลงาน ตัวอักษรเป็นสีขาวชัด ไม่จมกับพื้นหลัง']],
   ['1.5.0','25 ธ.ค. 2569',['รหัสงาน GE ขึ้นต้นด้วย GE-AT งานฟรีแลนซ์ขึ้นต้นด้วย AT แยกลำดับกันชัดเจน','ทัวร์แนะนำการใช้งานครั้งแรก และปุ่ม "วิธีใช้" เปิดดูซ้ำได้ทุกเมื่อ','คำแนะนำสั้น ๆ ตอนเจอฟีเจอร์ที่ยังไม่เคยใช้','"งานของฉัน" จำรหัสงานที่ส่งจากเครื่องนี้ กดดูสถานะได้ทันที','ปุ่มคัดลอกรหัส และลิงก์ติดตามงานส่งต่อให้คนอื่นได้','ดูดสีจากหน้าจอได้ในขั้นเลือกโทนสี (เบราว์เซอร์ที่รองรับ)','แสดงเลขเวอร์ชันท้ายหน้าเว็บ พร้อมหน้า "มีอะไรใหม่"']],
