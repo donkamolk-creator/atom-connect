@@ -100,6 +100,7 @@ function put_(b, admin) {
       }
       const jobs = all_('jobs');
       if (!admin) { d.status = 'pending'; d.revs = []; d.files = []; }
+      if (!admin && d.portal === 'free') { const st = find_('meta', 'state'); if (st && st.doc.freeOpen === false) throw new Error('freelance closed'); }
       const max = Math.max.apply(null, [100].concat(jobs.map(j => +j.num || 0)));
       if (!(+d.num > 100) || jobs.some(j => +j.num === +d.num)) d.num = max + 1;
       d.code = 'ATM-' + d.num;
