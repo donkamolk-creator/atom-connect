@@ -8,6 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
+const API_VERSION = '1.5.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -59,7 +60,7 @@ function doPost(e) {
   try {
     if (b.a === 'pull') {
       const st = find_('meta', 'state');
-      const r = { ok: true, admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
+      const r = { ok: true, ver: API_VERSION, admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
       if (admin) {
         r.briefs = {}; all_('briefs').forEach(x => { r.briefs[x.id] = x; });
         r.audit = all_('audit');
@@ -111,7 +112,7 @@ function put_(b, admin) {
       if (d.portal === 'free') d.freeNo = jobs.filter(j => j.portal === 'free').length + 1;
       const now = Date.now();
       if (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000) d.createdAt = now;
-      d.code = newCode_(jobs, +d.createdAt);
+      d.code = newCode_(jobs, +d.createdAt, d.portal);
       save_(col, id, d); return { ok: true, doc: d };
     }
     if (ex && !admin) throw new Error('exists');
@@ -142,10 +143,10 @@ function requesterRevOk_(o, n) {
   return n.status === o.status || n.status === 'doing';
 }
 
-/* รหัสติดตาม: AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) เช่น AT190225690001 (นับตามเวลาไทย) */
-function newCode_(jobs, t) {
+/* รหัสติดตาม: [GE-]AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) · งาน GE = GE-AT190225690001 · ฟรีแลนซ์ = AT190225690001 · นับแยกกัน (เวลาไทย) */
+function newCode_(jobs, t, portal) {
   const tz = 'Asia/Bangkok', dt = new Date(t);
-  const p = 'AT' + Utilities.formatDate(dt, tz, 'ddMM') + (+Utilities.formatDate(dt, tz, 'yyyy') + 543);
+  const p = (portal === 'org' ? 'GE-AT' : 'AT') + Utilities.formatDate(dt, tz, 'ddMM') + (+Utilities.formatDate(dt, tz, 'yyyy') + 543);
   const n = jobs.reduce((m, j) => { const c = String(j.code || ''); return c.indexOf(p) === 0 ? Math.max(m, +c.slice(p.length) || 0) : m; }, 0) + 1;
   return p + ('000' + n).slice(-4);
 }
@@ -160,7 +161,7 @@ function notify_(job, brief) {
     const lines = [
       'มีงานใหม่เข้าคิว ATOM connect', '',
       'รหัสงาน: ' + job.code,
-      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'สั่งงานนักวิชาการศึกษา'),
+      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'งาน GE (นักวิชาการศึกษา)'),
       'ชื่องาน: ' + title,
       'ผู้สั่ง: ' + (brief.name || job.requester || '-') + (brief.dept || job.dept ? ' · ' + (brief.dept || job.dept) : ''),
       'ความด่วน: ' + (URG_TH[job.urgency] || 'ปกติ') + (job.urgentReason ? ' (' + job.urgentReason + ')' : ''),
