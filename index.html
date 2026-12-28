@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.11">
+<meta name="version" content="1.8.12">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.11</title>
+<title>ATOM connect · เวอร์ชัน 1.8.12</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,6 +238,11 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .step.on i{background:var(--grad)}.step.cur{color:var(--ink);font-weight:700}
 .sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:30px 0 14px}
 .sec-h p{margin:4px 0 0;color:var(--mute)}
+.vip{margin:0 0 16px;border:2px solid var(--r);border-radius:18px;background:var(--rbg);padding:12px}
+.vip-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 10px}.vip-h b{font:700 20px Anuphan,sans-serif;color:var(--r)}.vip-h b::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--r);margin-right:8px;vertical-align:1px}.vip-h span{color:var(--r);font-weight:600}
+.vip-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.vip-c{border-color:var(--r);border-left:6px solid var(--r)}
+.row.vip-r{border-left:6px solid var(--r);background:var(--rbg)}
+.very-n{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--rbg);color:var(--r);font-weight:600;font-size:15px}.very-n.out{border:2px solid var(--r)}
 .pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1000px){.pipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:-4px;padding-inline:4px}.col{flex:0 0 min(330px,84vw);scroll-snap-align:start}}
 .col{--sc:var(--mute);background:light-dark(#EEF2F7,#0F1629);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -628,10 +633,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
 
     <div class="sec-h" id="queueHead">
-      <div><h2>คิวงานตอนนี้</h2><p>งานด่วนขึ้นก่อนเสมอ กดที่การ์ดเพื่อดูบรีฟและประวัติการแก้ไข</p></div>
+      <div><h2>คิวงานตอนนี้</h2><p>งานด่วนมากแยกคิวแถบแดง แทรกก่อนทุกงาน กดที่การ์ดเพื่อดูบรีฟและประวัติการแก้ไข</p></div>
       <div class="seg view" role="group" aria-label="มุมมอง"><button type="button" class="m" id="vPipe" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>กระดาน</button><button type="button" class="m" id="vList" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>รายการ</button></div>
     </div>
     <p class="swipe">ปัดซ้าย–ขวาเพื่อดูสถานะอื่น</p>
+    <div class="vip" id="vipLane" hidden></div>
     <div class="pipe" id="pipe"></div>
     <div id="listView" hidden>
       <div class="filters">
@@ -983,6 +989,9 @@ function renderHeader(){
 const pubTitle=j=>j.portal==='free'?`คิวงานส่วนตัว #${String(j.freeNo||0).padStart(2,'0')}`:(j.title||'');
 const sortJobs=a=>a.slice().sort((x,y)=>(x.status==='done')-(y.status==='done')||URG_RANK[x.urgency]-URG_RANK[y.urgency]||(x.receivedAt||0)-(y.receivedAt||0));
 let view='pipe';
+const VERY_MAX=3;
+const rqHash=e=>{let h=2166136261;for(const c of String(e||'').trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
+function veryUsed(email,name){const h=email?rqHash(email):'';return S.jobs.filter(j=>j.status!=='done'&&j.urgency==='very'&&j.portal==='org'&&(j.rqh?j.rqh===h:!!name&&j.requester===name)).length}
 const queuePos=j=>{const p=sortJobs(S.jobs.filter(x=>x.status==='pending'));const i=p.findIndex(x=>x.id===j.id);return i<0?0:i+1};
 const ago=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
 function renderBoard(){
@@ -1002,9 +1011,11 @@ function renderBoard(){
   if(!LOADED){$('pipe').innerHTML='<div class="empty" style="grid-column:1/-1">กำลังโหลดคิวงาน…</div>';$('rows').innerHTML='';return}
   if(!S.jobs.length){$('pipe').innerHTML='<div class="empty" style="grid-column:1/-1"><img class="mas" src="mascot/m-box.webp" alt="">ยังไม่มีงานในคิว เป็นคนแรกที่ส่งบรีฟได้เลย</div>';$('rows').innerHTML='';return}
   /* pipeline */
-  const sorted=sortJobs(S.jobs);
+  const sorted=sortJobs(S.jobs),vip=sorted.filter(j=>j.urgency==='very'&&j.status!=='done');
+  $('vipLane').hidden=!vip.length||view!=='pipe';
+  $('vipLane').innerHTML=vip.length?`<div class="vip-h"><b>คิวด่วนมาก</b><span>แทรกก่อนทุกงาน · ${vip.length} งาน</span></div><div class="vip-list">${vip.map(j=>`<button type="button" class="jc vip-c" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span><span class="pill s-${esc(j.status)}">${esc(ST[j.status]||'')}</span></span><span class="t">${esc(pubTitle(j))}</span><span class="m">${j.status==='pending'?`<span class="qno">คิวที่ ${queuePos(j)}</span> · `:''}รับเข้า ${ago(j.receivedAt)}</span></button>`).join('')}</div>`:'';
   $('pipe').innerHTML=ST_ORDER.map(s=>{
-    let list=sorted.filter(j=>j.status===s);if(s==='done')list=list.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+    let list=sorted.filter(j=>j.status===s&&!(j.urgency==='very'&&s!=='done'));if(s==='done')list=list.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
     const max=s==='done'?3:4,show=list.slice(0,max);
     return `<div class="col c-${s}"><div class="col-h"><i></i><b>${ST[s]}</b><span class="n">${list.length}</span></div>
       ${show.map(j=>jobCard(j,s)).join('')||`<div class="none">${s==='pending'?'ไม่มีงานรอคิว':s==='doing'?'ยังไม่มีงานที่กำลังทำ':s==='review'?'ไม่มีงานรอตรวจ':'ยังไม่มีงานเสร็จ'}</div>`}
@@ -1012,7 +1023,7 @@ function renderBoard(){
   /* list view */
   const qq=$('q').value.trim().toLowerCase(),fc=$('fCat').value,fs=$('fSt').value;
   const rows=sorted.filter(j=>(!fc||j.cat===fc)&&(!fs||j.status===fs)&&(!qq||j.code.toLowerCase().includes(qq)||pubTitle(j).toLowerCase().includes(qq)));
-  $('rows').innerHTML=rows.length?rows.map(j=>`<button type="button" class="row${j.portal==='free'?' priv':''}" data-id="${esc(j.id)}">
+  $('rows').innerHTML=rows.length?rows.map(j=>`<button type="button" class="row${j.portal==='free'?' priv':''}${j.urgency==='very'&&j.status!=='done'?' vip-r':''}" data-id="${esc(j.id)}">
     <span class="code">${esc(j.code)}</span>
     <span class="ti-cell"><div class="ti">${esc(pubTitle(j))}</div><div class="meta">${esc(CAT[j.cat]||'')}${j.portal==='org'&&j.dept?' · '+esc(j.dept):''} · รับเข้า ${fmt(j.receivedAt)}</div></span>
     <span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency]||'')}</span>
@@ -1350,7 +1361,7 @@ function bfFields(T){
   f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
   if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
   if(T.design){f.push({k:'theme',t:'theme',label:'ธีม / อารมณ์ของงาน',req:1,sec:2},{k:'color',t:'color',label:'โทนสี',req:1,sec:2},{...LOGOS,sec:2},{k:'ref',t:'url',label:'ตัวอย่างงานที่ชอบ',ph:'https://',hint:'ไม่บังคับ แนบลิงก์ภาพหรือเพจที่อยากได้ประมาณนี้',sec:2})}
-  f.push(ch('urg','ความด่วน',[['normal','ปกติ · 5–7 วันทำการ'],['urgent','ด่วน · 3–4 วันทำการ'],['very','ด่วนมาก · 1–2 วันทำการ']],{req:1,sec:3,hint:'นับเฉพาะวันทำการ จันทร์–ศุกร์ ถัดจากวันที่ส่งบรีฟ เลือกความด่วนก่อน แล้วเลือกวันที่'}),
+  f.push(ch('urg','ความด่วน',[['normal','ปกติ · 5–7 วันทำการ'],['urgent','ด่วน · 3–4 วันทำการ'],['very','ด่วนมาก · 1–2 วันทำการ · แทรกทุกคิว']],{req:1,sec:3,hint:'นับเฉพาะวันทำการ จันทร์–ศุกร์ ถัดจากวันที่ส่งบรีฟ · ด่วนมากจำกัดคนละ '+VERY_MAX+' งานที่ยังไม่เสร็จ'}),
          {k:'date',t:'date',label:T.dateLabel||'วันที่ต้องใช้งาน',req:1,sec:3},
          {k:'why',t:'text',label:'เหตุผลที่ต้องด่วน / เดดไลน์จริง',req:1,ph:'เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น.',sec:3,when:v=>v.urg==='very'});
   return f;
@@ -1403,8 +1414,16 @@ const leadMin=u=>{let n=(LEAD[u]||LEAD.normal)[0];const d=new Date(dayKey(NOW())
 function bfLead(){const v=BF.vals,el=$('bf_date');if(!el)return;const u=v.urg||'normal',m=leadMin(u),L=LEAD[u]||LEAD.normal;el.min=m;
   let h=el.parentElement.querySelector('.lead-h');if(!h){h=document.createElement('div');h.className='hint lead-h';el.after(h)}
   h.textContent=v.urg?`${L[2]}ใช้เวลา ${L[0]}–${L[1]} วันทำการ เลือกได้ตั้งแต่ ${fmtD(m)} เป็นต้นไป`:'เลือกความด่วนด้านบนก่อน ระบบจะบอกวันที่เร็วที่สุดที่เลือกได้'}
+function bfVeryNote(){const v=BF.vals,f=document.querySelector('#bfDetail [data-k=urg]');if(!f)return;let n=f.querySelector('.very-n');
+  if(v.urg!=='very'){if(n)n.remove();return}
+  if(!n){n=document.createElement('div');n.className='very-n';f.append(n)}
+  let me={};try{me=JSON.parse(localStorage.getItem(BF_ME)||'{}')||{}}catch(e){}
+  const em=($('oEmail')?.value||'').trim()||me.e||'',nm=($('oName')?.value||'').trim()||me.n||'';
+  if(!em&&!nm){n.className='very-n';n.textContent=`ด่วนมากแทรกก่อนทุกงาน ใช้ได้คนละ ${VERY_MAX} งานที่ยังไม่เสร็จ ระบบตรวจสิทธิ์ตอนกรอกผู้สั่งงาน`;return}
+  const left=Math.max(0,VERY_MAX-veryUsed(em,nm));n.className='very-n'+(left?'':' out');
+  n.textContent=left?`ด่วนมากแทรกก่อนทุกงาน คุณใช้ได้อีก ${left} จาก ${VERY_MAX} งาน`:`คุณมีงานด่วนมากที่ยังไม่เสร็จครบ ${VERY_MAX} งานแล้ว เลือก "ด่วน" แทน หรือรอให้งานด่วนมากเสร็จก่อน`}
 function bfSync(){
-  const v=BF.vals,p=$('bfDetail');bfLead();
+  const v=BF.vals,p=$('bfDetail');bfLead();bfVeryNote();
   p.querySelectorAll('.bf-custom').forEach(el=>{const k=el.dataset.v.replace(/_custom$/,'');const x=v[k];el.hidden=!(Array.isArray(x)?x.includes('__custom'):x==='__custom')});
   {const FF=bfT()?bfFields(bfT()):[];p.querySelectorAll('[data-when]').forEach(el=>{const f=FF.find(x=>x.k===el.dataset.k);el.hidden=!(f&&f.when&&f.when(v))})}
   const pk=$('bfPick');if(pk){pk.hidden=v.cmode!=='pick';bfPalette()}
@@ -1437,7 +1456,8 @@ function bfValidate(s){
       if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'||f.t==='purpose'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
       else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
   if(s===2){[['oEmail','อีเมลมหาวิทยาลัย'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อกลับ']].forEach(([k,l])=>{if(k==='oContact'&&$('oContactMail').checked)return;if(!$(k).value.trim())miss.push([k,k==='oContact'?'กรอกช่องทางติดต่อกลับ หรือติ๊ก "ติดต่อทางอีเมลมหาวิทยาลัย"':'กรอก'+l])});
-    const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th'])}
+    const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th']);
+    if(BF.vals.urg==='very'&&em&&veryUsed(em,$('oName').value.trim())>=VERY_MAX)miss.push(['',`คุณมีงานด่วนมากที่ยังไม่เสร็จครบ ${VERY_MAX} งานแล้ว ย้อนกลับไปเปลี่ยนความด่วนเป็น "ด่วน" หรือรอให้งานด่วนมากเสร็จก่อน`])}
   if(!miss.length)return true;
   miss.forEach(([k,m])=>k&&bfMark(k,m));
   er.hidden=false;er.textContent=miss.length===1?miss[0][1]:`ยังขาดอีก ${miss.length} ข้อ: `+miss.map(m=>m[1]).join(' · ');
@@ -1520,7 +1540,7 @@ $('orgForm').onsubmit=async e=>{
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
-  const job={id,num,code,portal:'org',tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const job={id,num,code,portal:'org',rqh:rqHash(val('oEmail')),tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
   const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='g1'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
@@ -1880,10 +1900,10 @@ addEventListener('hashchange',()=>{if(deepTrack())return;route();scrollTo(0,0);f
   const sec=document.querySelector('main > section:not([hidden])');if(sec){sec.classList.remove('page-in');void sec.offsetWidth;sec.classList.add('page-in')}});
 function render(){renderFree();renderHeader();renderBoard();renderPortfolio();renderAdmin();stamps();renderVer();renderMine();
   $('sysBanner').innerHTML=DEMO?'<div class="banner">โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet ข้อมูลในหน้านี้เป็นตัวอย่างและเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (ใส่ลิงก์ Apps Script ในไฟล์ config.js)</div>':''}
-function setView(v){view=v;$('vPipe').setAttribute('aria-pressed',v==='pipe');$('vList').setAttribute('aria-pressed',v==='list');$('pipe').hidden=v!=='pipe';$('listView').hidden=v!=='list'}
+function setView(v){view=v;$('vPipe').setAttribute('aria-pressed',v==='pipe');$('vList').setAttribute('aria-pressed',v==='list');$('pipe').hidden=v!=='pipe';$('listView').hidden=v!=='list';$('vipLane').hidden=v!=='pipe'||!$('vipLane').innerHTML}
 $('vPipe').onclick=()=>setView('pipe');$('vList').onclick=()=>setView('list');
 $('q').oninput=$('fCat').onchange=$('fSt').onchange=renderBoard;
-$('rows').onclick=$('pipe').onclick=e=>{const m=e.target.closest('[data-more]');if(m){$('fSt').value=m.dataset.more;setView('list');renderBoard();$('listView').scrollIntoView({block:'start'});return}
+$('rows').onclick=$('pipe').onclick=$('vipLane').onclick=e=>{const m=e.target.closest('[data-more]');if(m){$('fSt').value=m.dataset.more;setView('list');renderBoard();$('listView').scrollIntoView({block:'start'});return}
   const r=e.target.closest('[data-id]');if(r)openJob(r.dataset.id)};
 $('trackForm').onsubmit=e=>{e.preventDefault();showTrack($('trackQ').value)};
 $('trackQ').addEventListener('input',()=>{if(!$('trackQ').value.trim()){$('trackOut').innerHTML='';lastTrack=''}});
@@ -1897,8 +1917,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.11';
+const APP_VER='1.8.12';
 const CHANGELOG=[
+  ['1.8.12','29 ธ.ค. 2569',['งานด่วนมากแยกเป็นคิวแถบแดงบนสุด แทรกก่อนทุกงาน','จำกัดงานด่วนมากคนละ 3 งานที่ยังไม่เสร็จ']],
   ['1.8.11','29 ธ.ค. 2569',['ผู้สั่งเลือกกลุ่มงานใหญ่ 4 กลุ่ม: งานในหน้าที่ · งานยุทธศาสตร์ · งานพัฒนา · งานอื่น ๆ แต่ละข้อมีหมายเหตุขอบเขตงาน','งานในหน้าที่เลือกรายวิชาที่ดูแลเพิ่มได้ (ไม่บังคับ)']],
   ['1.8.10','29 ธ.ค. 2569',['คำถาม "งานนี้คืองานแบบไหน" แบ่ง 2 กลุ่ม งานในหน้าที่ / งานอื่น ๆ ที่ขอให้ช่วย ทุกตัวเลือกมีคำอธิบายและตัวอย่าง กันเลือกผิด','งานรายวิชาเลือกได้ 4 วิชาที่ดูแล · ไม่ได้เลือกไว้ให้ล่วงหน้า ผู้สั่งต้องเลือกเอง']],
   ['1.8.9','29 ธ.ค. 2569',['หน้ากรอกรายละเอียดมีหัวบอกชัดว่าเป็นงานประชาสัมพันธ์หรืองานนักวิชาการศึกษา และงานที่เลือก','ผู้สั่งเลือก "งานนี้ใช้เพื่ออะไร" ระบบจัดเข้าข้อ TOR ในสมุดผลงานให้อัตโนมัติ']],
