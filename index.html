@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.10">
+<meta name="version" content="1.8.11">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.10</title>
+<title>ATOM connect · เวอร์ชัน 1.8.11</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -462,7 +462,7 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 .bf-cat{display:inline-block;padding:3px 12px;border-radius:999px;font-size:15px;font-weight:700;color:#fff;background:var(--indigo)}.bf-cat.c-pr{background:#DB2777}.bf-cat.c-acad{background:#4F46E5}
 .pur-h{margin:14px 0 8px;font-weight:700;color:var(--indigo)}.pur-list{display:grid;gap:10px}
 .pur-o{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;background:var(--card)}
-.pur-o input{flex:none;width:22px;height:22px;margin-top:3px}.pur-o b{display:block;font-size:18px}.pur-o small{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:2px}
+.pur-o input{flex:none;width:22px;height:22px;margin-top:3px}.pur-o b{display:block;font-size:19px}.pur-o .pur-scope{font-weight:700;color:var(--indigo);margin-top:4px}.pur-o ul{margin:2px 0 0;padding-left:20px;color:var(--mute);font-size:15px;line-height:1.5}.pur-o small{display:block;color:var(--mute);font-size:15px;line-height:1.45;margin-top:2px}
 .pur-o:has(input:checked){border-color:var(--indigo);background:var(--soft);box-shadow:0 0 0 2px var(--indigo) inset}
 .bf-tname{font:700 26px/1.25 Anuphan,sans-serif;margin:6px 0 2px}
 .bf-sec{border-top:1px solid var(--line);padding-top:22px;margin-top:24px}
@@ -1337,16 +1337,15 @@ const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>{x
 const fgOn=h=>lum(h)>.45?'#111827':'#FFFFFF';
 const swName=h=>(SWATCH.find(s=>s[0].toLowerCase()===h.toLowerCase())||[])[1]||'';
 const PURPOSE=[
- {k:'stu',tor:'1.2',g:'main',t:'ประชาสัมพันธ์ถึงนักศึกษา',d:'ข่าวสาร กิจกรรม หรือเรื่องที่อยากให้นักศึกษารับรู้และสนใจ เช่น โปสเตอร์ชวนเข้าร่วมกิจกรรม ประกาศถึงนักศึกษา'},
- {k:'teach',tor:'1.2',g:'main',t:'สื่อการสอน / งานวิชาการ',d:'สไลด์ เอกสารประกอบการสอน สื่อการเรียนรู้ รายงานหรือข้อมูลด้านวิชาการ'},
- {k:'course',tor:'1.1',g:'main',t:'งานของรายวิชาที่ดลกมลดูแล',d:'ตารางเรียน–ตารางสอน กลุ่มเรียน ห้องเรียน ข้อมูลรายวิชาในระบบทะเบียน ของ 4 วิชาที่ดูแล (เลือกวิชาด้านล่าง)'},
- {k:'org',tor:'4.1',g:'other',t:'ประชาสัมพันธ์ภายในองค์กร',d:'ประกาศหรือข่าวสารถึงบุคลากร งานประชุม งานภายในสถาบัน (งานของฝ่ายบริหารที่ขอให้ช่วยทำ)'},
- {k:'assign',tor:'4.1',g:'other',t:'งานมอบหมาย / ช่วยงานเพื่อนร่วมงาน',d:'คณะทำงานโครงการของสถาบันหรือมหาวิทยาลัย ข้อมูลนำเสนอผู้บริหารเร่งด่วน งานที่ขอให้ช่วยหรือทำแทน'},
- {k:'inst',tor:'4.2',g:'other',t:'เผยแพร่ข่าวสถาบันสู่สาธารณะ',d:'ข่าว ผลงาน ภาพกิจกรรมของสถาบัน ลงเพจหรือเว็บไซต์ทางการ ให้คนทั่วไปรู้จัก GE'}];
+ {k:'g1',tor:'1.2',t:'งานในหน้าที่ (งานประจำ)',d:['งานสนับสนุนการเรียนการสอนและวิชาการ: ผลิตสื่อการสอน งานวิชาการ และประชาสัมพันธ์ถึงนักศึกษา (เรื่องที่อยากให้นักศึกษารับรู้และสนใจ)','งานบริหารจัดการรายวิชา GE ที่ดลกมลดูแล 4 วิชา: ตารางเรียน–ตารางสอน กลุ่มเรียน ห้องเรียน ข้อมูลรายวิชาในระบบทะเบียน']},
+ {k:'g2',tor:'2.1',t:'งานยุทธศาสตร์',d:['งานตามแผนยุทธศาสตร์ / แผนปฏิบัติการของสถาบัน ที่ GE รับมาตามทิศทางของมหาวิทยาลัย และหัวหน้ามอบหมายให้','เช่น โครงการหรือกิจกรรมตามตัวชี้วัดของสถาบัน']},
+ {k:'g3',tor:'3.1',t:'งานพัฒนา',d:['งานเชิงพัฒนา: งานวิจัย นวัตกรรม คู่มือปฏิบัติงาน งานวิเคราะห์ งานพัฒนาระบบงาน','การพัฒนาตนเอง: อบรม สัมมนา ศึกษาดูงาน']},
+ {k:'g4',tor:'4.1',t:'งานอื่น ๆ (ขอให้ช่วย)',d:['งานที่ไม่ใช่งานในหน้าที่ประจำ ขอให้ช่วยหรือทำแทน เช่น ประชาสัมพันธ์ภายในองค์กร (งานฝ่ายบริหาร) คณะทำงานโครงการของสถาบัน / มหาวิทยาลัย ข้อมูลนำเสนอผู้บริหารเร่งด่วน','เผยแพร่ข่าวและผลงานของสถาบันสู่สาธารณะ']}];
 const COURSES=['GE200092 สมดุลชีวิตดิจิทัล','GE200094 รักษ์โลกง่าย ๆ ในชีวิตดิจิทัล','GE400092 พืชผักสวนครัว','GE600097 รู้เท่าทันไวรัล'];
 const purOf=k=>PURPOSE.find(p=>p.k===k);
+const torFromVals=v=>v.purpose==='g1'&&v.course?'1.1':purOf(v.purpose)?.tor||'1.2';
 function bfFields(T){
-  const f=[{k:'purpose',t:'purpose',label:'ประเภทของงาน',req:1,sec:0},ch('course','รายวิชา',COURSES,{req:1,sec:0,when:v=>v.purpose==='course'}),{k:'topic',t:'text',label:T.topic,req:1,ph:T.topicPh,sec:1},{k:'detail',t:'textarea',label:'รายละเอียด / ข้อความที่ต้องมี',req:1,ph:T.detailPh,sec:1}];
+  const f=[{k:'purpose',t:'purpose',label:'กลุ่มงาน',req:1,sec:0},ch('course','เกี่ยวกับรายวิชาที่ดลกมลดูแลไหม',COURSES,{sec:0,when:v=>v.purpose==='g1',hint:'ไม่บังคับ ถ้าเป็นงานของรายวิชาเหล่านี้ เลือกวิชาด้วย ถ้าไม่เกี่ยว ข้ามได้'}),{k:'topic',t:'text',label:T.topic,req:1,ph:T.topicPh,sec:1},{k:'detail',t:'textarea',label:'รายละเอียด / ข้อความที่ต้องมี',req:1,ph:T.detailPh,sec:1}];
   (T.extra||[]).forEach(x=>f.push({...x,sec:1}));
   f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
   if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
@@ -1361,7 +1360,7 @@ function fldHtml(f){
   const id='bf_'+f.k,rq=f.req?' <span class="req">*</span>':'',hint=f.hint?`<div class="hint">${esc(f.hint)}</div>`:'';
   if(f.t==='text'||f.t==='url'||f.t==='date')return `<div class="fld" data-k="${f.k}"${f.when?' data-when':''}><label for="${id}">${esc(f.label)}${rq}</label><input id="${id}" data-v="${f.k}" type="${f.t==='url'?'url':f.t}"${f.t==='date'?` min="${dayKey(NOW())}"`:''}${f.t==='url'?' inputmode="url"':''} placeholder="${esc(f.ph||'')}">${hint}</div>`;
   if(f.t==='textarea')return `<div class="fld" data-k="${f.k}"><label for="${id}">${esc(f.label)}${rq}</label><textarea id="${id}" data-v="${f.k}" placeholder="${esc(f.ph||'')}"></textarea>${hint}</div>`;
-  if(f.t==='purpose')return `<fieldset class="fld pur" data-k="purpose"><legend>${esc(f.label)}${rq}</legend>${[['main','งานในหน้าที่ของดลกมล'],['other','งานอื่น ๆ · ขอให้ช่วย ไม่ใช่งานในหน้าที่ประจำ']].map(([g,h])=>`<p class="pur-h">${h}</p><div class="pur-list">${PURPOSE.filter(p=>p.g===g).map(p=>`<label class="pur-o"><input type="radio" name="bf_purpose" value="${p.k}"><span><b>${esc(p.t)}</b><small>${esc(p.d)}</small></span></label>`).join('')}</div>`).join('')}</fieldset>`;
+  if(f.t==='purpose')return `<fieldset class="fld pur" data-k="purpose"><legend>${esc(f.label)}${rq}</legend><div class="pur-list">${PURPOSE.map(p=>`<label class="pur-o"><input type="radio" name="bf_purpose" value="${p.k}"><span><b>${esc(p.t)}</b><small class="pur-scope">ขอบเขตงาน</small><ul>${p.d.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></span></label>`).join('')}</div></fieldset>`;
   if(f.t==='chips'||f.t==='multi'){const ty=f.t==='chips'?'radio':'checkbox';
     return `<fieldset class="fld" data-k="${f.k}"${f.when?' data-when':''}><legend>${esc(f.label)}${rq}</legend>${hint?hint.replace('class="hint"','class="hint" style="margin:-4px 0 8px"'):''}<div class="chips">${f.opts.map(o=>`<label class="chip"><input type="${ty}" name="${id}" value="${esc(optV(o))}"> ${esc(optL(o))}</label>`).join('')}${f.custom?`<label class="chip"><input type="${ty}" name="${id}" value="__custom"> กำหนดเอง</label>`:''}${f.fit?`<label class="chip fit"><input type="${ty}" name="${id}" value="${FIT}"> ✨ ${FIT}</label>`:''}</div>${f.custom?`<input class="bf-custom" data-v="${f.k}_custom" placeholder="ระบุ${esc(f.label)}" hidden>`:''}</fieldset>`}
   if(f.t==='theme')return `<fieldset class="fld" data-k="theme"><legend>${esc(f.label)}${rq}</legend><div class="themes">${THEMES.map(([k,n,d,c])=>`<label class="thc" title="${esc(STY[k].look)}"><input type="radio" name="bf_theme" value="${k}"><span class="thv"><span class="pal">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>${k!=='fit'?`<img src="styles/${k}.jpg" alt="ตัวอย่างสไตล์${esc(n)}" loading="lazy" onerror="this.remove()">`:''}</span><b>${esc(n)}</b><small>${esc(d)}</small><small class="look">${esc(STY[k].look)}</small></label>`).join('')}</div></fieldset>`;
@@ -1382,7 +1381,7 @@ function renderDetail(){
   const T=bfT();if(!T)return;const F=bfFields(T);
   $('bfChosen').innerHTML=`<span class="ti">${ico(T.k)}</span><div><span class="bf-cat c-${T.cat}">${BF_CAT[T.cat]}</span><h2 class="bf-tname">${esc(T.name)}</h2><span class="muted small">${esc(T.ex||'')}</span></div><button type="button" class="btn sm" data-step="0">เปลี่ยนงาน</button>`;
   const sec=(n,h,hint)=>{const fs=F.filter(f=>f.sec===n);return fs.length?`<div class="bf-sec"><h3>${h}</h3>${hint?`<p class="hint">${hint}</p>`:''}${fs.map(fldHtml).join('')}</div>`:''};
-  $('bfDetail').innerHTML=sec(0,'งานนี้คืองานแบบไหน','อ่านคำอธิบายแล้วเลือกข้อที่ตรงที่สุด ช่วยให้จัดหมวดงานได้ถูกต้อง')+sec(1,'เนื้อหางาน','ยิ่งละเอียด งานยิ่งตรงใจ และไม่ต้องแก้หลายรอบ')+sec(2,'หน้าตางาน','ไม่แน่ใจข้อไหน เลือก "✨ ตามความเหมาะสม" ได้เลย')+sec(3,'กำหนดส่ง','');
+  $('bfDetail').innerHTML=sec(0,'งานนี้อยู่ในกลุ่มไหน','อ่านขอบเขตงานใต้แต่ละข้อ แล้วเลือกข้อที่ตรงที่สุด')+sec(1,'เนื้อหางาน','ยิ่งละเอียด งานยิ่งตรงใจ และไม่ต้องแก้หลายรอบ')+sec(2,'หน้าตางาน','ไม่แน่ใจข้อไหน เลือก "✨ ตามความเหมาะสม" ได้เลย')+sec(3,'กำหนดส่ง','');
   bfApply();
 }
 function bfRead(){
@@ -1521,8 +1520,8 @@ $('orgForm').onsubmit=async e=>{
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
-  const job={id,num,code,portal:'org',tor:purOf(v.purpose)?.tor||'1.2',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='course'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
+  const job={id,num,code,portal:'org',tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='g1'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · รหัสนี้ถูกจำไว้ใน "งานของฉัน" ที่หน้าแรกแล้ว</p>${doneActions(job.code)}</div>`;rememberJob(job);$('oDone').scrollIntoView({block:'center'})}
@@ -1898,8 +1897,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.10';
+const APP_VER='1.8.11';
 const CHANGELOG=[
+  ['1.8.11','29 ธ.ค. 2569',['ผู้สั่งเลือกกลุ่มงานใหญ่ 4 กลุ่ม: งานในหน้าที่ · งานยุทธศาสตร์ · งานพัฒนา · งานอื่น ๆ แต่ละข้อมีหมายเหตุขอบเขตงาน','งานในหน้าที่เลือกรายวิชาที่ดูแลเพิ่มได้ (ไม่บังคับ)']],
   ['1.8.10','29 ธ.ค. 2569',['คำถาม "งานนี้คืองานแบบไหน" แบ่ง 2 กลุ่ม งานในหน้าที่ / งานอื่น ๆ ที่ขอให้ช่วย ทุกตัวเลือกมีคำอธิบายและตัวอย่าง กันเลือกผิด','งานรายวิชาเลือกได้ 4 วิชาที่ดูแล · ไม่ได้เลือกไว้ให้ล่วงหน้า ผู้สั่งต้องเลือกเอง']],
   ['1.8.9','29 ธ.ค. 2569',['หน้ากรอกรายละเอียดมีหัวบอกชัดว่าเป็นงานประชาสัมพันธ์หรืองานนักวิชาการศึกษา และงานที่เลือก','ผู้สั่งเลือก "งานนี้ใช้เพื่ออะไร" ระบบจัดเข้าข้อ TOR ในสมุดผลงานให้อัตโนมัติ']],
   ['1.8.8','29 ธ.ค. 2569',['สมุดผลงานจัดเป็น 4 กลุ่ม: งานประจำ · งานยุทธศาสตร์ · งานเชิงพัฒนา · งานอื่น ๆ แล้วแยกข้อย่อยในแต่ละกลุ่ม','ตัวกรองเลือกได้ทั้งกลุ่มหรือข้อเดียว · พิมพ์ / PDF และ CSV เรียงตามกลุ่มและข้อ']],
