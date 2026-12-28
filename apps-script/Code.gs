@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.8.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.9.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -69,6 +69,10 @@ function doPost(e) {
       return out_(r);
     }
     if (b.a === 'put') return out_(put_(b, admin));
+    if (b.a === 'deliver') {
+      if (!admin) throw new Error('admin only');
+      return out_(deliver_(b));
+    }
     if (b.a === 'setNotify' || b.a === 'testNotify') {
       if (!admin) throw new Error('admin only');
       if (b.a === 'setNotify') {
@@ -98,7 +102,9 @@ function put_(b, admin) {
     if (col === 'jobs') {
       if (ex) {
         if (!admin && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
-        save_(col, id, d, ex.row); return { ok: true, doc: d };
+        save_(col, id, d, ex.row);
+        if (!admin) notifyRev_(d);   // คนสั่งงานขอแก้ไข: ส่งอีเมลแจ้งทันที
+        return { ok: true, doc: d };
       }
       const jobs = all_('jobs');
       if (!admin) { d.status = 'pending'; d.revs = []; d.files = []; }
@@ -177,6 +183,51 @@ function notify_(job, brief) {
     if (SITE_URL) lines.push('', 'เปิดคิวงาน: ' + SITE_URL);
     const subject = (job.urgency === 'very' ? 'ด่วนมาก · ' : '') + '[ATOM connect] งานใหม่ ' + job.code + ' ' + title;
     MailApp.sendEmail({ to: to, subject: subject.slice(0, 240), body: lines.join('\n'), name: 'ATOM connect' });
+  } catch (e) { console.error(e); }
+}
+
+const isMail_ = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || '').trim());
+const trackUrl_ = code => SITE_URL ? SITE_URL + '#t=' + encodeURIComponent(code) : '';
+
+/* แอดมินส่งงานถึงอีเมลผู้สั่งงาน (อีเมลจากบรีฟ) */
+function deliver_(b) {
+  const job = find_('jobs', String(b.id || '')), br = find_('briefs', String(b.id || ''));
+  if (!job) throw new Error('no job');
+  const j = job.doc, brief = (br && br.doc) || {}, to = String(brief.email || '').trim();
+  if (!isMail_(to)) throw new Error('no requester email');
+  const lk = String(b.link || '').trim();
+  if (!/^https:\/\//i.test(lk)) throw new Error('bad link');
+  const label = String(b.label || 'ไฟล์งาน').slice(0, 40), title = j.title || brief.headline || brief.service || '(ไม่มีชื่องาน)';
+  const lines = [
+    'เรียน ' + (brief.name || 'ผู้สั่งงาน'), '',
+    'ส่งงาน ' + label + ' ของงาน ' + j.code + ' · ' + title,
+    b.msg ? '\n' + String(b.msg).slice(0, 2000) + '\n' : '',
+    'ลิงก์ไฟล์งาน: ' + lk,
+    b.note ? 'สิ่งที่ส่งมอบ: ' + String(b.note).slice(0, 300) : null, '',
+    trackUrl_(j.code) ? 'ตรวจงานหรือขอแก้ไข (พิมพ์สิ่งที่อยากแก้ ระบบแจ้งผู้ทำงานทันที):\n' + trackUrl_(j.code) : null, '',
+    'ดลกมล กาญจนางกูร (นักวิชาการศึกษา) · ATOM connect'
+  ].filter(x => x !== null);
+  const rt = notifyTo_().split(',')[0];
+  MailApp.sendEmail({ to: to, subject: ('[ATOM connect] ส่งงาน ' + label + ' · ' + j.code + ' ' + title).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect', replyTo: rt });
+  return { ok: true, to: to.replace(/^(.{2}).*(@.*)$/, '$1…$2') };
+}
+
+/* คนสั่งงานขอแก้ไขผ่านเว็บ: แจ้งอีเมลผู้ทำงาน */
+function notifyRev_(job) {
+  try {
+    const to = notifyTo_(); if (!to) return;
+    const r = (job.revs || [])[(job.revs || []).length - 1] || {}, title = job.title || '(ไม่มีชื่องาน)';
+    const lines = [
+      'มีคำขอแก้ไขงาน ' + job.code + ' · ' + title, '',
+      'Rev ที่: ' + (r.n || (job.revs || []).length),
+      'ผู้ขอแก้: ' + (r.by || '-') + (r.email ? ' · ' + r.email : ''), '',
+      'รายละเอียดที่ขอแก้:', String(r.note || '-').slice(0, 3000),
+      r.link ? '\nลิงก์อ้างอิง: ' + r.link : null
+    ].filter(x => x !== null);
+    if (trackUrl_(job.code)) lines.push('', 'เปิดงาน: ' + trackUrl_(job.code));
+    const o = { to: to, subject: ((job.urgency === 'very' ? 'ด่วนมาก · ' : '') + '[ATOM connect] ขอแก้ไข Rev ' + (r.n || '') + ' · ' + job.code + ' ' + title).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect' };
+    if (isMail_(r.email)) o.replyTo = String(r.email).trim();
+    MailApp.sendEmail(o);
   } catch (e) { console.error(e); }
 }
 
