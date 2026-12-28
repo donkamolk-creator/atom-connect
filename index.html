@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.9.0">
+<meta name="version" content="1.9.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.9.0</title>
+<title>ATOM connect · เวอร์ชัน 1.9.1</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,7 +46,7 @@ button{cursor:pointer}
 .mode{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;font-weight:600;font-size:17px;border:2px solid currentColor}
 .mode i{width:12px;height:12px;border-radius:50%;background:currentColor}
 .mode.on{color:var(--g);background:var(--gbg)}.mode.on i{animation:pulse 1.6s infinite}
-.mode.away{color:var(--o);background:var(--obg)}.mode.off{color:var(--mute);background:var(--soft)}
+.mode.away{color:var(--o);background:var(--obg)}.mode.leave{color:var(--r);background:var(--rbg)}.mode.off{color:var(--mute);background:var(--soft)}
 @keyframes pulse{50%{opacity:.35}}
 .theme{display:inline-flex;padding:3px;border-radius:999px;border:2px solid var(--line);background:var(--soft)}
 .theme button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);font-weight:600;font-size:16px}
@@ -238,6 +238,20 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .step.on i{background:var(--grad)}.step.cur{color:var(--ink);font-weight:700}
 .sec-h{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:30px 0 14px}
 .sec-h p{margin:4px 0 0;color:var(--mute)}
+.cal{padding:16px;margin-bottom:28px}.cal-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}.cal-nav h3{flex:1;margin:0;font-size:22px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.cal-w{text-align:center;font-weight:700;color:var(--mute);font-size:14px;padding:4px 0}
+.cd{min-height:100px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden;min-width:0}
+.cd:hover{border-color:var(--indigo)}.cd.pad{background:transparent;border:0;cursor:default}.cd.we{background:var(--soft)}
+.cd .dn{font-weight:700;font-size:15px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}.cd.today .dn{background:var(--indigo);color:#fff}
+.cd.sel{outline:3px solid var(--indigo);outline-offset:-2px}.cd.lv{background:light-dark(#FEF3C7,#2A230F)}.lvb{font-size:12px;font-weight:700;color:var(--o)}
+.cj{display:block;font-size:12px;line-height:1.35;padding:2px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:light-dark(#E0E7FF,#1E2550);border-left:3px solid var(--indigo)}
+.cj.v{background:var(--rbg);color:var(--r);border-left-color:var(--r);font-weight:700}.cj.d{opacity:.55;text-decoration:line-through;border-left-color:var(--mute);background:var(--soft)}.cmore{font-size:12px;color:var(--mute)}
+.cal-lg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 2px 0;font-size:14px;color:var(--mute)}.cal-lg span{display:inline-flex;align-items:center;gap:6px}.cal-lg i.cj{width:18px;height:10px;padding:0;text-decoration:none;border-left:0;background:var(--indigo);opacity:1}.cal-lg i.cj.v{background:var(--r)}.cal-lg i.cj.d{background:var(--mute)}.lvdot{width:14px;height:14px;border-radius:4px;background:light-dark(#FEF3C7,#2A230F);border:1px solid var(--o)}
+.cal-day{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}.cal-day h3{margin:0;font-size:19px}.lvnote{background:light-dark(#FEF3C7,#2A230F);color:var(--o);font-weight:600;border-radius:10px;padding:10px 12px}
+.cdj{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;text-align:left;cursor:pointer}.cdj:hover{border-color:var(--indigo)}.cdj .code{font-weight:700;color:var(--indigo)}.cdj .t{flex:1;min-width:140px;font-weight:600}
+.cal-adm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.cal-adm [aria-pressed="true"]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
+#modeSeg .m.lv[aria-pressed="true"]{background:var(--r);color:#fff}
+@media(max-width:700px){.cal{padding:10px}.cd{min-height:56px;padding:3px;gap:2px;align-items:center}.cd .dn{width:24px;height:24px;font-size:13px}.cj{font-size:0;padding:0;height:5px;width:80%;border-left:0;background:var(--indigo)}.cj.v{background:var(--r)}.cj.d{background:var(--mute)}.cmore{font-size:10px}.lvb{font-size:10px}}
 .vip{margin:0 0 16px;border:2px solid var(--r);border-radius:18px;background:var(--rbg);padding:12px}
 .vip-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 10px}.vip-h b{font:700 20px Anuphan,sans-serif;color:var(--r)}.vip-h b::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--r);margin-right:8px;vertical-align:1px}.vip-h span{color:var(--r);font-weight:600}
 .vip-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.vip-c{border-color:var(--r);border-left:6px solid var(--r)}
@@ -633,6 +647,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     </div>
 
 
+    <div class="sec-h" id="calHead">
+      <div><h2>ปฏิทินงาน</h2><p>งานแต่ละวันตามวันที่ต้องใช้ · สีแดงคืองานด่วนมาก · กดวันที่เพื่อดูรายการงาน</p></div>
+    </div>
+    <div class="card cal" id="cal"></div>
+
     <div class="sec-h" id="queueHead">
       <div><h2>คิวงานตอนนี้</h2><p>งานด่วนมากแยกคิวแถบแดง แทรกก่อนทุกงาน กดที่การ์ดเพื่อดูบรีฟและประวัติการแก้ไข</p></div>
       <div class="seg view" role="group" aria-label="มุมมอง"><button type="button" class="m" id="vPipe" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>กระดาน</button><button type="button" class="m" id="vList" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>รายการ</button></div>
@@ -808,7 +827,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         <div class="card">
           <h3 style="margin-bottom:12px">สถานะของฉันตอนนี้</h3>
           <div class="seg" id="modeSeg"></div>
-          <p class="hint">นอกเวลา 16:00–09:00 น. และเสาร์–อาทิตย์ ระบบขึ้น "นอกเวลารับงาน" ให้อัตโนมัติ</p>
+          <p class="hint">นอกเวลา 16:00–09:00 น. และเสาร์–อาทิตย์ ระบบขึ้น "นอกเวลารับงาน" ให้อัตโนมัติ · ลาล่วงหน้า: กดวันที่ในปฏิทินงานหน้าแรก แล้วเลือก ลา / ลาป่วย</p>
         </div>
         <div class="card">
           <h3 style="margin-bottom:12px">กำลังทำอยู่ & โควตา</h3>
@@ -880,7 +899,9 @@ const ST_ORDER=['pending','doing','review','done'];
 const CAT={pr:'ประชาสัมพันธ์',acad:'นักวิชาการศึกษา',free:'งานส่วนตัว / ฟรีแลนซ์'};
 const URG={very:'ด่วนมาก',urgent:'ด่วน',normal:'ปกติ'};
 const URG_RANK={very:0,urgent:1,normal:2};
-const MODES={online:'กำลังรันงาน (Online)',meeting:'ติดประชุม',shoot:'ออกถ่ายงาน'};
+const MODES={online:'กำลังรันงาน (Online)',meeting:'ติดประชุม',shoot:'ออกถ่ายงาน',break:'พักเบรก'};
+const LEAVE={leave:'ลา',sick:'ลาป่วย'};
+const leaveOn=k=>(S.state.leaves||{})[k]||'';
 const HOUR=3600e3,DAY=24*HOUR,TZ=7*HOUR;
 /* นาฬิกาที่เชื่อถือได้: เทียบกับเวลาเซิร์ฟเวอร์ (Cloudflare / Apps Script) เผื่อนาฬิกาเครื่องผู้ใช้ตั้งผิด */
 let SKEW=0,SKEW_OK=false;try{const k=JSON.parse(sessionStorage.getItem('atomconnect.skew')||'null');if(k&&typeof k.v==='number'){SKEW=k.v;SKEW_OK=true}}catch(e){}
@@ -976,15 +997,48 @@ setInterval(tickClock,1000);
 function renderHeader(){
   const t=NOW(),open=inHours(t),m=$('mode');
   tickClock();
-  if(!open){m.className='mode off';$('modeText').textContent='นอกเวลารับงาน'}
+  const lv=leaveOn(dayKey(t));
+  if(lv){m.className='mode leave';$('modeText').textContent=lv==='sick'?'ลาป่วยวันนี้':'ลาวันนี้'}
+  else if(!open){m.className='mode off';$('modeText').textContent='นอกเวลารับงาน'}
   else if(S.state.mode==='online'){m.className='mode on';$('modeText').textContent=MODES.online}
   else{m.className='mode away';$('modeText').textContent=MODES[S.state.mode]||MODES.meeting}
   const j=S.jobs.find(x=>x.code===S.state.now);
   $('nowT').innerHTML=j?`${esc(j.code)} · ${esc(pubTitle(j))}<span class="c">${esc(CAT[j.cat]||'')}</span>`:(S.state.now&&!j?esc(S.state.now):'ยังไม่ได้ระบุงาน');
-  const mm=!open?'sleep':S.state.mode==='meeting'?'chat':S.state.mode==='shoot'?'camera':'laptop-check';
+  const mm=lv==='sick'||!open?'sleep':lv?'wave':S.state.mode==='meeting'?'chat':S.state.mode==='shoot'?'camera':S.state.mode==='break'?'drink':'laptop-check';
   if(!$('nowM').src.endsWith('m-'+mm+'.webp'))$('nowM').src='mascot/m-'+mm+'.webp';
-  $('liveNote').textContent=open?'ส่งงานตอนนี้ เข้าคิวทันที':`ส่งบรีฟทิ้งไว้ได้ ระบบรับเข้า${new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short'})} 09:00 น.`;
+  $('liveNote').textContent=lv?`วันนี้${LEAVE[lv]} ส่งบรีฟทิ้งไว้ได้ เริ่มทำเมื่อกลับมาทำงาน`:open?'ส่งงานตอนนี้ เข้าคิวทันที':`ส่งบรีฟทิ้งไว้ได้ ระบบรับเข้า${new Date(nextOpen(t)).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'short'})} 09:00 น.`;
 }
+
+/* ---------- ปฏิทินงาน ---------- */
+const TH_MONF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const TH_DAYF=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+let calM='',calSel='';
+const jobDate=j=>{const d=j.pub&&j.pub.date;return /^\d{4}-\d{2}-\d{2}$/.test(d||'')?d:''};
+const calCls=j=>j.status==='done'?'d':j.urgency==='very'?'v':'s-'+j.status;
+function renderCal(){
+  const box=$('cal');if(!box)return;const today=dayKey(NOW());if(!calM)calM=today.slice(0,7);if(!calSel)calSel=today;
+  const [y,m]=calM.split('-').map(Number),start=new Date(Date.UTC(y,m-1,1)).getUTCDay(),days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const by={};S.jobs.forEach(j=>{const d=jobDate(j);if(d)(by[d]=by[d]||[]).push(j)});
+  for(const k in by)by[k].sort((a,b)=>(a.status==='done')-(b.status==='done')||URG_RANK[a.urgency]-URG_RANK[b.urgency]);
+  const cells=Array.from({length:start},()=>'<div class="cd pad" aria-hidden="true"></div>');
+  for(let d=1;d<=days;d++){const k=`${calM}-${String(d).padStart(2,'0')}`,L=by[k]||[],w=(start+d-1)%7,lv=leaveOn(k);
+    cells.push(`<button type="button" class="cd${k===today?' today':''}${k===calSel?' sel':''}${w===0||w===6?' we':''}${lv?' lv':''}" data-day="${k}" aria-label="${d} ${TH_MONF[m-1]}${lv?' '+LEAVE[lv]:''} งาน ${L.length} งาน"><span class="dn">${d}</span>${lv?`<span class="lvb">${LEAVE[lv]}</span>`:''}${L.slice(0,3).map(j=>`<span class="cj ${calCls(j)}">${esc(pubTitle(j))}</span>`).join('')}${L.length>3?`<span class="cmore">+${L.length-3} งาน</span>`:''}</button>`)}
+  const sd=new Date(calSel+'T00:00:00Z'),SL=by[calSel]||[],slv=leaveOn(calSel);
+  box.innerHTML=`<div class="cal-nav"><button type="button" class="btn sm" data-cnav="-1" aria-label="เดือนก่อน">‹</button><h3>${TH_MONF[m-1]} ${y+543}</h3><button type="button" class="btn sm" data-cnav="0">วันนี้</button><button type="button" class="btn sm" data-cnav="1" aria-label="เดือนถัดไป">›</button></div>
+    <div class="cal-g">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<div class="cal-w">${x}</div>`).join('')}${cells.join('')}</div>
+    <div class="cal-lg"><span><i class="cj s-pending"></i>รอดำเนินการ / กำลังทำ</span><span><i class="cj v"></i>ด่วนมาก</span><span><i class="cj d"></i>เสร็จแล้ว</span><span><i class="lvdot"></i>วันลา</span></div>
+    <div class="cal-day"><h3>วัน${TH_DAYF[sd.getUTCDay()]}ที่ ${sd.getUTCDate()} ${TH_MONF[sd.getUTCMonth()]} ${sd.getUTCFullYear()+543}</h3>
+    ${slv?`<div class="lvnote">ดลกมล${LEAVE[slv]}วันนี้ งานที่ส่งมาจะเริ่มทำเมื่อกลับมาทำงาน</div>`:''}
+    ${SL.length?SL.map(j=>`<button type="button" class="cdj" data-id="${esc(j.id)}"><span class="code">${esc(j.code)}</span><span class="t">${esc(pubTitle(j))}</span>${j.urgency!=='normal'?`<span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span>`:''}<span class="pill s-${esc(j.status)}">${esc(ST[j.status]||'')}</span></button>`).join(''):'<p class="muted" style="margin:4px 0">ไม่มีงานที่ต้องใช้วันนี้</p>'}
+    ${CAN_EDIT?`<div class="cal-adm"><span class="muted small">แอดมิน · ตั้งวันนี้เป็น</span>${[['','ทำงานปกติ'],['leave','ลา'],['sick','ลาป่วย']].map(([k,t])=>`<button type="button" class="btn sm" data-lv="${k}" aria-pressed="${slv===k}">${t}</button>`).join('')}</div>`:''}</div>`;
+}
+$('cal').onclick=async e=>{
+  const n=e.target.closest('[data-cnav]'),d=e.target.closest('[data-day]'),o=e.target.closest('[data-id]'),l=e.target.closest('[data-lv]');
+  if(n){const v=+n.dataset.cnav;if(!v){calM=dayKey(NOW()).slice(0,7);calSel=dayKey(NOW())}else{const [y,m]=calM.split('-').map(Number),x=new Date(Date.UTC(y,m-1+v,1));calM=x.toISOString().slice(0,7)}renderCal();return}
+  if(d){calSel=d.dataset.day;renderCal();const c=$('cal').querySelector('.cal-day');c&&innerWidth<700&&c.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(o)return openJob(o.dataset.id);
+  if(l&&CAN_EDIT){try{await setLeave(calSel,l.dataset.lv);toast(l.dataset.lv?`ตั้ง ${fmtD(calSel)} เป็น${LEAVE[l.dataset.lv]}แล้ว`:'ยกเลิกวันลาแล้ว')}catch(x){toast(denyMsg())}}
+};
 
 /* ---------- board ---------- */
 const pubTitle=j=>j.portal==='free'?`คิวงานส่วนตัว #${String(j.freeNo||0).padStart(2,'0')}`:(j.title||'');
@@ -1647,7 +1701,8 @@ $('port').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.close
 function renderAdmin(){
   $('adminLock').hidden=CAN_EDIT;$('adminBody').hidden=!CAN_EDIT;if(!CAN_EDIT)return;
   renderYearLog();
-  $('modeSeg').innerHTML=Object.entries(MODES).map(([k,t])=>`<button type="button" class="m" data-mode="${k}" aria-pressed="${S.state.mode===k}">${t}</button>`).join('');
+  const lvT=leaveOn(dayKey(NOW()));
+  $('modeSeg').innerHTML=Object.entries(MODES).map(([k,t])=>`<button type="button" class="m" data-mode="${k}" aria-pressed="${!lvT&&S.state.mode===k}">${t}</button>`).join('')+Object.entries(LEAVE).map(([k,t])=>`<button type="button" class="m lv" data-leave="${k}" aria-pressed="${lvT===k}">${t}วันนี้</button>`).join('');
   const act=sortJobs(S.jobs.filter(j=>j.status!=='done'));
   const ns=$('nowSel');if(document.activeElement!==ns){ns.innerHTML='<option value="">— ไม่ระบุ —</option>'+act.map(j=>`<option value="${esc(j.code)}">${esc(j.code)} · ${esc(adminTitle(j))}</option>`).join('');ns.value=S.state.now||''}
   if(document.activeElement!==$('quota'))$('quota').value=S.state.quota||5;
@@ -1662,7 +1717,10 @@ function renderAdmin(){
   $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
 }
 const adminTitle=j=>j.portal==='free'?`${pubTitle(j)}${S.briefs[j.id]?.name?' · '+S.briefs[j.id].name:''}`:j.title;
-$('modeSeg').onclick=async e=>{const b=e.target.closest('[data-mode]');if(!b)return;try{await put('meta','state',{...S.state,mode:b.dataset.mode});await log('เปลี่ยนสถานะเป็น '+MODES[b.dataset.mode])}catch(x){toast(denyMsg())}};
+const setLeave=async(day,k)=>{const L={...(S.state.leaves||{})};if(k)L[day]=k;else delete L[day];const cut=dayKey(NOW()-400*DAY);for(const d in L)if(d<cut)delete L[d];
+  await put('meta','state',{...S.state,leaves:L});await log(k?`ตั้ง ${fmtD(day)} เป็น${LEAVE[k]}`:`ยกเลิกวันลา ${fmtD(day)}`)};
+$('modeSeg').onclick=async e=>{const l=e.target.closest('[data-leave]');if(l){try{await setLeave(dayKey(NOW()),l.dataset.leave);toast('ตั้งวันนี้เป็น'+LEAVE[l.dataset.leave]+'แล้ว')}catch(x){toast(denyMsg())}return}
+  const b=e.target.closest('[data-mode]');if(!b)return;try{const L={...(S.state.leaves||{})};delete L[dayKey(NOW())];await put('meta','state',{...S.state,mode:b.dataset.mode,leaves:L});await log('เปลี่ยนสถานะเป็น '+MODES[b.dataset.mode])}catch(x){toast(denyMsg())}};
 $('nowSel').onchange=async()=>{try{await put('meta','state',{...S.state,now:$('nowSel').value})}catch(x){toast(denyMsg())}};
 $('svcRows').onclick=async e=>{const b=e.target.closest('[data-svc]');if(!b)return;const k=b.dataset.svc,v=b.dataset.v;if(svcSt(k)===v)return;try{await put('meta','state',{...S.state,svc:{...(S.state.svc||{}),[k]:v}});await log(`${SV[k][0]}: ${SVM[v]}`);toast(`${SV[k][0]} → ${SVM[v]}`)}catch(x){toast(denyMsg())}};
 $('quotaSave').onclick=async()=>{const n=Math.max(1,Math.min(50,+$('quota').value||5));try{await put('meta','state',{...S.state,quota:n});toast('ตั้งโควตา '+n+' งานต่อวัน')}catch(x){toast(denyMsg())}};
@@ -1905,7 +1963,7 @@ function flyBy(){
 }
 addEventListener('hashchange',()=>{if(deepTrack())return;route();scrollTo(0,0);flyBy();setTimeout(autoTips,700);
   const sec=document.querySelector('main > section:not([hidden])');if(sec){sec.classList.remove('page-in');void sec.offsetWidth;sec.classList.add('page-in')}});
-function render(){renderFree();renderHeader();renderBoard();renderPortfolio();renderAdmin();stamps();renderVer();renderMine();
+function render(){renderFree();renderHeader();renderBoard();renderCal();renderPortfolio();renderAdmin();stamps();renderVer();renderMine();
   $('sysBanner').innerHTML=DEMO?'<div class="banner">โหมดตัวอย่าง: ยังไม่ได้เชื่อม Google Sheet ข้อมูลในหน้านี้เป็นตัวอย่างและเก็บไว้ในเบราว์เซอร์นี้เท่านั้น (ใส่ลิงก์ Apps Script ในไฟล์ config.js)</div>':''}
 function setView(v){view=v;$('vPipe').setAttribute('aria-pressed',v==='pipe');$('vList').setAttribute('aria-pressed',v==='list');$('pipe').hidden=v!=='pipe';$('listView').hidden=v!=='list';$('vipLane').hidden=v!=='pipe'||!$('vipLane').innerHTML}
 $('vPipe').onclick=()=>setView('pipe');$('vList').onclick=()=>setView('list');
@@ -1924,8 +1982,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.9.0';
+const APP_VER='1.9.1';
 const CHANGELOG=[
+  ['1.9.1','29 ธ.ค. 2569',['ปฏิทินงานหน้าแรก ดูได้ว่าวันไหนมีงานอะไร','สถานะใหม่: พักเบรก · ลาวันนี้ · ลาป่วยวันนี้ และตั้งวันลาล่วงหน้าในปฏิทินได้']],
   ['1.9.0','29 ธ.ค. 2569',['ส่งงานทางอีเมลถึงผู้สั่งงานได้จากเว็บ (ปุ่ม "ส่งงาน / แนบไฟล์")','ผู้สั่งงานขอแก้ไขในเว็บแล้ว อีเมลเด้งหาผู้ทำงานทันที']],
   ['1.8.13','29 ธ.ค. 2569',['งานด่วนมากแยกเป็นคิวแถบแดงบนสุด แทรกก่อนทุกงาน','ด่วนมากรับได้พร้อมกัน 3 สลอตทั้งระบบ เต็มแล้วขึ้น "อาจไม่ทันใช้งาน โปรดติดต่อ นักวิชาการศึกษา ดลกมล กาญจนางกูร"']],
   ['1.8.11','29 ธ.ค. 2569',['ผู้สั่งเลือกกลุ่มงานใหญ่ 4 กลุ่ม: งานในหน้าที่ · งานยุทธศาสตร์ · งานพัฒนา · งานอื่น ๆ แต่ละข้อมีหมายเหตุขอบเขตงาน','งานในหน้าที่เลือกรายวิชาที่ดูแลเพิ่มได้ (ไม่บังคับ)']],
