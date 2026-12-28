@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.12.0">
+<meta name="version" content="1.12.1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.12.0</title>
+<title>ATOM connect · เวอร์ชัน 1.12.1</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1400,7 +1400,10 @@ async function submitRev(e,j){
     await log('ขอแก้ไข Rev '+n,cur,nt,em);dlg.close();toast(`บันทึก Rev ${n} ของ ${cur.code} แล้ว`)}
   catch(err){er.hidden=false;er.textContent=denyMsg(err)}
 }
-const denyMsg=()=>'บันทึกไม่สำเร็จ บัญชีนี้อาจยังไม่มีสิทธิ์บันทึกข้อมูลในระบบ กรุณาติดต่อแอดมินโดยตรง';
+const denyMsg=e=>{const m=String(e&&e.message||'');
+  if(/admin only/.test(m))return 'บันทึกไม่สำเร็จ บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้';
+  if(/Failed to fetch|NetworkError|Load failed|JSON|Unexpected token/i.test(m))return 'บันทึกไม่สำเร็จ เชื่อมต่อระบบไม่ได้ชั่วคราว ข้อมูลที่กรอกยังอยู่ กดส่งอีกครั้งได้เลย';
+  return 'บันทึกไม่สำเร็จ'+(m?` (${m})`:'')+' กดส่งอีกครั้ง ถ้ายังไม่ได้ ติดต่อ '+asOf(getTo()).n};
 $('dlgX').onclick=()=>dlg.close();
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 
@@ -2196,8 +2199,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.12.0';
+const APP_VER='1.12.1';
 const CHANGELOG=[
+  ['1.12.1','29 ธ.ค. 2569',['ส่งงานไม่สำเร็จ ระบบบอกสาเหตุจริง (เชื่อมต่อไม่ได้ / ไม่มีสิทธิ์) แทนข้อความเดิมที่บอกว่าไม่มีสิทธิ์ทุกกรณี']],
   ['1.12.0','29 ธ.ค. 2569',['แยกพื้นที่ของแต่ละคน: คิว ปฏิทิน งานวันนี้ คลังผลงาน และสถานะ เป็นของใครของมัน','หัวคิวมีรูปและชื่อของคนที่กำลังดูคิว','รหัสจัดการระบบแยกรายคน และรหัสกลางที่เข้าได้ทุกบัญชี','รหัสงานของสุจิราขึ้นต้น GE-SJ']],
   ['1.11.0','29 ธ.ค. 2569',['หน้าแรกเลือกได้ว่าจะสั่งงานกับใคร: ดลกมล กาญจนางกูร หรือ สุจิรา ศรีสวัสดิ์','อีเมลแจ้งงานใหม่ คำขอแก้ และคำขอยกเลิก ส่งถึงคนที่ถูกสั่งงาน','การ์ดงานแสดงชื่อคนที่รับงาน']],
   ['1.10.0','29 ธ.ค. 2569',['ยกเลิกงานได้ เลือกเหตุผลแบบติ๊กหรือเขียนเอง คืนงานเข้าคิวได้','ผู้สั่งขอยกเลิกงานได้ รออนุมัติจากเจ้าของระบบ','ลบงานแล้วไปอยู่ถังขยะก่อน กู้คืนได้','สั่งงานเทส และล้างงานเทส','แจ้งการเก็บข้อมูลส่วนบุคคล (PDPA) เปิดอ่านซ้ำได้ที่มุมขวาบน']],
