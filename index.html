@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.7.1">
+<meta name="version" content="1.8.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.7.1</title>
+<title>ATOM connect · เวอร์ชัน 1.8.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +76,20 @@ nav.tabs a{flex:none;display:flex;align-items:center;min-height:56px;padding:0 1
 nav.tabs a[aria-current=page]{color:var(--ink);border-image:var(--grad) 1;border-bottom-width:4px;border-bottom-style:solid}
 main{padding-block:28px 60px}
 [hidden]{display:none!important}
+.who{margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.who-h{margin:0 0 12px;font-weight:600}
+.who-sec{margin:14px 0 8px;font-size:15px;color:var(--mute);font-weight:600}
+.who-sec:first-child{margin-top:0}
+.who-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+@media (max-width:520px){.who{padding:12px}.who-list{grid-template-columns:1fr 1fr;gap:6px}.who-b{flex-direction:column;align-items:center;text-align:center;gap:6px;padding:10px 6px}.who-b img{width:56px;height:56px}.who-b b{font-size:15px}.who-b small{font-size:13px}}
+.who-b{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:64px}
+.who-b:hover{border-color:var(--indigo)}
+.who-b:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+.who-b[aria-pressed="true"]{border-color:var(--indigo);box-shadow:0 0 0 2px var(--indigo) inset}
+.who-b img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:#E2E8F0;flex:none}
+.who-b b{display:block;font-size:16px;line-height:1.3}
+.who-b small{display:block;font-size:14px;color:var(--mute);line-height:1.3}
+
 /* v1.7 brief view */
 .bv{display:grid;gap:14px}
 .bv-sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:14px 16px;border-radius:14px;background:var(--soft)}
@@ -661,6 +675,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <section class="bf-pane" data-pane="2" hidden>
         <h3 class="bf-q">ใครเป็นผู้สั่งงาน</h3>
         <p class="hint" style="margin:0 0 16px">ใช้ติดต่อกลับเรื่องงานนี้ ติ๊กจำไว้ ครั้งหน้าไม่ต้องกรอกใหม่</p>
+        <div class="who" id="whoBox">
+          <p class="who-h">บุคลากรสายสนับสนุน GE แตะชื่อของคุณ ระบบกรอกชื่อ ตำแหน่ง และอีเมลให้</p>
+          <div id="whoGrid"></div>
+          <p class="hint" style="margin:10px 0 0">ไม่มีชื่อในรายการ กรอกเองด้านล่างได้เลย</p>
+        </div>
         <div class="grid2">
           <div class="fld" data-k="oEmail"><label for="oEmail">อีเมลมหาวิทยาลัย <span class="req">*</span></label><input id="oEmail" type="email" inputmode="email" autocomplete="email" placeholder="ชื่อ@kku.ac.th"><div class="err" id="oEmailErr" hidden>ต้องเป็นอีเมล @kku.ac.th เท่านั้น</div></div>
           <div class="fld" data-k="oName"><label for="oName">ชื่อ–สกุล <span class="req">*</span></label><input id="oName" autocomplete="name"></div>
@@ -1128,6 +1147,17 @@ function openStyles(){dlg.dataset.wk='';
   if(!dlg.open)dlg.showModal()}
 $('styBtn').onclick=openStyles;
 
+const STAFF_GE=[
+ ['งานการสอนและวิชาการ',[['pnattapong','ณัฐพงษ์ เพชรดีทน','นักวิชาการศึกษา ชำนาญการ'],['nakam','นวรัตน์ กำลังเลิศ','นักวิชาการศึกษา'],['phatchanee','พัชนี สมพงษ์','นักวิชาการศึกษา ชำนาญการ'],['saornr','อรฤดี ศรีเสน','นักวิชาการศึกษา'],['ruthai','ฤทัยรัตน์ ศรีธรรมวงษ์','นักวิชาการศึกษา'],['sunion','สุนิสา อ่อนตา','นักวิชาการศึกษา'],['sujirasri','สุจิรา ศรีสวัสดิ์','นักวิชาการศึกษา'],['chulaluk','จุฬาลักษณ์ ธรรมวรรณ','นักวิชาการศึกษา']]],
+ ['งานบริหาร',[['sutako','สุธาสินี โคตรสีทา','นักวิชาการแผนและสารสนเทศ ชำนาญการ'],['chakkarin','จักรินทร์ ศิลารัตน์','นักเทคโนโลยีสารสนเทศ ชำนาญการ'],['patspr','ภัสราภรณ์ พรหมเทพ','นักจัดการงานทั่วไป ชำนาญการ'],['piysan','ปิยะธิดา ศานติสิริรัฐ','นักวิชาการเงินและบัญชี ชำนาญการ'],['chaile','ชัยมงคล เล่งตระกูล','นักวิชาการโสตทัศนศึกษา']]]];
+function renderWho(){const g=$('whoGrid');if(!g)return;const cur=($('oEmail').value||'').trim().toLowerCase();
+  g.innerHTML=STAFF_GE.map(([sec,list])=>`<div class="who-sec">${esc(sec)}</div><div class="who-list">${list.map(([u,n,pos])=>`<button type="button" class="who-b" data-u="${u}" aria-pressed="${cur===u+'@kku.ac.th'}"><img src="staff/${u}.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span><b>${esc(n)}</b><small>${esc(pos)}</small></span></button>`).join('')}</div>`).join('')}
+(function(){const g=$('whoGrid');if(!g)return;renderWho();
+  g.onclick=e=>{const b=e.target.closest('.who-b');if(!b)return;
+    for(const [sec,list] of STAFF_GE)for(const [u,n,pos] of list)if(u===b.dataset.u){
+      [['oEmail',u+'@kku.ac.th'],['oName',n],['oPos',pos],['oDept',sec+' (GE)']].forEach(([id,v])=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+      renderWho();const c=$('oContact');if(c&&!c.value.trim())c.focus();return}};
+  $('oEmail').addEventListener('input',()=>{clearTimeout(renderWho.t);renderWho.t=setTimeout(renderWho,250)});})();
 function briefLabels(b){
   const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน',colors:'โค้ดสี',spec:'สเปกงาน'};
   const o={};for(const k in L)if(b[k]!=null&&b[k]!=='')o[L[k]]=k==='submittedAt'?fmt(b[k]):k==='urgency'?URG[b[k]]:k==='date'?fmtD(b[k]):k==='portal'?(b[k]==='org'?'A · GE KKU':'B · ฟรีแลนซ์'):b[k];
@@ -1365,7 +1395,7 @@ function bfValidate(s){
   er.hidden=false;er.textContent=miss.length===1?miss[0][1]:`ยังขาดอีก ${miss.length} ข้อ: `+miss.map(m=>m[1]).join(' · ');
   (document.querySelector('#orgForm .fld.bad')||er).scrollIntoView({block:'center',behavior:'smooth'});return false;
 }
-function bfShow(n,quiet){
+function bfShow(n,quiet){if(n===2&&typeof renderWho==='function')renderWho();
   BF.step=n;BF.max=Math.max(BF.max,n);
   document.querySelectorAll('#orgForm .bf-pane').forEach(p=>p.hidden=+p.dataset.pane!==n);
   $('bfSteps').querySelectorAll('button').forEach(b=>{const i=+b.dataset.step;b.toggleAttribute('aria-current',i===n);if(i===n)b.setAttribute('aria-current','step');b.classList.toggle('ok',i<BF.max&&i!==n);b.disabled=i>BF.max||(i>0&&!bfT())});
@@ -1789,8 +1819,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.7.1';
+const APP_VER='1.8.0';
 const CHANGELOG=[
+  ['1.8.0','28 ธ.ค. 2569',['ขั้น "ผู้สั่งงาน" มีรายชื่อบุคลากรสายสนับสนุน GE พร้อมรูป แตะชื่อตัวเองแล้วระบบกรอกชื่อ ตำแหน่ง หน่วยงาน และอีเมลให้','ไม่มีชื่อในรายการ กรอกเองได้เหมือนเดิม']],
   ['1.7.1','25 ธ.ค. 2569',['ภาพตัวอย่างสไตล์ทั้ง 6 แบบเป็นภาพใหม่จาก ChatGPT','วันที่ต้องใช้งานเลือกวันที่ผ่านมาแล้วไม่ได้ (ทั้งงาน GE และฟรีแลนซ์)','แก้คำซ้ำ "วันวันจันทร์" ในแถบนอกเวลาและหัวกล่องคิว']],
   ['1.7.0','25 ธ.ค. 2569',['หน้าบรีฟของแอดมินจัดเป็นส่วน ๆ อ่านง่าย: สรุปงาน · สิ่งที่ต้องทำ · หน้าตางาน · ไฟล์ · ผู้สั่งงาน','พรอมต์สร้างภาพตัวอย่าง (ChatGPT) ของแต่ละงาน เลือกเทียบสไตล์ได้ กดคัดลอกได้ทันที','การ์ดเลือกธีมมีภาพตัวอย่างและคำอธิบายหน้าตาของแต่ละสไตล์','ปุ่ม "ภาพตัวอย่างสไตล์" ในสมุดผลงาน มีพรอมต์ไว้สร้างภาพตัวอย่างใหม่','หน้ายืนยันงานฟรีแลนซ์แสดงรหัสติดตาม AT ตัวใหญ่']],
   ['1.6.0','25 ธ.ค. 2569',['เวลาทั้งเว็บซิงก์กับเวลาเซิร์ฟเวอร์ แสดงเวลาไทยถูกต้องแม้นาฬิกาเครื่องตั้งผิด','แอดมินบันทึกงานย้อนหลังได้ (งานที่ผู้สั่งไม่ได้กรอกบรีฟ) ใส่วันที่สั่งจริง วันที่เสร็จ และลิงก์ Final ได้รหัส GE-AT ตามวันที่สั่ง และเรียงในสมุดผลงาน','ชื่อแท็บเบราว์เซอร์และหัวหน้าต่างแสดงเลขเวอร์ชัน']],
