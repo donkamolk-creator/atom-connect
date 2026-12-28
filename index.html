@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.8">
+<meta name="version" content="1.8.9">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.8</title>
+<title>ATOM connect · เวอร์ชัน 1.8.9</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -458,6 +458,9 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 .bf-chosen .ti{flex:none;width:44px;height:44px;border-radius:10px;background:var(--grad);color:#fff;display:grid;place-items:center}
 .bf-chosen svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bf-chosen div{flex:1}.bf-chosen b{font:600 20px Anuphan,sans-serif}
+.bf-chosen{padding:16px 18px;align-items:flex-start}.bf-chosen .ti{width:56px;height:56px;border-radius:14px}.bf-chosen svg{width:32px;height:32px}
+.bf-cat{display:inline-block;padding:3px 12px;border-radius:999px;font-size:15px;font-weight:700;color:#fff;background:var(--indigo)}.bf-cat.c-pr{background:#DB2777}.bf-cat.c-acad{background:#4F46E5}
+.bf-tname{font:700 26px/1.25 Anuphan,sans-serif;margin:6px 0 2px}
 .bf-sec{border-top:1px solid var(--line);padding-top:22px;margin-top:24px}
 .bf-sec>h3{margin-bottom:4px}
 .bf-sec>.hint{margin:0 0 16px}
@@ -1329,8 +1332,9 @@ const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h);
 const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(x=>{x/=255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const fgOn=h=>lum(h)>.45?'#111827':'#FFFFFF';
 const swName=h=>(SWATCH.find(s=>s[0].toLowerCase()===h.toLowerCase())||[])[1]||'';
+const PURPOSE=[['1.2','สนับสนุนการเรียนการสอน / งานวิชาการ (TOR 1.2)'],['4.2','ประชาสัมพันธ์ / เผยแพร่ข่าวของสถาบัน (TOR 4.2)'],['2.1','โครงการตามแผนยุทธศาสตร์ / แผนปฏิบัติการ (TOR 2.1)'],['4.1','งานสั่งการ / มอบหมายเฉพาะกิจ (TOR 4.1)'],['1.1','บริหารจัดการรายวิชา GE (TOR 1.1)']];
 function bfFields(T){
-  const f=[{k:'topic',t:'text',label:T.topic,req:1,ph:T.topicPh,sec:1},{k:'detail',t:'textarea',label:'รายละเอียด / ข้อความที่ต้องมี',req:1,ph:T.detailPh,sec:1}];
+  const f=[ch('tor','วัตถุประสงค์ของงาน',PURPOSE,{req:1,sec:0}),{k:'topic',t:'text',label:T.topic,req:1,ph:T.topicPh,sec:1},{k:'detail',t:'textarea',label:'รายละเอียด / ข้อความที่ต้องมี',req:1,ph:T.detailPh,sec:1}];
   (T.extra||[]).forEach(x=>f.push({...x,sec:1}));
   f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
   if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
@@ -1363,9 +1367,10 @@ function renderTypes(){
 const syncCat=()=>renderTypes();
 function renderDetail(){
   const T=bfT();if(!T)return;const F=bfFields(T);
-  $('bfChosen').innerHTML=`<span class="ti">${ico(T.k)}</span><div><span class="muted small">${BF_CAT[T.cat]}</span><br><b>${esc(T.name)}</b></div><button type="button" class="btn sm" data-step="0">เปลี่ยนงาน</button>`;
+  $('bfChosen').innerHTML=`<span class="ti">${ico(T.k)}</span><div><span class="bf-cat c-${T.cat}">${BF_CAT[T.cat]}</span><h2 class="bf-tname">${esc(T.name)}</h2><span class="muted small">${esc(T.ex||'')}</span></div><button type="button" class="btn sm" data-step="0">เปลี่ยนงาน</button>`;
+  if(!BF.vals.tor)BF.vals.tor='1.2';
   const sec=(n,h,hint)=>{const fs=F.filter(f=>f.sec===n);return fs.length?`<div class="bf-sec"><h3>${h}</h3>${hint?`<p class="hint">${hint}</p>`:''}${fs.map(fldHtml).join('')}</div>`:''};
-  $('bfDetail').innerHTML=sec(1,'เนื้อหางาน','ยิ่งละเอียด งานยิ่งตรงใจ และไม่ต้องแก้หลายรอบ')+sec(2,'หน้าตางาน','ไม่แน่ใจข้อไหน เลือก "✨ ตามความเหมาะสม" ได้เลย')+sec(3,'กำหนดส่ง','');
+  $('bfDetail').innerHTML=sec(0,'งานนี้ใช้เพื่ออะไร','ใช้แยกหมวดงานตามข้อตกลง (TOR) ของผู้รับงาน ไม่แน่ใจ เลือกข้อแรกได้เลย ผู้รับงานปรับให้ภายหลังได้')+sec(1,'เนื้อหางาน','ยิ่งละเอียด งานยิ่งตรงใจ และไม่ต้องแก้หลายรอบ')+sec(2,'หน้าตางาน','ไม่แน่ใจข้อไหน เลือก "✨ ตามความเหมาะสม" ได้เลย')+sec(3,'กำหนดส่ง','');
   bfApply();
 }
 function bfRead(){
@@ -1444,7 +1449,7 @@ function bfReview(){
   const col=v.cmode==='pick'?BF.colors.map(h=>`<span class="rv-sw" style="background:${h}"></span>${h}`).join('&nbsp; '):'';
   const box=(h,step,inner)=>`<div class="rv"><h4>${h}<button type="button" class="btn" data-step="${step}">แก้</button></h4><dl class="kv">${inner}</dl></div>`;
   $('bfReview').innerHTML=box('งานที่สั่ง',0,row('ประเภท',BF_CAT[T.cat]+' · '+T.name))
-   +box('เนื้อหา',1,F.filter(f=>f.sec===1).map(f=>row(f.label,bfDisp(f,v))).join(''))
+   +box('เนื้อหา',1,F.filter(f=>f.sec<=1).map(f=>row(f.label,bfDisp(f,v))).join(''))
    +(F.some(f=>f.sec===2)?box('หน้าตางาน',1,F.filter(f=>f.sec===2).map(f=>f.t==='color'&&col?row(f.label,col,1):row(f.label,bfDisp(f,v))).join('')):'')
    +box('กำหนดส่ง',1,F.filter(f=>f.sec===3&&(!f.when||f.when(v))).map(f=>row(f.label,bfDisp(f,v))).join(''))
    +box('ผู้สั่งงาน',2,row('ชื่อ',$('oName').value.trim())+row('ตำแหน่ง',$('oPos').value.trim())+row('หน่วยงาน',$('oDept').value.trim())+row('อีเมล',$('oEmail').value.trim())+row('ติดต่อ',contactVal()));
@@ -1504,8 +1509,8 @@ $('orgForm').onsubmit=async e=>{
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
-  const job={id,num,code,portal:'org',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
+  const job={id,num,code,portal:'org',tor:TOR.some(t=>t.k===v.tor)?v.tor:'1.2',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:(PURPOSE.find(x=>x[0]===v.tor)||PURPOSE[0])[1],email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · รหัสนี้ถูกจำไว้ใน "งานของฉัน" ที่หน้าแรกแล้ว</p>${doneActions(job.code)}</div>`;rememberJob(job);$('oDone').scrollIntoView({block:'center'})}
@@ -1881,8 +1886,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.8';
+const APP_VER='1.8.9';
 const CHANGELOG=[
+  ['1.8.9','29 ธ.ค. 2569',['หน้ากรอกรายละเอียดมีหัวบอกชัดว่าเป็นงานประชาสัมพันธ์หรืองานนักวิชาการศึกษา และงานที่เลือก','ผู้สั่งเลือก "งานนี้ใช้เพื่ออะไร" ระบบจัดเข้าข้อ TOR ในสมุดผลงานให้อัตโนมัติ']],
   ['1.8.8','29 ธ.ค. 2569',['สมุดผลงานจัดเป็น 4 กลุ่ม: งานประจำ · งานยุทธศาสตร์ · งานเชิงพัฒนา · งานอื่น ๆ แล้วแยกข้อย่อยในแต่ละกลุ่ม','ตัวกรองเลือกได้ทั้งกลุ่มหรือข้อเดียว · พิมพ์ / PDF และ CSV เรียงตามกลุ่มและข้อ']],
   ['1.8.7','29 ธ.ค. 2569',['สมุดผลงานแยกตามข้อ TOR ในแบบข้อตกลงผลสัมฤทธิ์ (1.1 · 1.2 · 2.1 · 3.1 · 3.2 · 4.1 · 4.2) พร้อมน้ำหนักและตัวชี้วัดที่ระบบคำนวณได้','ย้ายข้อ TOR ของแต่ละงานได้ · บันทึกงานย้อนหลังเลือกข้อ TOR ได้ เช่น อบรม งานที่ได้รับมอบหมาย','พิมพ์ / PDF และ CSV แยกตามข้อ TOR · มีช่วงเวลา "รอบประเมิน มิ.ย.–พ.ค."']],
   ['1.8.6','29 ธ.ค. 2569',['เวลาทำงานตามความด่วนนับเฉพาะวันทำการ จันทร์–ศุกร์']],
