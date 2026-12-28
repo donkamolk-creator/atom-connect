@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.5">
+<meta name="version" content="1.8.6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.5</title>
+<title>ATOM connect · เวอร์ชัน 1.8.6</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -636,7 +636,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="gstep"><img class="mas" src="mascot/m-study.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 2</span><h3>ได้รหัส ติดตามได้ตลอด</h3><p>รหัสอย่าง GE-AT190225690001 บอกวันที่สั่งในตัว (19 ก.พ. 2569 งานที่ 1) ใส่ในช่องด้านบนเพื่อดูว่างานถึงขั้นไหน</p></div>
       <div class="gstep"><img class="mas" src="mascot/m-rocket.webp" alt="" loading="lazy" width="96" height="96"><span class="no">ขั้นที่ 3</span><h3>รับไฟล์ แล้วให้รีวิว</h3><p>ขอแก้ผ่านระบบได้ทุกครั้ง พอเสร็จแล้วช่วยให้ดาวและความเห็น</p></div>
       <div class="tips"><h3>เคล็ดลับให้งานเสร็จไว</h3><img class="mas" src="mascot/m-idea.webp" alt="" loading="lazy" width="72" height="72">
-        <ul><li>ส่งตัวอย่างงานที่ชอบมาด้วย ช่วยลดรอบแก้</li><li>เผื่อเวลาทำงาน: ปกติ 5–7 วัน · ด่วน 3–4 วัน · ด่วนมาก 1–2 วัน</li><li>"ด่วนมาก" ใช้เมื่อจำเป็นจริง ต้องระบุเหตุผล</li><li>ขอแก้ผ่านปุ่มในระบบ งานจะไม่ตกหล่น</li></ul></div>
+        <ul><li>ส่งตัวอย่างงานที่ชอบมาด้วย ช่วยลดรอบแก้</li><li>เผื่อเวลาทำงาน (วันทำการ): ปกติ 5–7 วัน · ด่วน 3–4 วัน · ด่วนมาก 1–2 วัน</li><li>"ด่วนมาก" ใช้เมื่อจำเป็นจริง ต้องระบุเหตุผล</li><li>ขอแก้ผ่านปุ่มในระบบ งานจะไม่ตกหล่น</li></ul></div>
     </div>
   </section>
 
@@ -1329,7 +1329,7 @@ function bfFields(T){
   f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
   if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
   if(T.design){f.push({k:'theme',t:'theme',label:'ธีม / อารมณ์ของงาน',req:1,sec:2},{k:'color',t:'color',label:'โทนสี',req:1,sec:2},{...LOGOS,sec:2},{k:'ref',t:'url',label:'ตัวอย่างงานที่ชอบ',ph:'https://',hint:'ไม่บังคับ แนบลิงก์ภาพหรือเพจที่อยากได้ประมาณนี้',sec:2})}
-  f.push(ch('urg','ความด่วน',[['normal','ปกติ · เผื่อเวลา 5–7 วัน'],['urgent','ด่วน · 3–4 วัน'],['very','ด่วนมาก · 1–2 วัน']],{req:1,sec:3,hint:'นับจากวันที่ส่งบรีฟ เลือกความด่วนก่อน แล้วเลือกวันที่'}),
+  f.push(ch('urg','ความด่วน',[['normal','ปกติ · 5–7 วันทำการ'],['urgent','ด่วน · 3–4 วันทำการ'],['very','ด่วนมาก · 1–2 วันทำการ']],{req:1,sec:3,hint:'นับเฉพาะวันทำการ จันทร์–ศุกร์ ถัดจากวันที่ส่งบรีฟ เลือกความด่วนก่อน แล้วเลือกวันที่'}),
          {k:'date',t:'date',label:T.dateLabel||'วันที่ต้องใช้งาน',req:1,sec:3},
          {k:'why',t:'text',label:'เหตุผลที่ต้องด่วน / เดดไลน์จริง',req:1,ph:'เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น.',sec:3,when:v=>v.urg==='very'});
   return f;
@@ -1377,10 +1377,10 @@ function bfApply(){
   bfSync();
 }
 const LEAD={normal:[5,7,'งานปกติ'],urgent:[3,4,'งานด่วน'],very:[1,2,'งานด่วนมาก']};
-const leadMin=u=>dayKey(NOW()+(LEAD[u]||LEAD.normal)[0]*864e5);
+const leadMin=u=>{let n=(LEAD[u]||LEAD.normal)[0];const d=new Date(dayKey(NOW())+'T00:00:00Z');while(n>0){d.setUTCDate(d.getUTCDate()+1);const w=d.getUTCDay();if(w&&w<6)n--}return d.toISOString().slice(0,10)};
 function bfLead(){const v=BF.vals,el=$('bf_date');if(!el)return;const u=v.urg||'normal',m=leadMin(u),L=LEAD[u]||LEAD.normal;el.min=m;
   let h=el.parentElement.querySelector('.lead-h');if(!h){h=document.createElement('div');h.className='hint lead-h';el.after(h)}
-  h.textContent=v.urg?`${L[2]}ใช้เวลา ${L[0]}–${L[1]} วัน เลือกได้ตั้งแต่ ${fmtD(m)} เป็นต้นไป`:'เลือกความด่วนด้านบนก่อน ระบบจะบอกวันที่เร็วที่สุดที่เลือกได้'}
+  h.textContent=v.urg?`${L[2]}ใช้เวลา ${L[0]}–${L[1]} วันทำการ เลือกได้ตั้งแต่ ${fmtD(m)} เป็นต้นไป`:'เลือกความด่วนด้านบนก่อน ระบบจะบอกวันที่เร็วที่สุดที่เลือกได้'}
 function bfSync(){
   const v=BF.vals,p=$('bfDetail');bfLead();
   p.querySelectorAll('.bf-custom').forEach(el=>{const k=el.dataset.v.replace(/_custom$/,'');const x=v[k];el.hidden=!(Array.isArray(x)?x.includes('__custom'):x==='__custom')});
@@ -1410,7 +1410,7 @@ function bfValidate(s){
     for(const f of bfFields(T)){if(f.when&&!f.when(v))continue;const d=bfDisp(f,v);
       if(f.t==='url'&&v[f.k]&&!url(v[f.k])){miss.push([f.k,'ลิงก์ต้องขึ้นต้นด้วย https://']);continue}
       if(f.t==='date'&&v[f.k]&&v[f.k]<dayKey(NOW())){miss.push([f.k,'วันที่นี้ผ่านมาแล้ว เลือกวันที่ใหม่']);continue}
-      if(f.t==='date'&&v[f.k]&&v.urg&&v[f.k]<leadMin(v.urg)){const L=LEAD[v.urg];miss.push([f.k,`${L[2]}ต้องเผื่อเวลา ${L[0]}–${L[1]} วัน เลือกวันที่ ${fmtD(leadMin(v.urg))} เป็นต้นไป${v.urg!=='very'?' หรือเปลี่ยนความด่วน':''}`]);continue}
+      if(f.t==='date'&&v[f.k]&&v.urg&&v[f.k]<leadMin(v.urg)){const L=LEAD[v.urg];miss.push([f.k,`${L[2]}ต้องเผื่อเวลา ${L[0]}–${L[1]} วันทำการ เลือกวันที่ ${fmtD(leadMin(v.urg))} เป็นต้นไป${v.urg!=='very'?' หรือเปลี่ยนความด่วน':''}`]);continue}
       if(f.t==='color'&&f.req){if(!v.cmode)miss.push([f.k,'เลือกโทนสี หรือ "ตามความเหมาะสม"']);else if(v.cmode==='pick'&&!BF.colors.length)miss.push([f.k,'แตะเลือกสีอย่างน้อย 1 สี']);else if(v.cmode==='theme'&&(!v.theme||v.theme==='fit'))miss.push([f.k,'เลือกธีมด้านบนก่อน หรือเปลี่ยนเป็น "ตามความเหมาะสม"']);continue}
       if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
       else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
@@ -1845,8 +1845,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.5';
+const APP_VER='1.8.6';
 const CHANGELOG=[
+  ['1.8.6','29 ธ.ค. 2569',['เวลาทำงานตามความด่วนนับเฉพาะวันทำการ จันทร์–ศุกร์']],
   ['1.8.5','29 ธ.ค. 2569',['กำหนดเวลาทำงานตามความด่วน: ปกติ 5–7 วัน · ด่วน 3–4 วัน · ด่วนมาก 1–2 วัน','เลือกความด่วนก่อน ปฏิทินจะเลือกได้ตั้งแต่วันที่เร็วที่สุดของความด่วนนั้น']],
   ['1.8.4','29 ธ.ค. 2569',['ช่อง "ติดต่อทางอีเมลมหาวิทยาลัย" ติ๊กไว้ให้ตั้งแต่แรก (เอาติ๊กออกได้)']],
   ['1.8.3','29 ธ.ค. 2569',['ช่องทางติดต่อกลับ มีช่องติ๊ก "ติดต่อทางอีเมลมหาวิทยาลัย" ติ๊กแล้วไม่ต้องกรอกเบอร์ / LINE (กรอกเพิ่มได้ถ้ามี)']],
