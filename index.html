@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.9.2">
+<meta name="version" content="1.9.3">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.9.2</title>
+<title>ATOM connect · เวอร์ชัน 1.9.3</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -249,8 +249,13 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .cal-lg{display:flex;flex-wrap:wrap;gap:14px;margin:10px 2px 0;font-size:14px;color:var(--mute)}.cal-lg span{display:inline-flex;align-items:center;gap:6px}.cal-lg i.cj{width:18px;height:10px;padding:0;text-decoration:none;border-left:0;background:var(--indigo);opacity:1}.cal-lg i.cj.v{background:var(--r)}.cal-lg i.cj.d{background:var(--mute)}.lvdot{width:14px;height:14px;border-radius:4px;background:light-dark(#FEF3C7,#2A230F);border:1px solid var(--o)}
 .cal-day{margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}.cal-day h3{margin:0;font-size:19px}.lvnote{background:light-dark(#FEF3C7,#2A230F);color:var(--o);font-weight:600;border-radius:10px;padding:10px 12px}
 .cdj{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;text-align:left;cursor:pointer}.cdj:hover{border-color:var(--indigo)}.cdj .code{font-weight:700;color:var(--indigo)}.cdj .t{flex:1;min-width:140px;font-weight:600}
-.lv-type{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.lv-type .m{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.lv-type .m[aria-checked="true"]{background:var(--r);border-color:var(--r);color:#fff}
-.lv-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lv-list{display:grid;gap:6px}.lv-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.lv-row span:nth-child(2){flex:1}
+.lv-type{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.lv-type .m{border:1px solid var(--line);background:var(--card);color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.lv-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.lvd{min-height:52px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px}
+.lvd:hover:not(:disabled){border-color:var(--indigo)}.lvd:disabled{opacity:.35;cursor:default}.lvd.we{background:var(--soft)}.lvd b{font-size:15px}.lvd small{font-size:11px;font-weight:700;line-height:1.1;text-align:center}
+.lvd.today b{background:var(--indigo);color:#fff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.lvd.on{color:#fff;border-color:transparent}.lt-leave.on,.lv-type .lt-leave[aria-checked="true"]{background:#D97706}.lt-sick.on,.lv-type .lt-sick[aria-checked="true"]{background:#DC2626}.lt-vac.on,.lv-type .lt-vac[aria-checked="true"]{background:#0891B2}.lt-duty.on,.lv-type .lt-duty[aria-checked="true"]{background:#7C3AED}
+.lv-type .m[aria-checked="true"]{color:#fff;border-color:transparent}.lv-list{display:grid;gap:6px}.lv-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.lv-row span:nth-child(2){flex:1}
 .cal-adm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px}.cal-adm [aria-pressed="true"]{background:var(--indigo);color:#fff;border-color:var(--indigo)}
 #modeSeg .m.lv[aria-pressed="true"]{background:var(--r);color:#fff}
 @media(max-width:700px){.cal{padding:10px}.cd{min-height:56px;padding:3px;gap:2px;align-items:center}.cd .dn{width:24px;height:24px;font-size:13px}.cj{font-size:0;padding:0;height:5px;width:80%;border-left:0;background:var(--indigo)}.cj.v{background:var(--r)}.cj.d{background:var(--mute)}.cmore{font-size:10px}.lvb{font-size:10px}}
@@ -833,11 +838,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         </div>
         <div class="card lv-card">
           <h3 style="margin-bottom:6px">วันลา</h3>
-          <p class="hint" style="margin:0 0 12px">ตั้งวันลาล่วงหน้า ขึ้นในปฏิทินงานหน้าแรก และหัวเว็บขึ้นป้ายลาเองเมื่อถึงวันนั้น</p>
+          <p class="hint" style="margin:0 0 12px">1. เลือกประเภทการลา 2. กดวันที่ในปฏิทิน · กดวันเดิมซ้ำเพื่อยกเลิก · ขึ้นในปฏิทินงานหน้าแรก และหัวเว็บขึ้นป้ายลาเองเมื่อถึงวันนั้น</p>
           <div class="lv-type" id="lvType" role="radiogroup" aria-label="ประเภทการลา"></div>
-          <div class="lv-dates"><div><label for="lvFrom">ตั้งแต่วันที่</label><input id="lvFrom" type="date"></div><div><label for="lvTo">ถึงวันที่</label><input id="lvTo" type="date"></div></div>
-          <div class="err" id="lvErr" hidden></div>
-          <button class="btn pri" id="lvAdd" type="button" style="margin-top:10px">บันทึกวันลา</button>
+          <div id="lvCal" class="lv-cal"></div>
           <div id="lvList" class="lv-list"></div>
         </div>
         <div class="card">
@@ -1728,18 +1731,22 @@ function renderAdmin(){
 }
 let lvKind='leave';
 function renderLeaveAdm(){
-  $('lvType').innerHTML=Object.entries(LEAVE).map(([k,t])=>`<button type="button" class="m" data-lk="${k}" role="radio" aria-checked="${lvKind===k}">${t}</button>`).join('');
-  const today=dayKey(NOW());if(!$('lvFrom').value)$('lvFrom').value=today;$('lvFrom').min=today;$('lvTo').min=$('lvFrom').value;
-  const L=S.state.leaves||{},ds=Object.keys(L).filter(d=>d>=today).sort(),runs=[];
+  $('lvType').innerHTML=Object.entries(LEAVE).map(([k,t])=>`<button type="button" class="m lt-${k}" data-lk="${k}" role="radio" aria-checked="${lvKind===k}">${t}</button>`).join('');
+  const today=dayKey(NOW());if(!lvM)lvM=today.slice(0,7);const L=S.state.leaves||{};
+  const [y,m]=lvM.split('-').map(Number),start=new Date(Date.UTC(y,m-1,1)).getUTCDay(),days=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const cells=Array.from({length:start},()=>'<span></span>');
+  for(let d=1;d<=days;d++){const k=`${lvM}-${String(d).padStart(2,'0')}`,w=(start+d-1)%7,v=L[k],past=k<today;
+    cells.push(`<button type="button" class="lvd${v?' on lt-'+v:''}${k===today?' today':''}${w===0||w===6?' we':''}" data-lvday="${k}"${past?' disabled':''} aria-label="${d} ${TH_MONF[m-1]}${v?' '+LEAVE[v]:''}"><b>${d}</b>${v?`<small>${LEAVE[v]}</small>`:''}</button>`)}
+  $('lvCal').innerHTML=`<div class="cal-nav"><button type="button" class="btn sm" data-lvnav="-1" aria-label="เดือนก่อน">‹</button><h3>${TH_MONF[m-1]} ${y+543}</h3><button type="button" class="btn sm" data-lvnav="1" aria-label="เดือนถัดไป">›</button></div><div class="lv-g">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<span class="cal-w">${x}</span>`).join('')}${cells.join('')}</div>`;
+  const ds=Object.keys(L).filter(d=>d>=today).sort(),runs=[];
   for(const d of ds){const r=runs[runs.length-1],prev=r&&new Date(Date.parse(r.to+'T00:00:00Z')+DAY).toISOString().slice(0,10);if(r&&r.k===L[d]&&prev===d)r.to=d;else runs.push({from:d,to:d,k:L[d]})}
   $('lvList').innerHTML=runs.length?`<div class="small muted" style="margin-top:14px">วันลาที่ตั้งไว้</div>`+runs.map(r=>`<div class="lv-row"><span class="lvb">${LEAVE[r.k]||'ลา'}</span><span>${fmtD(r.from)}${r.to!==r.from?' – '+fmtD(r.to):''}</span><button type="button" class="linkbtn" data-lvdel="${r.from}|${r.to}">ยกเลิก</button></div>`).join(''):'<p class="small muted" style="margin:14px 0 0">ยังไม่มีวันลาที่ตั้งไว้</p>';
 }
+let lvM='';
 $('lvType').onclick=e=>{const b=e.target.closest('[data-lk]');if(!b)return;lvKind=b.dataset.lk;renderLeaveAdm()};
-$('lvFrom').onchange=()=>{$('lvTo').min=$('lvFrom').value;if(!$('lvTo').value||$('lvTo').value<$('lvFrom').value)$('lvTo').value=$('lvFrom').value};
-$('lvAdd').onclick=async()=>{const f=$('lvFrom').value,t=$('lvTo').value||f,er=$('lvErr');er.hidden=true;
-  const msg=!f?'เลือกวันที่เริ่มลา':t<f?'วันสุดท้ายต้องไม่ก่อนวันเริ่ม':(Date.parse(t)-Date.parse(f))/DAY>60?'ตั้งได้ครั้งละไม่เกิน 60 วัน':'';
-  if(msg){er.hidden=false;er.textContent=msg;return}
-  try{await setLeave(f,lvKind,t);toast(`บันทึก${LEAVE[lvKind]} ${fmtD(f)}${t!==f?' – '+fmtD(t):''} แล้ว`);$('lvTo').value=''}catch(x){toast(denyMsg())}};
+$('lvCal').onclick=async e=>{const n=e.target.closest('[data-lvnav]');if(n){const [y,m]=lvM.split('-').map(Number);lvM=new Date(Date.UTC(y,m-1+(+n.dataset.lvnav),1)).toISOString().slice(0,7);renderLeaveAdm();return}
+  const b=e.target.closest('[data-lvday]');if(!b||b.disabled)return;const d=b.dataset.lvday,cur=(S.state.leaves||{})[d],k=cur===lvKind?'':lvKind;
+  try{await setLeave(d,k);toast(k?`${fmtD(d)} ${LEAVE[k]}`:`ยกเลิกวันลา ${fmtD(d)}`)}catch(x){toast(denyMsg())}};
 $('lvList').onclick=async e=>{const b=e.target.closest('[data-lvdel]');if(!b)return;const [f,t]=b.dataset.lvdel.split('|');try{await setLeave(f,'',t);toast('ยกเลิกวันลาแล้ว')}catch(x){toast(denyMsg())}};
 const adminTitle=j=>j.portal==='free'?`${pubTitle(j)}${S.briefs[j.id]?.name?' · '+S.briefs[j.id].name:''}`:j.title;
 const setLeave=async(day,k,to)=>{const L={...(S.state.leaves||{})};for(let d=day;d<=(to||day);d=new Date(Date.parse(d+'T00:00:00Z')+DAY).toISOString().slice(0,10))if(k)L[d]=k;else delete L[d];const cut=dayKey(NOW()-400*DAY);for(const d in L)if(d<cut)delete L[d];
@@ -2007,8 +2014,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.9.2';
+const APP_VER='1.9.3';
 const CHANGELOG=[
+  ['1.9.3','29 ธ.ค. 2569',['ตั้งวันลาด้วยปฏิทินในจัดการระบบ: เลือกประเภทลา แล้วกดวันที่','กดวันเดิมซ้ำเพื่อยกเลิก']],
   ['1.9.2','29 ธ.ค. 2569',['ตั้งวันลาในจัดการระบบ: เลือกประเภท ลากิจ / ลาป่วย / ลาพักผ่อน / ไปราชการ และช่วงวันที่','ปฏิทินหน้าแรกแสดงวันลาอย่างเดียว ไม่มีปุ่มตั้งลา']],
   ['1.9.1','29 ธ.ค. 2569',['ปฏิทินงานหน้าแรก ดูได้ว่าวันไหนมีงานอะไร','สถานะใหม่: พักเบรก · ลาวันนี้ · ลาป่วยวันนี้ และตั้งวันลาล่วงหน้าในปฏิทินได้']],
   ['1.9.0','29 ธ.ค. 2569',['ส่งงานทางอีเมลถึงผู้สั่งงานได้จากเว็บ (ปุ่ม "ส่งงาน / แนบไฟล์")','ผู้สั่งงานขอแก้ไขในเว็บแล้ว อีเมลเด้งหาผู้ทำงานทันที']],
