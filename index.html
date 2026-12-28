@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.6">
+<meta name="version" content="1.8.7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.6</title>
+<title>ATOM connect · เวอร์ชัน 1.8.7</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -518,6 +518,9 @@ footer{border-top:1px solid var(--line);padding-block:20px;font-size:16px;color:
 .yl-ev a{font-weight:600}
 .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:var(--soft)}
 .tag.ok{background:var(--gbg);color:var(--g)}.tag.late{background:var(--obg);color:var(--o)}.tag.miss{background:var(--rbg);color:var(--r)}
+.tor-wrap{overflow-x:auto;margin:0 0 18px}.tor-t{width:100%;border-collapse:collapse;font-size:16px;min-width:680px}.tor-t th,.tor-t td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.tor-t th{color:var(--mute);font-weight:600;font-size:15px}.tor-t .c{text-align:center}.tor-g td{background:var(--soft);font-weight:700}
+.linkbtn{background:none;border:0;padding:0;color:var(--indigo);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:32px}
+.yl-torsel{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:var(--mute)}.yl-torsel select{width:auto;max-width:100%;min-height:38px;padding:2px 8px;font-size:15px}
 .fin-need{padding:12px 14px;border-radius:12px;background:var(--obg);color:var(--o);font-weight:600;margin-bottom:14px}
 /* v1.5 help, tour, tips, my jobs */
 .helpbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;font-size:16px}
@@ -802,10 +805,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
         </div>
       </div>
       <div class="card yl" id="ylCard" style="margin-bottom:22px">
-        <div class="yl-head"><div><h3 style="margin-bottom:4px">สมุดผลงานงานนักวิชาการศึกษา</h3><p class="hint" style="margin:0">เรียงตามวันที่สั่ง พร้อมหลักฐานของแต่ละงาน ใช้ประกอบการประเมินปลายปี</p></div>
+        <div class="yl-head"><div><h3 style="margin-bottom:4px">สมุดผลงานงานนักวิชาการศึกษา</h3><p class="hint" style="margin:0">แยกตามข้อ TOR ในแบบข้อตกลง เรียงตามวันที่สั่ง พร้อมหลักฐานของแต่ละงาน ใช้ประกอบการประเมิน</p></div>
           <div class="actions" style="margin:0"><button class="btn" id="bkBtn" type="button">+ บันทึกงานย้อนหลัง</button><button class="btn" id="styBtn" type="button">ภาพตัวอย่างสไตล์</button><button class="btn pri" id="ylPrint" type="button">พิมพ์ / บันทึก PDF</button><button class="btn" id="ylCsv" type="button">ดาวน์โหลด CSV</button></div></div>
         <div class="yl-ctl">
           <div><label for="ylRange">ช่วงเวลา</label><select id="ylRange"></select></div>
+          <div><label for="ylTor">ข้อ TOR</label><select id="ylTor"><option value="">ทุกข้อ</option></select></div>
           <div><label for="ylSt">งานที่แสดง</label><select id="ylSt"><option value="done">เสร็จแล้วเท่านั้น</option><option value="all">ทุกสถานะ</option></select></div>
         </div>
         <div id="ylSum"></div>
@@ -1663,22 +1667,42 @@ function adminFile(id,closing){
     try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);if(closing)await log(`${ST[cur.status]} → ${ST.done}`,cur);dlg.close();toast(closing?cur.code+' ปิดงานพร้อมหลักฐานแล้ว':'บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
   dlg.showModal();
 }
+/* ---------- ข้อตกลง TOR (แบบประเมินผลสัมฤทธิ์ รอบ 1 มิ.ย. 2569 – 31 พ.ค. 2570 · ค่าน้ำหนักแบบที่ 2) ---------- */
+const TOR_G=[['1','งานประจำ',60],['2','งานตามแผนยุทธศาสตร์ / แผนปฏิบัติการของสถาบัน',10],['3','งานเชิงพัฒนา',20],['4','งานอื่น ๆ ที่ได้รับมอบหมาย',10]];
+const TOR=[
+ {k:'1.1',s:'1.1 บริหารจัดการรายวิชา GE',name:'งานบริหารจัดการรายวิชาศึกษาทั่วไปที่รับผิดชอบ',sub:'ตารางเรียน–ตารางสอน กลุ่มเรียน ห้องเรียน ข้อมูลรายวิชาในระบบทะเบียน (4 วิชา)',w:5,m:'comp'},
+ {k:'1.2',s:'1.2 ผลิตสื่อ / สนับสนุนการสอนและวิชาการ',name:'งานสนับสนุนการเรียนการสอนและวิชาการ',sub:'งานผลิตสื่อและประชาสัมพันธ์ด้านวิชาการ',w:55,m:'comp'},
+ {k:'2.1',s:'2.1 โครงการตามแผนยุทธศาสตร์',name:'งานตามแผนยุทธศาสตร์ / แผนปฏิบัติการของสถาบัน',sub:'โครงการ ตัวชี้วัดของสถาบัน และบทบาทที่รับผิดชอบ',w:10,m:'step'},
+ {k:'3.1',s:'3.1 งานเชิงพัฒนา',name:'งานเชิงพัฒนาที่ได้รับมอบหมาย',sub:'งานวิจัย นวัตกรรม คู่มือปฏิบัติงาน งานวิเคราะห์ งานพัฒนาระบบงาน',w:15,m:'step'},
+ {k:'3.2',s:'3.2 พัฒนาตนเอง (อบรม / สัมมนา)',name:'การเข้าร่วมพัฒนาตนเอง',sub:'อบรม สัมมนาวิชาการ แลกเปลี่ยนเรียนรู้ การทดสอบ · หลักฐานคือเกียรติบัตร',w:5,m:'count',goal:8,unit:'ครั้ง',lv:[1,5,6,7,8]},
+ {k:'4.1',s:'4.1 งาน / คำสั่งที่ได้รับมอบหมาย',name:'งานหรือคำสั่งที่ได้รับมอบหมายอื่น ๆ',sub:'คณะทำงาน ข้อมูลนำเสนอผู้บริหาร งานสนับสนุนหรือทำแทนเพื่อนร่วมงาน',w:5,m:'ontime'},
+ {k:'4.2',s:'4.2 ประชาสัมพันธ์สถาบัน',name:'การประชาสัมพันธ์ / เผยแพร่ข้อมูลเกี่ยวกับสถาบัน',sub:'เผยแพร่ในช่องทางทางการของสถาบัน เดือนละ 1 ชิ้น ไม่นับซ้ำกับงานประจำ',w:5,m:'count',goal:12,unit:'ชิ้น',lv:[1,7,9,11,12]}];
+const torOf=j=>TOR.some(t=>t.k===j.tor)?j.tor:'1.2',torT=k=>TOR.find(t=>t.k===k)||TOR[1];
 /* ---------- สมุดผลงานประจำปี (งานนักวิชาการศึกษา) ---------- */
+const ryOf=t=>{const d=bk(t);return d.getUTCFullYear()+543-(d.getUTCMonth()<5?1:0)};
 const beY=t=>bk(t).getUTCFullYear()+543,fyOf=t=>{const d=bk(t);return d.getUTCFullYear()+543+(d.getUTCMonth()>=9?1:0)};
 const fmtDay=t=>t?new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit'}):'–';
-function ylRanges(){const org=S.jobs.filter(j=>j.portal==='org'),now=NOW(),fy=new Set([fyOf(now),...org.map(j=>fyOf(j.createdAt||now))]),cy=new Set([beY(now),...org.map(j=>beY(j.createdAt||now))]);
-  return [...[...fy].sort((a,b)=>b-a).map(y=>['fy'+y,`ปีงบประมาณ ${y} (1 ต.ค. ${String(y-1).slice(2)} – 30 ก.ย. ${String(y).slice(2)})`]),...[...cy].sort((a,b)=>b-a).map(y=>['cy'+y,`ปี พ.ศ. ${y} (ม.ค.–ธ.ค.)`]),['all','ทั้งหมด']]}
-function ylJobs(){const r=$('ylRange').value||'fy'+fyOf(NOW()),st=$('ylSt').value,k=r.slice(0,2),y=+r.slice(2);
-  return S.jobs.filter(j=>j.portal==='org'&&(st==='all'||j.status==='done')&&(r==='all'||(k==='fy'?fyOf(j.createdAt||0)===y:beY(j.createdAt||0)===y))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.code).localeCompare(String(b.code)))}
+function ylRanges(){const org=S.jobs.filter(j=>j.portal==='org'),now=NOW(),fy=new Set([fyOf(now),...org.map(j=>fyOf(j.createdAt||now))]),cy=new Set([beY(now),...org.map(j=>beY(j.createdAt||now))]),ry=new Set([ryOf(now),...org.map(j=>ryOf(j.createdAt||now))]);
+  return [...[...ry].sort((a,b)=>b-a).map(y=>['ry'+y,`รอบประเมิน 1 มิ.ย. ${String(y).slice(2)} – 31 พ.ค. ${String(y+1).slice(2)}`]),...[...fy].sort((a,b)=>b-a).map(y=>['fy'+y,`ปีงบประมาณ ${y} (1 ต.ค. ${String(y-1).slice(2)} – 30 ก.ย. ${String(y).slice(2)})`]),...[...cy].sort((a,b)=>b-a).map(y=>['cy'+y,`ปี พ.ศ. ${y} (ม.ค.–ธ.ค.)`]),['all','ทั้งหมด']]}
+function ylJobs(allTor,anySt){const r=$('ylRange').value||'ry'+ryOf(NOW()),st=anySt?'done':$('ylSt').value,k=r.slice(0,2),y=+r.slice(2),tf=allTor?'':$('ylTor').value;
+  return S.jobs.filter(j=>j.portal==='org'&&(st==='all'||j.status==='done')&&(!tf||torOf(j)===tf)&&(r==='all'||(k==='fy'?fyOf(j.createdAt||0)===y:k==='ry'?ryOf(j.createdAt||0)===y:beY(j.createdAt||0)===y))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)||String(a.code).localeCompare(String(b.code)))}
 function ylFacts(j){const b=S.briefs[j.id]||{},need=j.pub?.date||b.date||'',fin=(j.files||[]).filter(f=>/final/i.test(f.label)&&url(f.link)),drafts=(j.files||[]).filter(f=>/^draft/i.test(f.label)&&url(f.link)),rv=S.reviews.filter(r=>r.jobId===j.id);
   let due='';if(need&&j.doneAt){const late=Math.round((Date.parse(dayKey(j.doneAt))-Date.parse(need))/DAY);due=late<=0?'ok':'late:'+late}
   return {b,need,fin,drafts,rv,due,type:b.workType||TYPES.find(t=>t.k===j.type)?.name||j.pub?.platform||'',spec:b.spec||''}}
+function torStats(){const A=ylJobs(true,true);return TOR.map(t=>{const J=A.filter(j=>torOf(j)===t.k),F=J.map(ylFacts),ev=F.filter(f=>f.fin.length).length;let ind='',lv=null,kind='';
+  if(t.m==='count'){kind='เชิงปริมาณ';lv=t.lv.filter(x=>J.length>=x).length;ind=`${J.length} จากเป้า ${t.goal} ${t.unit}`}
+  else if(t.m==='ontime'){const D=F.filter(f=>f.due);kind='เชิงปริมาณ';if(D.length){const p=Math.round(D.filter(f=>f.due==='ok').length/D.length*100);lv=p>=100?5:p>=90?4:p>=80?3:p>=70?2:1;ind=`ส่งทันกำหนด ${p}% (${D.length} งานที่มีกำหนดส่ง)`}else ind=J.length?'ยังไม่มีงานที่ใส่วันกำหนดส่ง':'ยังไม่มีงาน'}
+  else if(t.m==='comp'){kind='เชิงคุณภาพ';if(J.length){const p=Math.round(J.filter(j=>(j.revs||[]).length).length/J.length*100);lv=p>20?1:p>10?2:p>5?3:4;ind=`งานที่ถูกส่งคืนให้แก้ ${p}%`}else ind='ยังไม่มีงาน'}
+  else ind=J.length?'ประเมินตามขั้นความสำเร็จ ดูหลักฐานแต่ละขั้น':'ยังไม่มีงาน';
+  return {t,J,ev,ind,lv,kind}})}
+function torTable(){const R=torStats();return `<div class="tor-wrap"><table class="tor-t"><thead><tr><th>ข้อ</th><th>งานตาม TOR</th><th class="c">น้ำหนัก</th><th class="c">ผลงานที่เสร็จ</th><th class="c">มีหลักฐาน</th><th>ตัวชี้วัดที่ระบบคำนวณได้</th></tr></thead><tbody>${TOR_G.map(([g,gn,gw])=>`<tr class="tor-g"><td colspan="6">${g}. ${esc(gn)} · น้ำหนัก ${gw}</td></tr>`+R.filter(r=>r.t.k[0]===g).map(({t,J,ev,ind,lv,kind})=>`<tr><td><b>${t.k}</b></td><td>${esc(t.name)}<div class="muted small">${esc(t.sub)}</div></td><td class="c">${t.w}</td><td class="c"><button type="button" class="linkbtn" data-torf="${t.k}">${J.length} งาน</button></td><td class="c"${J.length&&ev<J.length?' style="color:var(--r);font-weight:700"':''}>${ev}/${J.length}</td><td>${esc(ind)}${lv!=null?` → <b>ระดับ ${lv}</b> <span class="muted small">(${kind}${t.m==='comp'&&lv===4?' · ระดับ 5 ต้องมีหลักฐานปรับปรุงงานก่อน–หลัง':''})</span>`:''}</td></tr>`).join('')).join('')}<tr class="tor-g"><td colspan="2">รวม</td><td class="c">100</td><td class="c">${R.reduce((a,r)=>a+r.J.length,0)} งาน</td><td colspan="2"></td></tr></tbody></table></div><p class="hint" style="margin:-8px 0 16px">นับเฉพาะงานที่เสร็จแล้วในช่วงเวลาที่เลือก ระดับที่แสดงคำนวณเบื้องต้นจากข้อมูลในระบบ ผู้ประเมินเป็นผู้ให้ระดับจริง · ย้ายข้อ TOR ของแต่ละงานได้ที่รายการด้านล่าง</p>`}
 function renderYearLog(){
+  {const ts=$('ylTor');if(ts&&ts.options.length<2)ts.insertAdjacentHTML('beforeend',TOR.map(t=>`<option value="${t.k}">${esc(t.s)}</option>`).join(''))}
   if(!$('ylCard'))return;const sel=$('ylRange'),cur=sel.value,opts=ylRanges();
   if(sel.dataset.sig!==opts.map(o=>o[0]).join()){sel.innerHTML=opts.map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');sel.dataset.sig=opts.map(o=>o[0]).join();sel.value=opts.some(o=>o[0]===cur)?cur:opts[0][0]}
   const L=ylJobs(),F=L.map(ylFacts),done=L.filter(j=>j.status==='done'),withDue=F.filter(f=>f.due),onTime=withDue.filter(f=>f.due==='ok').length,noFin=L.filter((j,i)=>j.status==='done'&&!F[i].fin.length).length,stars=F.flatMap(f=>f.rv);
   const avgDays=done.length?done.reduce((s,j)=>s+Math.max(0,(j.doneAt||0)-(j.receivedAt||j.createdAt||0)),0)/done.length/DAY:0;
-  $('ylSum').innerHTML=`<div class="yl-sum"><div><b>${L.length}</b><span>งานในช่วงนี้</span></div><div><b style="color:var(--g)">${done.length}</b><span>เสร็จแล้ว</span></div><div><b>${withDue.length?Math.round(onTime/withDue.length*100)+'%':'–'}</b><span>ส่งทันวันที่ต้องใช้</span></div><div><b>${done.length?avgDays.toFixed(1):'–'}</b><span>วันเฉลี่ยต่องาน</span></div><div><b style="color:#F59E0B">${stars.length?avg(stars).toFixed(1):'–'}</b><span>คะแนนเฉลี่ย (${stars.length} รีวิว)</span></div><div><b style="color:${noFin?'var(--r)':'var(--g)'}">${noFin}</b><span>งานเสร็จที่ยังไม่มีไฟล์ Final</span></div></div>`;
+  $('ylSum').innerHTML=`<div class="yl-sum"><div><b>${L.length}</b><span>งานในช่วงนี้</span></div><div><b style="color:var(--g)">${done.length}</b><span>เสร็จแล้ว</span></div><div><b>${withDue.length?Math.round(onTime/withDue.length*100)+'%':'–'}</b><span>ส่งทันวันที่ต้องใช้</span></div><div><b>${done.length?avgDays.toFixed(1):'–'}</b><span>วันเฉลี่ยต่องาน</span></div><div><b style="color:#F59E0B">${stars.length?avg(stars).toFixed(1):'–'}</b><span>คะแนนเฉลี่ย (${stars.length} รีวิว)</span></div><div><b style="color:${noFin?'var(--r)':'var(--g)'}">${noFin}</b><span>งานเสร็จที่ยังไม่มีไฟล์ Final</span></div></div>${$('ylTor').value?'':torTable()}`;
   $('ylList').innerHTML=L.length?L.map((j,i)=>{const f=F[i];return `<div class="yl-row"><div class="yl-no">${i+1}</div><div>
     <div class="muted small"><b style="color:var(--indigo)">${esc(j.code)}</b> · ${esc(CAT[j.cat])}${f.type?' · '+esc(f.type):''}${j.backfill?' <span class="tag">บันทึกย้อนหลัง</span>':''}</div>
     <h4>${esc(j.title||'')}</h4>
@@ -1687,25 +1711,31 @@ function renderYearLog(){
     <div class="yl-ev">${j.status!=='done'?`<span class="tag">${esc(ST[j.status])}</span>`:f.due==='ok'?'<span class="tag ok">ทันกำหนด</span>':f.due?`<span class="tag late">เลยกำหนด ${f.due.slice(5)} วัน</span>`:''}
       ${f.fin.map(x=>`<a href="${esc(url(x.link))}" target="_blank" rel="noopener">ไฟล์ Final</a>${x.note?` <span class="muted small">(${esc(x.note)})</span>`:''}`).join(' ')}${j.status==='done'&&!f.fin.length?'<span class="tag miss">ยังไม่มีไฟล์ Final</span>':''}
       ${f.drafts.length?`<span class="muted small">Draft ${f.drafts.length} ไฟล์</span>`:''}${f.rv.length?`<span class="stars" aria-label="${avg(f.rv).toFixed(1)} ดาว">${starStr(avg(f.rv))}</span>`:''}
-      <button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟและประวัติ</button>${j.status==='done'&&!f.fin.length?`<button class="btn sm pri" type="button" data-file="${esc(j.id)}">แนบ Final</button>`:''}</div></div></div>`}).join('')
+      <label class="yl-torsel">ข้อ TOR <select data-tor="${esc(j.id)}">${TOR.map(t=>`<option value="${t.k}"${torOf(j)===t.k?' selected':''}>${esc(t.s)}</option>`).join('')}</select></label><button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟและประวัติ</button>${j.status==='done'&&!f.fin.length?`<button class="btn sm pri" type="button" data-file="${esc(j.id)}">แนบ Final</button>`:''}</div></div></div>`}).join('')
    :`<div class="empty">${LOADED?'ยังไม่มีงานนักวิชาการศึกษาในช่วงนี้':'กำลังโหลด…'}</div>`;
 }
-$('ylRange').onchange=$('ylSt').onchange=renderYearLog;
+$('ylRange').onchange=$('ylSt').onchange=$('ylTor').onchange=renderYearLog;
+$('ylSum').onclick=e=>{const b=e.target.closest('[data-torf]');if(!b)return;$('ylTor').value=b.dataset.torf;renderYearLog();$('ylList').scrollIntoView({behavior:'smooth',block:'start'})};
+$('ylList').onchange=async e=>{const s=e.target.closest('[data-tor]');if(!s)return;const j=S.jobs.find(x=>x.id===s.dataset.tor);if(!j)return;const old=torOf(j);s.disabled=true;
+  try{await patchJob(j,{tor:s.value});await log('ย้ายข้อ TOR',j,old+' → '+s.value);toast(j.code+' ย้ายไปข้อ '+s.value+' แล้ว');renderYearLog()}catch(x){toast(denyMsg(x));renderYearLog()}};
 $('ylList').onclick=e=>{const o=e.target.closest('[data-open]'),f=e.target.closest('[data-file]');if(o)openJob(o.dataset.open);if(f)adminFile(f.dataset.file)};
 function ylPrintHtml(){
-  const L=ylJobs(),F=L.map(ylFacts),rl=$('ylRange').selectedOptions[0]?.textContent||'',e=esc;
-  const rows=L.map((j,i)=>{const f=F[i];return `<tr><td class="c">${i+1}</td><td><b>${e(j.code)}</b><br>${e(CAT[j.cat])}${f.type?'<br>'+e(f.type):''}</td><td><b>${e(j.title||'')}</b>${f.spec?`<div class="sp">${e(f.spec).replace(/\n/g,'<br>')}</div>`:''}</td><td>${e(f.b.name||j.requester||'')}${(f.b.dept||j.dept)?'<br>'+e(f.b.dept||j.dept):''}</td>
+  const L=ylJobs(),rl=$('ylRange').selectedOptions[0]?.textContent||'',e=esc,tf=$('ylTor').value;
+  const rowsOf=LL=>LL.map((j,i)=>{const f=ylFacts(j);return `<tr><td class="c">${i+1}</td><td><b>${e(j.code)}</b><br>${e(CAT[j.cat])}${f.type?'<br>'+e(f.type):''}</td><td><b>${e(j.title||'')}</b>${f.spec?`<div class="sp">${e(f.spec).replace(/\n/g,'<br>')}</div>`:''}</td><td>${e(f.b.name||j.requester||'')}${(f.b.dept||j.dept)?'<br>'+e(f.b.dept||j.dept):''}</td>
    <td>สั่ง ${fmtDay(j.createdAt)}<br>เริ่ม ${fmtDay(j.startedAt)}<br>เสร็จ ${fmtDay(j.doneAt)}<br>ต้องใช้ ${f.need?fmtD(f.need):'–'}</td><td class="c">${dur(j)}<br>${j.status!=='done'?e(ST[j.status]):f.due==='ok'?'ทันกำหนด':f.due?'เลย '+f.due.slice(5)+' วัน':''}</td><td class="c">${(j.revs||[]).length}</td>
    <td>${f.fin.map(x=>`<a href="${e(url(x.link))}">${e(url(x.link))}</a>${x.note?'<br>'+e(x.note):''}`).join('<br>')||'<i>ไม่มีไฟล์ Final</i>'}${f.drafts.length?`<br>Draft ${f.drafts.length} ไฟล์`:''}</td><td class="c">${f.rv.length?avg(f.rv).toFixed(1):'–'}</td></tr>`}).join('');
-  return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สมุดผลงาน ${e(rl)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:12mm}body{font:13px/1.45 Sarabun,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 2px}p{margin:0 0 10px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef0ff}td.c,th.c{text-align:center}.sp{color:#444;font-size:12px;margin-top:3px}a{color:#3730a3;word-break:break-all}tr{break-inside:avoid}.sig{margin-top:28px;display:flex;justify-content:flex-end}.sig div{text-align:center;width:260px}</style></head><body>
-   <h1>สมุดผลงาน งานนักวิชาการศึกษา · ATOM connect</h1><p>${e(rl)} · ${L.length} งาน · เรียงตามวันที่สั่ง · พิมพ์เมื่อ ${fmt(NOW())}</p>
-   <table><thead><tr><th class="c">ที่</th><th>รหัส / ประเภท</th><th>ชื่องานและสเปก</th><th>ผู้สั่ง</th><th>ลำดับเวลา</th><th class="c">ระยะเวลา</th><th class="c">แก้</th><th>หลักฐาน (ไฟล์ Final)</th><th class="c">คะแนน</th></tr></thead><tbody>${rows||'<tr><td colspan="9" class="c">ไม่มีงานในช่วงนี้</td></tr>'}</tbody></table>
+  const head='<thead><tr><th class="c">ที่</th><th>รหัส / ประเภท</th><th>ชื่องานและสเปก</th><th>ผู้สั่ง / ผู้มอบหมาย</th><th>ลำดับเวลา</th><th class="c">ระยะเวลา</th><th class="c">แก้</th><th>หลักฐาน</th><th class="c">คะแนน</th></tr></thead>';
+  const secs=TOR.filter(t=>L.some(j=>torOf(j)===t.k)).map(t=>{const LL=L.filter(j=>torOf(j)===t.k);return `<h2>ข้อ ${t.k} ${e(t.name)} <small>· น้ำหนัก ${t.w} · ${LL.length} งาน</small></h2><table>${head}<tbody>${rowsOf(LL)}</tbody></table>`}).join('');
+  const sum=tf?'':`<h2>สรุปตามข้อ TOR</h2><table><thead><tr><th>ข้อ</th><th>งานตาม TOR</th><th class="c">น้ำหนัก</th><th class="c">ผลงานที่เสร็จ</th><th class="c">มีหลักฐาน</th><th>ตัวชี้วัดที่ระบบคำนวณได้</th></tr></thead><tbody>${torStats().map(({t,J,ev,ind,lv,kind})=>`<tr><td class="c"><b>${t.k}</b></td><td>${e(t.name)}</td><td class="c">${t.w}</td><td class="c">${J.length}</td><td class="c">${ev}/${J.length}</td><td>${e(ind)}${lv!=null?` → ระดับ ${lv} (${kind})`:''}</td></tr>`).join('')}</tbody></table><p class="nt">ระดับคำนวณเบื้องต้นจากข้อมูลในระบบ ผู้ประเมินเป็นผู้ให้ระดับจริง</p>`;
+  return `<!DOCTYPE html><html lang="th"><head><meta charset="utf-8"><title>สมุดผลงาน ${e(rl)}</title><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:12mm}body{font:13px/1.45 Sarabun,sans-serif;color:#111;margin:0}h1{font-size:20px;margin:0 0 2px}h2{font-size:16px;margin:18px 0 6px;break-after:avoid}h2 small{font-weight:400;color:#555}.nt{font-size:12px;margin:4px 0 0}p{margin:0 0 10px;color:#444}table{width:100%;border-collapse:collapse}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eef0ff}td.c,th.c{text-align:center}.sp{color:#444;font-size:12px;margin-top:3px}a{color:#3730a3;word-break:break-all}tr{break-inside:avoid}.sig{margin-top:28px;display:flex;justify-content:flex-end}.sig div{text-align:center;width:260px}</style></head><body>
+   <h1>สมุดผลงานตามข้อตกลง TOR · งานนักวิชาการศึกษา</h1><p>${e(rl)}${tf?' · ข้อ '+e(tf):''} · ${L.length} งาน · แยกตามข้อ TOR เรียงตามวันที่สั่ง · พิมพ์เมื่อ ${fmt(NOW())}</p>${sum}
+   ${secs||'<p>ไม่มีงานในช่วงนี้</p>'}
    <div class="sig"><div>ลงชื่อ ......................................................<br>( ดลกมล กาญจนางกูร )<br>ผู้ปฏิบัติงาน</div></div></body></html>`}
 $('ylPrint').onclick=()=>{const w=window.open('','_blank');if(!w){toast('เบราว์เซอร์บล็อกหน้าต่างใหม่ อนุญาตป๊อปอัปแล้วลองอีกครั้ง');return}w.document.write(ylPrintHtml());w.document.close();setTimeout(()=>{try{w.focus();w.print()}catch(e){}},700)};
 $('ylCsv').onclick=()=>{const q=x=>{const s=String(x??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  const H=['ที่','รหัสงาน','หมวด','ประเภทงาน','ชื่องาน','สเปกงาน','ผู้สั่ง','ตำแหน่ง','หน่วยงาน','วันที่สั่ง','วันที่เริ่ม','วันที่เสร็จ','วันที่ต้องใช้','ใช้เวลา','ตามกำหนด','จำนวนครั้งที่แก้','ไฟล์ Final','สิ่งที่ส่งมอบ','จำนวน Draft','คะแนนรีวิว','สถานะ'];
-  const L=ylJobs(),R=L.map((j,i)=>{const f=ylFacts(j);return [i+1,j.code,CAT[j.cat],f.type,j.title,f.spec,f.b.name||j.requester,f.b.position,f.b.dept||j.dept,fmtDay(j.createdAt),fmtDay(j.startedAt),fmtDay(j.doneAt),f.need,dur(j),f.due==='ok'?'ทัน':f.due?'เลย '+f.due.slice(5)+' วัน':'',(j.revs||[]).length,f.fin.map(x=>x.link).join(' '),f.fin.map(x=>x.note||'').filter(Boolean).join(' / '),f.drafts.length,f.rv.length?avg(f.rv).toFixed(1):'',ST[j.status]]});
-  const data='\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n'),name='สมุดผลงาน-'+($('ylRange').value||'')+'.csv';
+  const H=['ที่','รหัสงาน','ข้อ TOR','งานตาม TOR','หมวด','ประเภทงาน','ชื่องาน','สเปกงาน','ผู้สั่ง','ตำแหน่ง','หน่วยงาน','วันที่สั่ง','วันที่เริ่ม','วันที่เสร็จ','วันที่ต้องใช้','ใช้เวลา','ตามกำหนด','จำนวนครั้งที่แก้','ไฟล์ Final','สิ่งที่ส่งมอบ','จำนวน Draft','คะแนนรีวิว','สถานะ'];
+  const L=ylJobs(),R=L.map((j,i)=>{const f=ylFacts(j);return [i+1,j.code,torOf(j),torT(torOf(j)).name,CAT[j.cat],f.type,j.title,f.spec,f.b.name||j.requester,f.b.position,f.b.dept||j.dept,fmtDay(j.createdAt),fmtDay(j.startedAt),fmtDay(j.doneAt),f.need,dur(j),f.due==='ok'?'ทัน':f.due?'เลย '+f.due.slice(5)+' วัน':'',(j.revs||[]).length,f.fin.map(x=>x.link).join(' '),f.fin.map(x=>x.note||'').filter(Boolean).join(' / '),f.drafts.length,f.rv.length?avg(f.rv).toFixed(1):'',ST[j.status]]});
+  const data='\ufeff'+[H,...R].map(r=>r.map(q).join(',')).join('\r\n'),name='สมุดผลงาน-'+($('ylRange').value||'')+($('ylTor').value?'-TOR'+$('ylTor').value:'')+'.csv';
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove();toast('ดาวน์โหลด '+name)};
 
 /* ---------- บันทึกงานย้อนหลัง (แอดมินกรอกแทนผู้สั่ง) ---------- */
@@ -1714,10 +1744,11 @@ function openBackfill(){dlg.dataset.wk='';const today=dayKey(NOW());
   $('dlgHead').innerHTML=`<div class="muted small">สมุดผลงาน · งาน GE · เวอร์ชัน ${APP_VER}</div><h2 style="margin-top:4px">บันทึกงานย้อนหลัง</h2>`;
   $('dlgBody').innerHTML=`<p class="hint" style="margin:0 0 16px">สำหรับงานที่ทำเสร็จไปแล้วแต่ผู้สั่งไม่ได้กรอกบรีฟ ระบบจะออกรหัส GE-AT ตามวันที่สั่งจริง ปิดงานพร้อมหลักฐาน และเรียงในสมุดผลงานตามวันที่ ไม่ส่งอีเมลแจ้งเตือน</p>
   <form id="bkForm" novalidate class="grid2">
+    <div class="full"><label for="bkTor">ข้อ TOR <span class="req">*</span></label><select id="bkTor">${TOR.map(t=>`<option value="${t.k}"${t.k==='1.2'?' selected':''}>${esc(t.s)}</option>`).join('')}</select><div class="hint">งานที่ไม่ได้สั่งผ่านระบบก็บันทึกที่นี่ได้ เช่น อบรม (3.2) งานที่ได้รับมอบหมาย (4.1) โพสต์เผยแพร่ของสถาบัน (4.2)</div></div>
     <div><label for="bkType">ประเภทงาน <span class="req">*</span></label><select id="bkType">${['pr','acad'].map(c=>`<optgroup label="${BF_CAT[c]}">${TYPES.filter(t=>t.cat===c).map(t=>`<option value="${t.k}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
     <div><label for="bkTitle">ชื่องาน <span class="req">*</span></label><input id="bkTitle" placeholder="เช่น โปสเตอร์ไหว้ครู 2569"></div>
     <div class="full"><label for="bkDetail">รายละเอียดงาน / สเปก</label><textarea id="bkDetail" placeholder="ขนาด จำนวนชิ้น ใช้ที่ไหน ฯลฯ"></textarea></div>
-    <div><label for="bkName">ผู้สั่งงาน <span class="req">*</span></label><input id="bkName" placeholder="ชื่อ–สกุล"></div>
+    <div><label for="bkName">ผู้สั่ง / ผู้มอบหมาย / ผู้จัด <span class="req">*</span></label><input id="bkName" placeholder="ชื่อ–สกุล หรือชื่อหน่วยงานที่จัด"></div>
     <div><label for="bkDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="bkDept"></div>
     <div><label for="bkPos">ตำแหน่ง</label><input id="bkPos"></div>
     <div><label for="bkEmail">อีเมลผู้สั่ง</label><input id="bkEmail" type="email" placeholder="ไม่บังคับ"></div>
@@ -1725,7 +1756,7 @@ function openBackfill(){dlg.dataset.wk='';const today=dayKey(NOW());
     <div><label for="bkDone">วันที่ทำเสร็จ <span class="req">*</span></label><input id="bkDone" type="date" max="${today}"></div>
     <div><label for="bkStart">วันที่เริ่มทำ</label><input id="bkStart" type="date" max="${today}"><div class="hint">ไม่ใส่ = วันเดียวกับวันที่สั่ง</div></div>
     <div><label for="bkNeed">วันที่ต้องใช้งาน</label><input id="bkNeed" type="date"><div class="hint">ใส่แล้วสมุดผลงานจะบอกว่าทันกำหนดไหม</div></div>
-    <div class="full"><label for="bkLink">ลิงก์ไฟล์ Final (หลักฐาน) <span class="req">*</span></label><input id="bkLink" type="url" placeholder="https://drive.google.com/…"></div>
+    <div class="full"><label for="bkLink">ลิงก์หลักฐาน (ไฟล์ Final / เกียรติบัตร / ลิงก์ที่เผยแพร่) <span class="req">*</span></label><input id="bkLink" type="url" placeholder="https://drive.google.com/…"></div>
     <div><label for="bkNote">สรุปสิ่งที่ส่งมอบ</label><input id="bkNote" placeholder="เช่น โปสเตอร์ A3 1 ชิ้น"></div>
     <div><label for="bkRev">แก้ไปกี่ครั้ง</label><input id="bkRev" type="number" min="0" max="20" value="0"></div>
     <div class="full err" id="bkErr" hidden role="alert"></div>
@@ -1738,14 +1769,14 @@ async function submitBackfill(e){e.preventDefault();const v=id=>$(id).value.trim
   if(msg){er.hidden=false;er.textContent=msg;return}er.hidden=true;
   const T=TYPES.find(t=>t.k===$('bkType').value)||TYPES[TYPES.length-1],created=bkAt(v('bkOrder'),9),started=bkAt(v('bkStart')||v('bkOrder'),9),done=bkAt(v('bkDone'),16),nRev=Math.max(0,Math.min(20,+v('bkRev')||0));
   const id=uid(),num=nextNum(),code=nextCode(created,'org'),note=v('bkNote');
-  const job={id,num,code,portal:'org',cat:T.cat,type:T.k,title:v('bkTitle'),requester:v('bkName'),dept:v('bkDept'),pub:{detail:v('bkDetail'),platform:T.name,link:'',date:v('bkNeed')},urgency:'normal',urgentReason:'',status:'done',
+  const job={id,num,code,portal:'org',tor:$('bkTor').value,cat:T.cat,type:T.k,title:v('bkTitle'),requester:v('bkName'),dept:v('bkDept'),pub:{detail:v('bkDetail'),platform:T.name,link:'',date:v('bkNeed')},urgency:'normal',urgentReason:'',status:'done',
     revs:Array.from({length:nRev},(_,i)=>({n:i+1,by:v('bkName'),at:done,note:'บันทึกย้อนหลัง',src:'admin'})),files:[{label:'Final',link:url(v('bkLink')),at:done,...(note?{note}:{})}],createdAt:created,receivedAt:created,startedAt:started,doneAt:done,queueDay:v('bkOrder'),backfill:true};
   const brief={code,version:'1.0',portal:'org',submittedAt:created,email:v('bkEmail'),name:v('bkName'),position:v('bkPos'),dept:v('bkDept'),contact:'',category:CAT[T.cat],workType:T.name,headline:v('bkTitle'),detail:v('bkDetail')||'(บันทึกย้อนหลังโดยแอดมิน)',date:v('bkNeed'),urgency:'normal',spec:`ประเภทงาน: ${BF_CAT[T.cat]} · ${T.name}\nบันทึกย้อนหลังโดยแอดมิน`,typeKey:T.k};
   $('bkSave').disabled=true;
   try{const saved=await put('jobs',id,job);if(saved)Object.assign(job,saved);brief.code=job.code;try{await put('briefs',id,brief)}catch(x){}
-    await log('บันทึกงานย้อนหลัง',job,'สั่ง '+fmtD(v('bkOrder'))+' · เสร็จ '+fmtD(v('bkDone')));
+    await log('บันทึกงานย้อนหลัง',job,'ข้อ TOR '+job.tor+' · สั่ง '+fmtD(v('bkOrder'))+' · เสร็จ '+fmtD(v('bkDone')));
     toast(job.code+' บันทึกย้อนหลังแล้ว');
-    if($('bkMore').checked){const keep={n:v('bkName'),d:v('bkDept'),p:v('bkPos'),e:v('bkEmail'),t:$('bkType').value};openBackfill();$('bkName').value=keep.n;$('bkDept').value=keep.d;$('bkPos').value=keep.p;$('bkEmail').value=keep.e;$('bkType').value=keep.t;$('bkMore').checked=true}
+    if($('bkMore').checked){const keep={n:v('bkName'),d:v('bkDept'),p:v('bkPos'),e:v('bkEmail'),t:$('bkType').value,r:$('bkTor').value};openBackfill();$('bkTor').value=keep.r;$('bkName').value=keep.n;$('bkDept').value=keep.d;$('bkPos').value=keep.p;$('bkEmail').value=keep.e;$('bkType').value=keep.t;$('bkMore').checked=true}
     else dlg.close()}
   catch(x){er.hidden=false;er.textContent=denyMsg(x);$('bkSave').disabled=false}}
 $('bkBtn').onclick=openBackfill;
@@ -1845,8 +1876,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.6';
+const APP_VER='1.8.7';
 const CHANGELOG=[
+  ['1.8.7','29 ธ.ค. 2569',['สมุดผลงานแยกตามข้อ TOR ในแบบข้อตกลงผลสัมฤทธิ์ (1.1 · 1.2 · 2.1 · 3.1 · 3.2 · 4.1 · 4.2) พร้อมน้ำหนักและตัวชี้วัดที่ระบบคำนวณได้','ย้ายข้อ TOR ของแต่ละงานได้ · บันทึกงานย้อนหลังเลือกข้อ TOR ได้ เช่น อบรม งานที่ได้รับมอบหมาย','พิมพ์ / PDF และ CSV แยกตามข้อ TOR · มีช่วงเวลา "รอบประเมิน มิ.ย.–พ.ค."']],
   ['1.8.6','29 ธ.ค. 2569',['เวลาทำงานตามความด่วนนับเฉพาะวันทำการ จันทร์–ศุกร์']],
   ['1.8.5','29 ธ.ค. 2569',['กำหนดเวลาทำงานตามความด่วน: ปกติ 5–7 วัน · ด่วน 3–4 วัน · ด่วนมาก 1–2 วัน','เลือกความด่วนก่อน ปฏิทินจะเลือกได้ตั้งแต่วันที่เร็วที่สุดของความด่วนนั้น']],
   ['1.8.4','29 ธ.ค. 2569',['ช่อง "ติดต่อทางอีเมลมหาวิทยาลัย" ติ๊กไว้ให้ตั้งแต่แรก (เอาติ๊กออกได้)']],
