@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.10.0">
+<meta name="version" content="1.11.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.10.0</title>
+<title>ATOM connect · เวอร์ชัน 1.11.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -190,6 +190,16 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .hero{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:20px;align-items:stretch}
 @media(max-width:960px){.hero{grid-template-columns:minmax(0,1fr)}}
 .hi{margin:0 0 6px;color:var(--mute);font-weight:600;font-size:18px}
+.pick-to{margin-top:16px}.pt-h{margin:0 0 8px;font-weight:700}
+.pt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pt{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer;min-height:72px}
+.pt img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex:none;background:var(--soft)}
+.pt b{display:block;line-height:1.3}.pt span span{font-size:.88rem;color:var(--mute)}
+.pt.on{border-color:var(--indigo);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--indigo) 22%,transparent)}
+.pt:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
+@media(max-width:540px){.pt-grid{grid-template-columns:minmax(0,1fr)}}
+.to-chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--indigo)}.to-chip img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.pill.to{background:var(--soft);color:var(--indigo)}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 @media(max-width:540px){.acts{grid-template-columns:minmax(0,1fr)}}
 .act{display:flex;gap:14px;align-items:center;text-align:left;padding:12px 14px;min-height:74px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
@@ -684,6 +694,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div id="trackOut"></div>
       <div class="mine" id="mine"></div>
     </form>
+        <div class="pick-to"><p class="pt-h" id="ptH">สั่งงานกับใคร</p><div class="pt-grid" id="toPick" role="radiogroup" aria-labelledby="ptH"></div></div>
         <div class="acts">
           <button type="button" class="act pri" data-go="org" id="goOrg"><span class="ic"><svg viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></span><span><b>สั่งงานนักวิชาการศึกษา</b><span id="goOrgSub">ประชาสัมพันธ์ · งานวิชาการ</span></span></button>
           <button type="button" class="act" data-go="free" id="goFree"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span><span><b>จ้างงานฟรีแลนซ์</b><span id="goFreeSub">โปสเตอร์ · วิดีโอ · สื่อการสอน</span></span></button>
@@ -746,7 +757,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     </div>
 
     <form id="orgForm" class="card bf" novalidate>
-      <div class="form-head"><h2>ใบสั่งงานนักวิชาการศึกษา</h2><span class="muted small" id="bfSaved">กรอกค้างไว้ได้ ระบบจำให้ในเครื่องนี้</span></div>
+      <div class="form-head"><h2>ใบสั่งงานนักวิชาการศึกษา</h2><span class="to-chip" id="bfTo"></span><span class="muted small" id="bfSaved">กรอกค้างไว้ได้ ระบบจำให้ในเครื่องนี้</span></div>
       <ol class="bf-steps" id="bfSteps" aria-label="ขั้นตอนการสั่งงาน">
         <li><button type="button" data-step="0"><b>1</b><span>เลือกงาน</span></button></li>
         <li><button type="button" data-step="1"><b>2</b><span>รายละเอียด</span></button></li>
@@ -965,6 +976,13 @@ const URG_RANK={very:0,urgent:1,normal:2};
 const CX_REASONS=['รายละเอียดในบรีฟไม่ครบหรือผิด จะสั่งใหม่','คิวไม่ทันวันที่ต้องใช้ มอบหมายท่านอื่นแล้ว','ไม่ต้องใช้งานนี้แล้ว','สั่งงานซ้ำ','กิจกรรม / โครงการเลื่อนหรือยกเลิก','เปลี่ยนรูปแบบงาน จะสั่งใหม่','ผู้บริหาร / หน่วยงานเปลี่ยนแผน'];
 const cxPick=(pre,admin)=>`<fieldset class="cx-pick"><legend>เหตุผลที่ยกเลิก <span class="req">*</span> <span class="muted small">ติ๊กได้หลายข้อ</span></legend>${(admin?['ผู้สั่งแจ้งยกเลิกทางช่องทางอื่น',...CX_REASONS]:CX_REASONS).map((r,i)=>`<label class="chk"><input type="checkbox" name="${pre}R" value="${esc(r)}"> ${esc(r)}</label>`).join('')}<label for="${pre}Other" class="small" style="margin-top:6px">อื่น ๆ / รายละเอียดเพิ่ม</label><textarea id="${pre}Other" rows="2" placeholder="เขียนเหตุผลเพิ่มได้"></textarea></fieldset>`;
 const cxRead=pre=>{const r=[...document.querySelectorAll(`input[name="${pre}R"]:checked`)].map(x=>x.value),o=($(pre+'Other')?.value||'').trim();return {reasons:r,note:o,text:[...r,o].filter(Boolean).join(' · ')}};
+const ASSIGNEES=[{k:'donkka',n:'ดลกมล กาญจนางกูร',full:'นายดลกมล กาญจนางกูร',short:'ดลกมล',role:'นักวิชาการศึกษา',img:'staff/donkka.jpg'},{k:'sujirasri',n:'สุจิรา ศรีสวัสดิ์',full:'สุจิรา ศรีสวัสดิ์',short:'สุจิรา',role:'นักวิชาการศึกษา',img:'staff/sujirasri.jpg'}];
+const TO_K='atomconnect.to';const asOf=k=>ASSIGNEES.find(a=>a.k===k)||ASSIGNEES[0];
+const getTo=()=>{try{return asOf(localStorage.getItem(TO_K)).k}catch(e){return ASSIGNEES[0].k}};
+function renderToPick(){const cur=getTo(),a=asOf(cur);
+  $('toPick').innerHTML=ASSIGNEES.map(x=>`<button type="button" class="pt${x.k===cur?' on':''}" role="radio" aria-checked="${x.k===cur}" data-to="${x.k}"><img src="${x.img}" alt="" width="52" height="52"><span><b>${esc(x.n)}</b><span>${esc(x.role)}</span></span></button>`).join('');
+  renderFree();
+  $('bfTo').innerHTML=`<img src="${a.img}" alt="" width="28" height="28">ส่งถึง ${esc(a.n)}`}
 const isOpen=j=>j.status!=='done'&&j.status!=='cancel';
 const MODES={online:'กำลังรันงาน (Online)',meeting:'ติดประชุม',shoot:'ออกถ่ายงาน',break:'พักเบรก'};
 const LEAVE={leave:'ลากิจ',sick:'ลาป่วย',vac:'ลาพักผ่อน',duty:'ไปราชการ'};
@@ -1156,7 +1174,7 @@ function renderBoard(){
 function jobCard(j,s){
   const rev=(j.revs||[]).length;
   const meta=s==='pending'?`<span class="qno">คิวที่ ${queuePos(j)}</span> · รับเข้า ${ago(j.receivedAt)}`:s==='done'?`เสร็จ ${j.doneAt?ago(j.doneAt):'–'} · Rev ${rev}`:`${esc(CAT[j.cat]||'')} · Rev ${rev}`;
-  return `<button type="button" class="jc${j.portal==='free'?' priv':''}" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span>${j.test?'<span class="pill tst">เทส</span>':''}${j.cxReq&&isOpen(j)?'<span class="pill cxp">ขอยกเลิก</span>':''}${j.urgency!=='normal'?`<span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span>`:''}</span><span class="t">${esc(pubTitle(j))}</span><span class="m">${meta}</span></button>`;
+  return `<button type="button" class="jc${j.portal==='free'?' priv':''}" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span>${j.portal==='org'?`<span class="pill to">${esc(asOf(j.to).short)}</span>`:''}${j.test?'<span class="pill tst">เทส</span>':''}${j.cxReq&&isOpen(j)?'<span class="pill cxp">ขอยกเลิก</span>':''}${j.urgency!=='normal'?`<span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span>`:''}</span><span class="t">${esc(pubTitle(j))}</span><span class="m">${meta}</span></button>`;
 }
 let lastTrack='';
 function showTrack(raw,quiet){
@@ -1381,7 +1399,7 @@ function pickPortal(org){const os=orgSt(),fs=svcSt('free');
 function renderFree(){
   const os=orgSt(),fs=svcSt('free'),openOrg=['pr','acad'].filter(k=>svcSt(k)==='open');
   const L='🔒 ยังไม่เปิดใช้งาน';
-  $('goOrg').hidden=os==='hidden';$('goOrg').classList.toggle('off',os==='locked');$('goOrgSub').textContent=os==='open'?openOrg.map(k=>SV[k][1]).join(' · '):L;
+  $('goOrg').hidden=os==='hidden';$('goOrg').classList.toggle('off',os==='locked');$('goOrgSub').textContent=os==='open'?'ส่งถึง '+asOf(getTo()).short+' · '+openOrg.map(k=>SV[k][1]).join(' · '):L;
   $('goFree').hidden=fs==='hidden';$('goFree').classList.toggle('off',fs==='locked');$('goFreeSub').textContent=fs==='open'?'โปสเตอร์ · วิดีโอ · สื่อการสอน':L;
   $('pickOrg').hidden=os==='hidden';$('pickOrg').classList.toggle('off',os==='locked');$('orgTag').textContent=os==='open'?'โซน A':'โซน A · ยังไม่เปิดใช้งาน';
   $('orgDesc').textContent=os==='open'?openOrg.map(k=>SV[k][0]).join(' และ ')+' ยืนยันตัวตนด้วยอีเมล @kku.ac.th':'ตอนนี้ยังไม่เปิดรับงานในส่วนนี้';
@@ -1671,8 +1689,8 @@ $('orgForm').onsubmit=async e=>{
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
-  const job={id,num,code,portal:'org',tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='g1'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
+  const job={id,num,code,portal:'org',to:getTo(),tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const brief={code,version:'1.0',portal:'org',to:asOf(getTo()).full,submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='g1'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · รหัสนี้ถูกจำไว้ใน "งานของฉัน" ที่หน้าแรกแล้ว</p>${doneActions(job.code)}</div>`;rememberJob(job);$('oDone').scrollIntoView({block:'center'})}
@@ -2138,6 +2156,9 @@ $('rows').onclick=$('pipe').onclick=$('vipLane').onclick=e=>{const m=e.target.cl
 $('trackForm').onsubmit=e=>{e.preventDefault();showTrack($('trackQ').value)};
 $('trackQ').addEventListener('input',()=>{if(!$('trackQ').value.trim()){$('trackOut').innerHTML='';lastTrack=''}});
 $('trackOut').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-id]');if(r)openReview(r.dataset.review);else if(o)openJob(o.dataset.id)};
+$('toPick').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;try{localStorage.setItem(TO_K,b.dataset.to)}catch(x){}renderToPick();toast('สั่งงานถึง '+asOf(b.dataset.to).n)};
+$('toPick').onkeydown=e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const i=ASSIGNEES.findIndex(a=>a.k===getTo()),n=ASSIGNEES[(i+(/Right|Down/.test(e.key)?1:ASSIGNEES.length-1))%ASSIGNEES.length];localStorage.setItem(TO_K,n.k);renderToPick();$('toPick').querySelector('.on').focus()};
+renderToPick();
 document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
   if(g==='queue'){setView('list');$('queueHead').scrollIntoView({block:'start'});return}
   if(g==='portfolio'){location.hash='portfolio';return}
@@ -2147,8 +2168,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.10.0';
+const APP_VER='1.11.0';
 const CHANGELOG=[
+  ['1.11.0','29 ธ.ค. 2569',['หน้าแรกเลือกได้ว่าจะสั่งงานกับใคร: ดลกมล กาญจนางกูร หรือ สุจิรา ศรีสวัสดิ์','อีเมลแจ้งงานใหม่ คำขอแก้ และคำขอยกเลิก ส่งถึงคนที่ถูกสั่งงาน','การ์ดงานแสดงชื่อคนที่รับงาน']],
   ['1.10.0','29 ธ.ค. 2569',['ยกเลิกงานได้ เลือกเหตุผลแบบติ๊กหรือเขียนเอง คืนงานเข้าคิวได้','ผู้สั่งขอยกเลิกงานได้ รออนุมัติจากเจ้าของระบบ','ลบงานแล้วไปอยู่ถังขยะก่อน กู้คืนได้','สั่งงานเทส และล้างงานเทส','แจ้งการเก็บข้อมูลส่วนบุคคล (PDPA) เปิดอ่านซ้ำได้ที่มุมขวาบน']],
   ['1.9.3','29 ธ.ค. 2569',['ตั้งวันลาด้วยปฏิทินในจัดการระบบ: เลือกประเภทลา แล้วกดวันที่','กดวันเดิมซ้ำเพื่อยกเลิก']],
   ['1.9.2','29 ธ.ค. 2569',['ตั้งวันลาในจัดการระบบ: เลือกประเภท ลากิจ / ลาป่วย / ลาพักผ่อน / ไปราชการ และช่วงวันที่','ปฏิทินหน้าแรกแสดงวันลาอย่างเดียว ไม่มีปุ่มตั้งลา']],
