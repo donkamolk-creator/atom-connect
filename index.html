@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.12">
+<meta name="version" content="1.8.13">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.12</title>
+<title>ATOM connect · เวอร์ชัน 1.8.13</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -990,8 +990,8 @@ const pubTitle=j=>j.portal==='free'?`คิวงานส่วนตัว #${
 const sortJobs=a=>a.slice().sort((x,y)=>(x.status==='done')-(y.status==='done')||URG_RANK[x.urgency]-URG_RANK[y.urgency]||(x.receivedAt||0)-(y.receivedAt||0));
 let view='pipe';
 const VERY_MAX=3;
-const rqHash=e=>{let h=2166136261;for(const c of String(e||'').trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619)>>>0;return h.toString(36)};
-function veryUsed(email,name){const h=email?rqHash(email):'';return S.jobs.filter(j=>j.status!=='done'&&j.urgency==='very'&&j.portal==='org'&&(j.rqh?j.rqh===h:!!name&&j.requester===name)).length}
+const VERY_FULL='อาจไม่ทันใช้งาน โปรดติดต่อ นักวิชาการศึกษา ดลกมล กาญจนางกูร';
+const veryUsed=()=>S.jobs.filter(j=>j.status!=='done'&&j.urgency==='very'&&j.portal==='org').length;
 const queuePos=j=>{const p=sortJobs(S.jobs.filter(x=>x.status==='pending'));const i=p.findIndex(x=>x.id===j.id);return i<0?0:i+1};
 const ago=t=>new Date(t).toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
 function renderBoard(){
@@ -1013,7 +1013,7 @@ function renderBoard(){
   /* pipeline */
   const sorted=sortJobs(S.jobs),vip=sorted.filter(j=>j.urgency==='very'&&j.status!=='done');
   $('vipLane').hidden=!vip.length||view!=='pipe';
-  $('vipLane').innerHTML=vip.length?`<div class="vip-h"><b>คิวด่วนมาก</b><span>แทรกก่อนทุกงาน · ${vip.length} งาน</span></div><div class="vip-list">${vip.map(j=>`<button type="button" class="jc vip-c" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span><span class="pill s-${esc(j.status)}">${esc(ST[j.status]||'')}</span></span><span class="t">${esc(pubTitle(j))}</span><span class="m">${j.status==='pending'?`<span class="qno">คิวที่ ${queuePos(j)}</span> · `:''}รับเข้า ${ago(j.receivedAt)}</span></button>`).join('')}</div>`:'';
+  $('vipLane').innerHTML=vip.length?`<div class="vip-h"><b>คิวด่วนมาก</b><span>แทรกก่อนทุกงาน · ใช้ ${Math.min(vip.filter(j=>j.portal==='org').length,VERY_MAX)}/${VERY_MAX} สลอต</span></div><div class="vip-list">${vip.map(j=>`<button type="button" class="jc vip-c" data-id="${esc(j.id)}"><span class="jtop"><span class="code">${esc(j.code)}</span><span class="pill s-${esc(j.status)}">${esc(ST[j.status]||'')}</span></span><span class="t">${esc(pubTitle(j))}</span><span class="m">${j.status==='pending'?`<span class="qno">คิวที่ ${queuePos(j)}</span> · `:''}รับเข้า ${ago(j.receivedAt)}</span></button>`).join('')}</div>`:'';
   $('pipe').innerHTML=ST_ORDER.map(s=>{
     let list=sorted.filter(j=>j.status===s&&!(j.urgency==='very'&&s!=='done'));if(s==='done')list=list.sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
     const max=s==='done'?3:4,show=list.slice(0,max);
@@ -1361,7 +1361,7 @@ function bfFields(T){
   f.push({k:'link',t:'url',label:T.linkLabel||'ลิงก์ไฟล์แนบ (Google Drive)',req:T.linkReq||0,ph:'https://drive.google.com/…',sec:1,hint:T.linkReq?'':'ไม่บังคับ เช่น โลโก้ ภาพ ข้อมูลประกอบ'});
   if(T.sizes)f.push(ch('size','ขนาด',T.sizes,{req:1,fit:1,custom:1,sec:2}));
   if(T.design){f.push({k:'theme',t:'theme',label:'ธีม / อารมณ์ของงาน',req:1,sec:2},{k:'color',t:'color',label:'โทนสี',req:1,sec:2},{...LOGOS,sec:2},{k:'ref',t:'url',label:'ตัวอย่างงานที่ชอบ',ph:'https://',hint:'ไม่บังคับ แนบลิงก์ภาพหรือเพจที่อยากได้ประมาณนี้',sec:2})}
-  f.push(ch('urg','ความด่วน',[['normal','ปกติ · 5–7 วันทำการ'],['urgent','ด่วน · 3–4 วันทำการ'],['very','ด่วนมาก · 1–2 วันทำการ · แทรกทุกคิว']],{req:1,sec:3,hint:'นับเฉพาะวันทำการ จันทร์–ศุกร์ ถัดจากวันที่ส่งบรีฟ · ด่วนมากจำกัดคนละ '+VERY_MAX+' งานที่ยังไม่เสร็จ'}),
+  f.push(ch('urg','ความด่วน',[['normal','ปกติ · 5–7 วันทำการ'],['urgent','ด่วน · 3–4 วันทำการ'],['very','ด่วนมาก · 1–2 วันทำการ · แทรกทุกคิว']],{req:1,sec:3,hint:'นับเฉพาะวันทำการ จันทร์–ศุกร์ ถัดจากวันที่ส่งบรีฟ · ด่วนมากรับได้พร้อมกัน '+VERY_MAX+' สลอต'}),
          {k:'date',t:'date',label:T.dateLabel||'วันที่ต้องใช้งาน',req:1,sec:3},
          {k:'why',t:'text',label:'เหตุผลที่ต้องด่วน / เดดไลน์จริง',req:1,ph:'เช่น ต้องใช้ในพิธีเปิดพรุ่งนี้ 08:30 น.',sec:3,when:v=>v.urg==='very'});
   return f;
@@ -1417,11 +1417,8 @@ function bfLead(){const v=BF.vals,el=$('bf_date');if(!el)return;const u=v.urg||'
 function bfVeryNote(){const v=BF.vals,f=document.querySelector('#bfDetail [data-k=urg]');if(!f)return;let n=f.querySelector('.very-n');
   if(v.urg!=='very'){if(n)n.remove();return}
   if(!n){n=document.createElement('div');n.className='very-n';f.append(n)}
-  let me={};try{me=JSON.parse(localStorage.getItem(BF_ME)||'{}')||{}}catch(e){}
-  const em=($('oEmail')?.value||'').trim()||me.e||'',nm=($('oName')?.value||'').trim()||me.n||'';
-  if(!em&&!nm){n.className='very-n';n.textContent=`ด่วนมากแทรกก่อนทุกงาน ใช้ได้คนละ ${VERY_MAX} งานที่ยังไม่เสร็จ ระบบตรวจสิทธิ์ตอนกรอกผู้สั่งงาน`;return}
-  const left=Math.max(0,VERY_MAX-veryUsed(em,nm));n.className='very-n'+(left?'':' out');
-  n.textContent=left?`ด่วนมากแทรกก่อนทุกงาน คุณใช้ได้อีก ${left} จาก ${VERY_MAX} งาน`:`คุณมีงานด่วนมากที่ยังไม่เสร็จครบ ${VERY_MAX} งานแล้ว เลือก "ด่วน" แทน หรือรอให้งานด่วนมากเสร็จก่อน`}
+  const left=Math.max(0,VERY_MAX-veryUsed());n.className='very-n'+(left?'':' out');
+  n.textContent=left?`ด่วนมากแทรกก่อนทุกงาน ตอนนี้รับได้อีก ${left} จาก ${VERY_MAX} สลอต`:`สลอตด่วนมากเต็มแล้ว (${VERY_MAX}/${VERY_MAX}) ${VERY_FULL}`}
 function bfSync(){
   const v=BF.vals,p=$('bfDetail');bfLead();bfVeryNote();
   p.querySelectorAll('.bf-custom').forEach(el=>{const k=el.dataset.v.replace(/_custom$/,'');const x=v[k];el.hidden=!(Array.isArray(x)?x.includes('__custom'):x==='__custom')});
@@ -1450,14 +1447,14 @@ function bfValidate(s){
   if(s===1){const T=bfT();if(!T)return bfValidate(0);const v=bfRead();
     for(const f of bfFields(T)){if(f.when&&!f.when(v))continue;const d=bfDisp(f,v);
       if(f.t==='url'&&v[f.k]&&!url(v[f.k])){miss.push([f.k,'ลิงก์ต้องขึ้นต้นด้วย https://']);continue}
+      if(f.k==='urg'&&v.urg==='very'&&veryUsed()>=VERY_MAX){miss.push(['urg',`สลอตด่วนมากเต็มแล้ว ${VERY_FULL}`]);continue}
       if(f.t==='date'&&v[f.k]&&v[f.k]<dayKey(NOW())){miss.push([f.k,'วันที่นี้ผ่านมาแล้ว เลือกวันที่ใหม่']);continue}
       if(f.t==='date'&&v[f.k]&&v.urg&&v[f.k]<leadMin(v.urg)){const L=LEAD[v.urg];miss.push([f.k,`${L[2]}ต้องเผื่อเวลา ${L[0]}–${L[1]} วันทำการ เลือกวันที่ ${fmtD(leadMin(v.urg))} เป็นต้นไป${v.urg!=='very'?' หรือเปลี่ยนความด่วน':''}`]);continue}
       if(f.t==='color'&&f.req){if(!v.cmode)miss.push([f.k,'เลือกโทนสี หรือ "ตามความเหมาะสม"']);else if(v.cmode==='pick'&&!BF.colors.length)miss.push([f.k,'แตะเลือกสีอย่างน้อย 1 สี']);else if(v.cmode==='theme'&&(!v.theme||v.theme==='fit'))miss.push([f.k,'เลือกธีมด้านบนก่อน หรือเปลี่ยนเป็น "ตามความเหมาะสม"']);continue}
       if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'||f.t==='purpose'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
       else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
   if(s===2){[['oEmail','อีเมลมหาวิทยาลัย'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อกลับ']].forEach(([k,l])=>{if(k==='oContact'&&$('oContactMail').checked)return;if(!$(k).value.trim())miss.push([k,k==='oContact'?'กรอกช่องทางติดต่อกลับ หรือติ๊ก "ติดต่อทางอีเมลมหาวิทยาลัย"':'กรอก'+l])});
-    const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th']);
-    if(BF.vals.urg==='very'&&em&&veryUsed(em,$('oName').value.trim())>=VERY_MAX)miss.push(['',`คุณมีงานด่วนมากที่ยังไม่เสร็จครบ ${VERY_MAX} งานแล้ว ย้อนกลับไปเปลี่ยนความด่วนเป็น "ด่วน" หรือรอให้งานด่วนมากเสร็จก่อน`])}
+    const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th']);}
   if(!miss.length)return true;
   miss.forEach(([k,m])=>k&&bfMark(k,m));
   er.hidden=false;er.textContent=miss.length===1?miss[0][1]:`ยังขาดอีก ${miss.length} ข้อ: `+miss.map(m=>m[1]).join(' · ');
@@ -1540,7 +1537,7 @@ $('orgForm').onsubmit=async e=>{
   const size=T.sizes?bfDisp(F.find(f=>f.k==='size'),v):'';
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
-  const job={id,num,code,portal:'org',rqh:rqHash(val('oEmail')),tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
+  const job={id,num,code,portal:'org',tor:torFromVals(v),cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
   const brief={code,version:'1.0',portal:'org',submittedAt:now,purpose:purOf(v.purpose)?.t||'',course:v.purpose==='g1'?v.course||'':'',email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
@@ -1917,9 +1914,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.12';
+const APP_VER='1.8.13';
 const CHANGELOG=[
-  ['1.8.12','29 ธ.ค. 2569',['งานด่วนมากแยกเป็นคิวแถบแดงบนสุด แทรกก่อนทุกงาน','จำกัดงานด่วนมากคนละ 3 งานที่ยังไม่เสร็จ']],
+  ['1.8.13','29 ธ.ค. 2569',['งานด่วนมากแยกเป็นคิวแถบแดงบนสุด แทรกก่อนทุกงาน','ด่วนมากรับได้พร้อมกัน 3 สลอตทั้งระบบ เต็มแล้วขึ้น "อาจไม่ทันใช้งาน โปรดติดต่อ นักวิชาการศึกษา ดลกมล กาญจนางกูร"']],
   ['1.8.11','29 ธ.ค. 2569',['ผู้สั่งเลือกกลุ่มงานใหญ่ 4 กลุ่ม: งานในหน้าที่ · งานยุทธศาสตร์ · งานพัฒนา · งานอื่น ๆ แต่ละข้อมีหมายเหตุขอบเขตงาน','งานในหน้าที่เลือกรายวิชาที่ดูแลเพิ่มได้ (ไม่บังคับ)']],
   ['1.8.10','29 ธ.ค. 2569',['คำถาม "งานนี้คืองานแบบไหน" แบ่ง 2 กลุ่ม งานในหน้าที่ / งานอื่น ๆ ที่ขอให้ช่วย ทุกตัวเลือกมีคำอธิบายและตัวอย่าง กันเลือกผิด','งานรายวิชาเลือกได้ 4 วิชาที่ดูแล · ไม่ได้เลือกไว้ให้ล่วงหน้า ผู้สั่งต้องเลือกเอง']],
   ['1.8.9','29 ธ.ค. 2569',['หน้ากรอกรายละเอียดมีหัวบอกชัดว่าเป็นงานประชาสัมพันธ์หรืองานนักวิชาการศึกษา และงานที่เลือก','ผู้สั่งเลือก "งานนี้ใช้เพื่ออะไร" ระบบจัดเข้าข้อ TOR ในสมุดผลงานให้อัตโนมัติ']],
