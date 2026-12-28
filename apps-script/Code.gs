@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.10.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.11.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -39,6 +39,9 @@ function isAdmin_(key) {
   const real = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
   return !!real && !!key && String(key) === real;
 }
+/* คนที่รับงาน: งานที่สั่งถึงคนอื่นส่งอีเมลแจ้งไปที่คนนั้น งานของเจ้าของระบบใช้อีเมลแจ้งเตือนเดิม */
+const STAFF_EMAIL = { sujirasri: 'sujirasri@kku.ac.th' };
+function toFor_(job) { return STAFF_EMAIL[job && job.to] || notifyTo_(); }
 function notifyTo_() {
   return PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || OWNER_EMAIL || Session.getEffectiveUser().getEmail();
 }
@@ -168,7 +171,7 @@ function requesterCxOk_(o, n) {
 }
 function notifyCx_(job) {
   try {
-    const to = notifyTo_(); if (!to) return;
+    const to = toFor_(job); if (!to) return;
     const q = job.cxReq || {}, why = (q.reasons || []).concat(q.note ? [q.note] : []).join('\n- ');
     const lines = ['มีคำขอยกเลิกงาน ' + job.code + ' · ' + (job.title || ''), '', 'ผู้ขอ: ' + (q.by || '-') + ' · ' + (q.email || '-'), '', 'เหตุผล:', '- ' + (why || '-'), '', 'งานยังอยู่ในคิวจนกว่าจะกดอนุมัติในหน้าจัดการระบบ'];
     if (SITE_URL) lines.push('', 'จัดการระบบ: ' + SITE_URL + '#admin');
@@ -188,7 +191,7 @@ function newCode_(jobs, t, portal) {
 
 function notify_(job, brief) {
   try {
-    const to = notifyTo_();
+    const to = toFor_(job);
     if (!to) return;
     const tz = 'Asia/Bangkok', f = t => t ? Utilities.formatDate(new Date(+t), tz, 'dd/MM/yyyy HH:mm') : '-';
     const pub = job.pub || {};
@@ -254,7 +257,7 @@ function deliver_(b) {
     trackUrl_(j.code) ? 'ตรวจงานหรือขอแก้ไข (พิมพ์สิ่งที่อยากแก้ ระบบแจ้งผู้ทำงานทันที):\n' + trackUrl_(j.code) : null, '',
     'ดลกมล กาญจนางกูร (นักวิชาการศึกษา) · ATOM connect'
   ].filter(x => x !== null);
-  const rt = notifyTo_().split(',')[0];
+  const rt = toFor_(j).split(',')[0];
   MailApp.sendEmail({ to: to, subject: ('[ATOM connect] ส่งงาน ' + label + ' · ' + j.code + ' ' + title).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect', replyTo: rt });
   return { ok: true, to: to.replace(/^(.{2}).*(@.*)$/, '$1…$2') };
 }
@@ -262,7 +265,7 @@ function deliver_(b) {
 /* คนสั่งงานขอแก้ไขผ่านเว็บ: แจ้งอีเมลผู้ทำงาน */
 function notifyRev_(job) {
   try {
-    const to = notifyTo_(); if (!to) return;
+    const to = toFor_(job); if (!to) return;
     const r = (job.revs || [])[(job.revs || []).length - 1] || {}, title = job.title || '(ไม่มีชื่องาน)';
     const lines = [
       'มีคำขอแก้ไขงาน ' + job.code + ' · ' + title, '',
