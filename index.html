@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.2">
+<meta name="version" content="1.8.3">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.2</title>
+<title>ATOM connect · เวอร์ชัน 1.8.3</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -76,6 +76,7 @@ nav.tabs a{flex:none;display:flex;align-items:center;min-height:56px;padding:0 1
 nav.tabs a[aria-current=page]{color:var(--ink);border-image:var(--grad) 1;border-bottom-width:4px;border-bottom-style:solid}
 main{padding-block:28px 60px}
 [hidden]{display:none!important}
+.check.cmail{display:flex;align-items:center;gap:8px;margin:2px 0 8px;min-height:44px;font-weight:500;flex-wrap:wrap}.check.cmail input{width:22px;height:22px}
 .who{margin:0 0 20px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .who-h{margin:0 0 12px;font-weight:600}
 .who-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -691,7 +692,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
           <div class="fld" data-k="oName"><label for="oName">ชื่อ–สกุล <span class="req">*</span></label><input id="oName" autocomplete="name"></div>
           <div class="fld" data-k="oPos"><label for="oPos">ตำแหน่ง <span class="req">*</span></label><input id="oPos" placeholder="เช่น อาจารย์ / เจ้าหน้าที่บริหารงานทั่วไป"></div>
           <div class="fld" data-k="oDept"><label for="oDept">ฝ่าย / หน่วยงาน <span class="req">*</span></label><input id="oDept" placeholder="เช่น ฝ่ายวิชาการ"></div>
-          <div class="fld full" data-k="oContact"><label for="oContact">ช่องทางติดต่อกลับ <span class="req">*</span></label><input id="oContact" placeholder="เบอร์ภายใน / มือถือ / LINE ID"></div>
+          <div class="fld full" data-k="oContact"><label for="oContact">ช่องทางติดต่อกลับ <span class="req">*</span></label><label class="check cmail"><input type="checkbox" id="oContactMail"> ติดต่อทางอีเมลมหาวิทยาลัย <span class="hint" id="oContactMailTo"></span></label><input id="oContact" placeholder="เบอร์ภายใน / มือถือ / LINE ID"><div class="hint" id="oContactHint" hidden>ช่องทางอื่นเพิ่มเติม ไม่บังคับ</div></div>
           <label class="check full"><input type="checkbox" id="oRemember" checked> จำข้อมูลผู้สั่งงานไว้ในเครื่องนี้</label>
         </div>
       </section>
@@ -1153,6 +1154,10 @@ function openStyles(){dlg.dataset.wk='';
   if(!dlg.open)dlg.showModal()}
 $('styBtn').onclick=openStyles;
 
+function contactVal(){const m=$('oContactMail').checked,e=$('oEmail').value.trim(),c=$('oContact').value.trim();return [m&&e?'อีเมลมหาวิทยาลัย '+e:'',c].filter(Boolean).join(' · ')}
+function syncCMail(){const m=$('oContactMail').checked,e=$('oEmail').value.trim();$('oContactMailTo').textContent=m&&e?'('+e+')':'';$('oContactHint').hidden=!m;$('oContact').placeholder=m?'เบอร์ภายใน / มือถือ / LINE ID (ถ้ามี)':'เบอร์ภายใน / มือถือ / LINE ID'}
+$('oContactMail').addEventListener('change',()=>{syncCMail();const f=$('oContact').closest('.fld');if($('oContactMail').checked&&f){f.classList.remove('bad');f.querySelectorAll('.bf-e').forEach(x=>x.remove())}if(typeof bfSave==='function')try{bfSave()}catch(e){}});
+$('oEmail').addEventListener('input',syncCMail);
 const STAFF_GE=[
  {k:'exec',label:'ผู้บริหาร',dept:'ผู้บริหาร GE KKU',secs:[['ผู้บริหาร',[['sanucha','ผศ.ดร.อนุชา โสมาบุตร','ผู้ช่วยอธิการบดีฝ่ายการศึกษา'],['narich','รศ.ดร.นรินทร์ ชมภูพวง','รักษาการแทนผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป'],['natnpa','รศ.ดร.นาฏนภา หีบแก้ว ปัดชาสุวรรณ์','รักษาการแทนรองผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป']]]]},
  {k:'acad',label:'สายวิชาการ (อาจารย์)',dept:'สายวิชาการ GE',secs:[['อาจารย์',[['kritse','ผศ.ดร.กฤษฎางค์ เสนาวงษ์','อาจารย์'],['anchso','อ.ดร.อัญชนา สมดี','อาจารย์'],['alonph','อ.ดร.อลงกรณ์ ผาผง','อาจารย์'],['sunsch','อ.ดร.ศันสนีย์ ชุมพลบัญชร','อาจารย์'],['pakvth','อ.ดร.ภัควิรุฬห์ ถือสมบัติ','อาจารย์'],['chanwi','อ.ดร.จันทร์ทิวา วิกรัยพัฒน์','อาจารย์'],['pajawi','อ.ดร.เบญญาภา ศรีสว่างวงศ์','อาจารย์'],['samaka','อ.สมาพร กอบุตร','อาจารย์'],['tanoch','อ.ถนอมศักดิ์ ไชยคำ','อาจารย์'],['parisa','อ.ดร.ปริยากร สงวนกิตติพันธุ์','อาจารย์'],['korrat','อ.ดร.กรวัฒน์ อรรถโสภา','อาจารย์'],['kamokoo','อ.ดร.กมลวรรณ คุ้มพุฒ','อาจารย์']]]]},
@@ -1171,7 +1176,7 @@ function renderWho(){const g=$('whoGrid');if(!g)return;const cur=($('oEmail').va
   g.onclick=e=>{const t=e.target.closest('.who-t');if(t){whoTab=t.dataset.t;renderWho();const n=g.querySelector(`.who-t[data-t="${whoTab}"]`);n&&n.focus();return}
     const b=e.target.closest('.who-b');if(!b)return;const f=whoFind(b.dataset.u);if(!f)return;const [u,n,pos]=f.p;
     [['oEmail',u+'@kku.ac.th'],['oName',n],['oPos',pos],['oDept',f.g.dept||(f.sec+' (GE)')]].forEach(([id,v])=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
-    renderWho();const c=$('oContact');if(c&&!c.value.trim())c.focus()};
+    renderWho();syncCMail();const c=$('oContact');if(c&&!c.value.trim()&&!$('oContactMail').checked)c.focus()};
   $('oEmail').addEventListener('input',()=>{clearTimeout(renderWho.t);renderWho.t=setTimeout(renderWho,250)});})();
 function briefLabels(b){
   const L={code:'รหัสงาน',portal:'โซน',submittedAt:'ส่งเมื่อ',email:'อีเมล',name:'ชื่อ–สกุล',position:'ตำแหน่ง',dept:'ฝ่าย / หน่วยงาน',contact:'ช่องทางติดต่อ',phone:'เบอร์โทร',line:'LINE',category:'ประเภท',headline:'พาดหัว',course:'รหัสวิชา / โครงการ',workType:'ประเภทงาน',service:'แพ็กเกจ',detail:'รายละเอียด',platform:'ขนาด / แพลตฟอร์ม',link:'ลิงก์ไฟล์',date:'วันที่ใช้ / เผยแพร่',budget:'งบประมาณ',urgency:'ความด่วน',urgentReason:'เหตุผลที่ด่วน',colors:'โค้ดสี',spec:'สเปกงาน'};
@@ -1403,7 +1408,7 @@ function bfValidate(s){
       if(f.t==='color'&&f.req){if(!v.cmode)miss.push([f.k,'เลือกโทนสี หรือ "ตามความเหมาะสม"']);else if(v.cmode==='pick'&&!BF.colors.length)miss.push([f.k,'แตะเลือกสีอย่างน้อย 1 สี']);else if(v.cmode==='theme'&&(!v.theme||v.theme==='fit'))miss.push([f.k,'เลือกธีมด้านบนก่อน หรือเปลี่ยนเป็น "ตามความเหมาะสม"']);continue}
       if(f.req&&!d)miss.push([f.k,f.t==='chips'||f.t==='multi'||f.t==='theme'?`เลือก${f.label}${f.fit?' หรือ "ตามความเหมาะสม"':''}`:`กรอก${f.label}`]);
       else if(f.req&&f.custom&&(v[f.k]==='__custom'||(Array.isArray(v[f.k])&&v[f.k].includes('__custom')))&&!v[f.k+'_custom'])miss.push([f.k,'ระบุ'+f.label+'ที่ต้องการ'])}}
-  if(s===2){[['oEmail','อีเมลมหาวิทยาลัย'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อกลับ']].forEach(([k,l])=>{if(!$(k).value.trim())miss.push([k,'กรอก'+l])});
+  if(s===2){[['oEmail','อีเมลมหาวิทยาลัย'],['oName','ชื่อ–สกุล'],['oPos','ตำแหน่ง'],['oDept','ฝ่าย / หน่วยงาน'],['oContact','ช่องทางติดต่อกลับ']].forEach(([k,l])=>{if(k==='oContact'&&$('oContactMail').checked)return;if(!$(k).value.trim())miss.push([k,k==='oContact'?'กรอกช่องทางติดต่อกลับ หรือติ๊ก "ติดต่อทางอีเมลมหาวิทยาลัย"':'กรอก'+l])});
     const em=$('oEmail').value.trim();if(em&&!isKku(em))miss.push(['oEmail','ต้องเป็นอีเมล @kku.ac.th'])}
   if(!miss.length)return true;
   miss.forEach(([k,m])=>k&&bfMark(k,m));
@@ -1430,11 +1435,11 @@ function bfReview(){
    +box('เนื้อหา',1,F.filter(f=>f.sec===1).map(f=>row(f.label,bfDisp(f,v))).join(''))
    +(F.some(f=>f.sec===2)?box('หน้าตางาน',1,F.filter(f=>f.sec===2).map(f=>f.t==='color'&&col?row(f.label,col,1):row(f.label,bfDisp(f,v))).join('')):'')
    +box('กำหนดส่ง',1,F.filter(f=>f.sec===3&&(!f.when||f.when(v))).map(f=>row(f.label,bfDisp(f,v))).join(''))
-   +box('ผู้สั่งงาน',2,row('ชื่อ',$('oName').value.trim())+row('ตำแหน่ง',$('oPos').value.trim())+row('หน่วยงาน',$('oDept').value.trim())+row('อีเมล',$('oEmail').value.trim())+row('ติดต่อ',$('oContact').value.trim()));
+   +box('ผู้สั่งงาน',2,row('ชื่อ',$('oName').value.trim())+row('ตำแหน่ง',$('oPos').value.trim())+row('หน่วยงาน',$('oDept').value.trim())+row('อีเมล',$('oEmail').value.trim())+row('ติดต่อ',contactVal()));
 }
 function bfSave(){try{localStorage.setItem(BF_DRAFT,JSON.stringify({step:BF.step,max:BF.max,type:BF.type,vals:BF.vals,colors:BF.colors}));
-  if($('oRemember').checked)localStorage.setItem(BF_ME,JSON.stringify({e:$('oEmail').value.trim(),n:$('oName').value.trim(),p:$('oPos').value.trim(),d:$('oDept').value.trim(),c:$('oContact').value.trim()}));else localStorage.removeItem(BF_ME)}catch(e){}}
-function bfLoad(){try{const me=JSON.parse(localStorage.getItem(BF_ME)||'null');if(me){$('oEmail').value=me.e||'';$('oName').value=me.n||'';$('oPos').value=me.p||'';$('oDept').value=me.d||'';$('oContact').value=me.c||''}
+  if($('oRemember').checked)localStorage.setItem(BF_ME,JSON.stringify({e:$('oEmail').value.trim(),n:$('oName').value.trim(),p:$('oPos').value.trim(),d:$('oDept').value.trim(),c:$('oContact').value.trim(),cm:$('oContactMail').checked}));else localStorage.removeItem(BF_ME)}catch(e){}}
+function bfLoad(){try{const me=JSON.parse(localStorage.getItem(BF_ME)||'null');if(me){$('oEmail').value=me.e||'';$('oName').value=me.n||'';$('oPos').value=me.p||'';$('oDept').value=me.d||'';$('oContact').value=me.c||'';$('oContactMail').checked=!!me.cm;syncCMail()}
   const d=JSON.parse(localStorage.getItem(BF_DRAFT)||'null');if(d&&d.type&&TYPES.some(t=>t.k===d.type)){BF.type=d.type;BF.vals=d.vals||{};BF.colors=(d.colors||[]).filter(hexOk).slice(0,5);BF.max=Math.min(d.max||0,3);
     $('bfSaved').textContent='กรอกต่อจากที่ค้างไว้ได้เลย';return Math.min(d.step||0,2)}}catch(e){}return 0}
 function bfClear(){BF.type=null;BF.vals={};BF.colors=[];BF.max=0;$('bfDetail').innerHTML='';renderTypes.sig='';renderTypes();try{localStorage.removeItem(BF_DRAFT)}catch(e){}$('bfSaved').textContent='กรอกค้างไว้ได้ ระบบจำให้ในเครื่องนี้';bfShow(0)}
@@ -1488,7 +1493,7 @@ $('orgForm').onsubmit=async e=>{
   const spec=[`ประเภทงาน: ${BF_CAT[cat]} · ${T.name}`].concat(F.filter(f=>!['topic','detail','link','date','urg','why'].includes(f.k)).map(f=>{const d=bfDisp(f,v);return d?`${f.label}: ${d}`:''}).filter(Boolean)).join('\n');
   const pub={detail:v.detail,platform:T.name+(size?' · '+size:''),link:url(v.link),date:v.date};
   const job={id,num,code,portal:'org',cat,type:T.k,title:v.topic,requester:val('oName'),dept:val('oDept'),pub,urgency:v.urg||'normal',urgentReason:v.urg==='very'?v.why:'',status:'pending',revs:[],files:[],createdAt:now,receivedAt:p.start,queueDay:p.day};
-  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:val('oContact'),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
+  const brief={code,version:'1.0',portal:'org',submittedAt:now,email:val('oEmail'),name:val('oName'),position:val('oPos'),dept:val('oDept'),contact:contactVal(),category:CAT[cat],workType:T.name,headline:v.topic,detail:v.detail,platform:size,link:url(v.link),date:v.date,urgency:job.urgency,urgentReason:job.urgentReason,spec,colors:v.cmode==='pick'?BF.colors.join(', '):'',typeKey:T.k,theme:v.theme||''};
   $('oSubmit').disabled=true;
   try{await createJob(job,brief,val('oEmail'));bfSave();bfClear();
     $('oDone').innerHTML=`<div class="done-box" role="status"><img class="mas" src="mascot/m-rocket.webp" alt=""><div class="big">${esc(job.code)}</div><p style="margin:6px 0 0">ได้รับบรีฟแล้ว ล็อกเป็นเวอร์ชัน 1.0 · รับเข้าระบบ ${fmt(p.start)}</p><p class="muted" style="margin:6px 0 0">${esc(codeInfo(job.code))} · รหัสนี้ถูกจำไว้ใน "งานของฉัน" ที่หน้าแรกแล้ว</p>${doneActions(job.code)}</div>`;rememberJob(job);$('oDone').scrollIntoView({block:'center'})}
@@ -1834,8 +1839,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.2';
+const APP_VER='1.8.3';
 const CHANGELOG=[
+  ['1.8.3','29 ธ.ค. 2569',['ช่องทางติดต่อกลับ มีช่องติ๊ก "ติดต่อทางอีเมลมหาวิทยาลัย" ติ๊กแล้วไม่ต้องกรอกเบอร์ / LINE (กรอกเพิ่มได้ถ้ามี)']],
   ['1.8.2','28 ธ.ค. 2569',['เพิ่มกลุ่ม "ผู้บริหาร" 3 ท่าน พร้อมรูป ในปุ่มเลือกสายงานขั้นผู้สั่งงาน']],
   ['1.8.1','28 ธ.ค. 2569',['เพิ่มรายชื่อบุคลากรสายวิชาการ (อาจารย์ GE) 12 คน พร้อมรูป','มีปุ่มเลือก "สายวิชาการ" / "สายสนับสนุน" ก่อนแตะชื่อ']],
   ['1.8.0','28 ธ.ค. 2569',['ขั้น "ผู้สั่งงาน" มีรายชื่อบุคลากรสายสนับสนุน GE พร้อมรูป แตะชื่อตัวเองแล้วระบบกรอกชื่อ ตำแหน่ง หน่วยงาน และอีเมลให้','ไม่มีชื่อในรายการ กรอกเองได้เหมือนเดิม']],
