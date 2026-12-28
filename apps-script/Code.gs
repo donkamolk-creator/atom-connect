@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.9.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.10.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -69,6 +69,10 @@ function doPost(e) {
       return out_(r);
     }
     if (b.a === 'put') return out_(put_(b, admin));
+    if (b.a === 'del') {
+      if (!admin) throw new Error('admin only');
+      return out_(del_(b));
+    }
     if (b.a === 'deliver') {
       if (!admin) throw new Error('admin only');
       return out_(deliver_(b));
@@ -188,6 +192,26 @@ function notify_(job, brief) {
 
 const isMail_ = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || '').trim());
 const trackUrl_ = code => SITE_URL ? SITE_URL + '#t=' + encodeURIComponent(code) : '';
+
+/* แอดมินลบงานถาวร: เฉพาะงานที่ยกเลิกแล้ว หรืองานเทส (ลบบรีฟคู่กันด้วย) */
+function del_(b) {
+  const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^[\w-]{1,40}$/.test(x)).slice(0, 300);
+  if (!ids.length) throw new Error('bad input');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const js = sheet_('jobs'), jv = js.getDataRange().getValues(), ok = {}, jr = [];
+    for (let i = 1; i < jv.length; i++) {
+      const id = String(jv[i][0]); if (ids.indexOf(id) < 0) continue;
+      let d = {}; try { d = JSON.parse(jv[i][2]); } catch (e) {}
+      if (d.status === 'cancel' || d.test === true) { ok[id] = 1; jr.push(i + 1); }
+    }
+    const bs = sheet_('briefs'), bv = bs.getDataRange().getValues(), br = [];
+    for (let i = 1; i < bv.length; i++) if (ok[String(bv[i][0])]) br.push(i + 1);
+    jr.sort((a, b) => b - a).forEach(r => js.deleteRow(r));
+    br.sort((a, b) => b - a).forEach(r => bs.deleteRow(r));
+    return { ok: true, deleted: Object.keys(ok).length };
+  } finally { lock.releaseLock(); }
+}
 
 /* แอดมินส่งงานถึงอีเมลผู้สั่งงาน (อีเมลจากบรีฟ) */
 function deliver_(b) {
