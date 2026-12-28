@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.1">
+<meta name="version" content="1.8.2">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.1</title>
+<title>ATOM connect · เวอร์ชัน 1.8.2</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1154,6 +1154,7 @@ function openStyles(){dlg.dataset.wk='';
 $('styBtn').onclick=openStyles;
 
 const STAFF_GE=[
+ {k:'exec',label:'ผู้บริหาร',dept:'ผู้บริหาร GE KKU',secs:[['ผู้บริหาร',[['sanucha','ผศ.ดร.อนุชา โสมาบุตร','ผู้ช่วยอธิการบดีฝ่ายการศึกษา'],['narich','รศ.ดร.นรินทร์ ชมภูพวง','รักษาการแทนผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป'],['natnpa','รศ.ดร.นาฏนภา หีบแก้ว ปัดชาสุวรรณ์','รักษาการแทนรองผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป']]]]},
  {k:'acad',label:'สายวิชาการ (อาจารย์)',dept:'สายวิชาการ GE',secs:[['อาจารย์',[['kritse','ผศ.ดร.กฤษฎางค์ เสนาวงษ์','อาจารย์'],['anchso','อ.ดร.อัญชนา สมดี','อาจารย์'],['alonph','อ.ดร.อลงกรณ์ ผาผง','อาจารย์'],['sunsch','อ.ดร.ศันสนีย์ ชุมพลบัญชร','อาจารย์'],['pakvth','อ.ดร.ภัควิรุฬห์ ถือสมบัติ','อาจารย์'],['chanwi','อ.ดร.จันทร์ทิวา วิกรัยพัฒน์','อาจารย์'],['pajawi','อ.ดร.เบญญาภา ศรีสว่างวงศ์','อาจารย์'],['samaka','อ.สมาพร กอบุตร','อาจารย์'],['tanoch','อ.ถนอมศักดิ์ ไชยคำ','อาจารย์'],['parisa','อ.ดร.ปริยากร สงวนกิตติพันธุ์','อาจารย์'],['korrat','อ.ดร.กรวัฒน์ อรรถโสภา','อาจารย์'],['kamokoo','อ.ดร.กมลวรรณ คุ้มพุฒ','อาจารย์']]]]},
  {k:'sup',label:'สายสนับสนุน',secs:[
  ['งานการสอนและวิชาการ',[['pnattapong','ณัฐพงษ์ เพชรดีทน','นักวิชาการศึกษา ชำนาญการ'],['nakam','นวรัตน์ กำลังเลิศ','นักวิชาการศึกษา'],['phatchanee','พัชนี สมพงษ์','นักวิชาการศึกษา ชำนาญการ'],['saornr','อรฤดี ศรีเสน','นักวิชาการศึกษา'],['ruthai','ฤทัยรัตน์ ศรีธรรมวงษ์','นักวิชาการศึกษา'],['sunion','สุนิสา อ่อนตา','นักวิชาการศึกษา'],['sujirasri','สุจิรา ศรีสวัสดิ์','นักวิชาการศึกษา'],['chulaluk','จุฬาลักษณ์ ธรรมวรรณ','นักวิชาการศึกษา']]],
@@ -1833,8 +1834,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.1';
+const APP_VER='1.8.2';
 const CHANGELOG=[
+  ['1.8.2','28 ธ.ค. 2569',['เพิ่มกลุ่ม "ผู้บริหาร" 3 ท่าน พร้อมรูป ในปุ่มเลือกสายงานขั้นผู้สั่งงาน']],
   ['1.8.1','28 ธ.ค. 2569',['เพิ่มรายชื่อบุคลากรสายวิชาการ (อาจารย์ GE) 12 คน พร้อมรูป','มีปุ่มเลือก "สายวิชาการ" / "สายสนับสนุน" ก่อนแตะชื่อ']],
   ['1.8.0','28 ธ.ค. 2569',['ขั้น "ผู้สั่งงาน" มีรายชื่อบุคลากรสายสนับสนุน GE พร้อมรูป แตะชื่อตัวเองแล้วระบบกรอกชื่อ ตำแหน่ง หน่วยงาน และอีเมลให้','ไม่มีชื่อในรายการ กรอกเองได้เหมือนเดิม']],
   ['1.7.1','25 ธ.ค. 2569',['ภาพตัวอย่างสไตล์ทั้ง 6 แบบเป็นภาพใหม่จาก ChatGPT','วันที่ต้องใช้งานเลือกวันที่ผ่านมาแล้วไม่ได้ (ทั้งงาน GE และฟรีแลนซ์)','แก้คำซ้ำ "วันวันจันทร์" ในแถบนอกเวลาและหัวกล่องคิว']],
