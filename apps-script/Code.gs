@@ -60,7 +60,7 @@ function doPost(e) {
   try {
     if (b.a === 'pull') {
       const st = find_('meta', 'state');
-      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, jobs: all_('jobs'), reviews: all_('reviews'), state: st ? st.doc : null };
+      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, jobs: all_('jobs').filter(j => admin || !j.trash), reviews: all_('reviews'), state: st ? st.doc : null };
       if (admin) {
         r.briefs = {}; all_('briefs').forEach(x => { r.briefs[x.id] = x; });
         r.audit = all_('audit');
@@ -105,9 +105,10 @@ function put_(b, admin) {
     }
     if (col === 'jobs') {
       if (ex) {
-        if (!admin && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
+        const cxq = !admin && requesterCxOk_(ex.doc, d);
+        if (!admin && !cxq && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
         save_(col, id, d, ex.row);
-        if (!admin) notifyRev_(d);   // คนสั่งงานขอแก้ไข: ส่งอีเมลแจ้งทันที
+        if (cxq) notifyCx_(d); else if (!admin) notifyRev_(d);   // คนสั่งงานขอแก้ไข: ส่งอีเมลแจ้งทันที
         return { ok: true, doc: d };
       }
       const jobs = all_('jobs');
@@ -155,6 +156,28 @@ function requesterRevOk_(o, n) {
   return n.status === o.status || n.status === 'doing';
 }
 
+/* คนสั่งงานขอยกเลิก: เพิ่ม cxReq ได้ครั้งเดียว ส่วนอื่นของงานต้องเหมือนเดิม */
+function requesterCxOk_(o, n) {
+  if (o.cxReq || !n.cxReq || o.status === 'done' || o.status === 'cancel' || o.trash) return false;
+  const strip = x => { const c = Object.assign({}, x); delete c.cxReq; return stable_(c); };
+  if (strip(o) !== strip(n)) return false;
+  const q = n.cxReq;
+  if (typeof q !== 'object' || Array.isArray(q) || !Array.isArray(q.reasons) || q.reasons.length > 12) return false;
+  if (String(q.note || '').length > 1000 || String(q.by || '').length > 120 || !isMail_(q.email)) return false;
+  return Object.keys(q).every(k => ['by', 'email', 'at', 'reasons', 'note'].indexOf(k) >= 0);
+}
+function notifyCx_(job) {
+  try {
+    const to = notifyTo_(); if (!to) return;
+    const q = job.cxReq || {}, why = (q.reasons || []).concat(q.note ? [q.note] : []).join('\n- ');
+    const lines = ['มีคำขอยกเลิกงาน ' + job.code + ' · ' + (job.title || ''), '', 'ผู้ขอ: ' + (q.by || '-') + ' · ' + (q.email || '-'), '', 'เหตุผล:', '- ' + (why || '-'), '', 'งานยังอยู่ในคิวจนกว่าจะกดอนุมัติในหน้าจัดการระบบ'];
+    if (SITE_URL) lines.push('', 'จัดการระบบ: ' + SITE_URL + '#admin');
+    const o = { to: to, subject: ('[ATOM connect] ขอยกเลิกงาน ' + job.code + ' ' + (job.title || '')).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect' };
+    if (isMail_(q.email)) o.replyTo = String(q.email).trim();
+    MailApp.sendEmail(o);
+  } catch (e) { console.error(e); }
+}
+
 /* รหัสติดตาม: [GE-]AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) · งาน GE = GE-AT190225690001 · ฟรีแลนซ์ = AT190225690001 · นับแยกกัน (เวลาไทย) */
 function newCode_(jobs, t, portal) {
   const tz = 'Asia/Bangkok', dt = new Date(t);
@@ -193,7 +216,7 @@ function notify_(job, brief) {
 const isMail_ = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || '').trim());
 const trackUrl_ = code => SITE_URL ? SITE_URL + '#t=' + encodeURIComponent(code) : '';
 
-/* แอดมินลบงานถาวร: เฉพาะงานที่ยกเลิกแล้ว หรืองานเทส (ลบบรีฟคู่กันด้วย) */
+/* แอดมินลบงานถาวร: เฉพาะงานในถังขยะ งานที่ยกเลิกแล้ว หรืองานเทส (ลบบรีฟคู่กันด้วย) */
 function del_(b) {
   const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^[\w-]{1,40}$/.test(x)).slice(0, 300);
   if (!ids.length) throw new Error('bad input');
@@ -203,7 +226,7 @@ function del_(b) {
     for (let i = 1; i < jv.length; i++) {
       const id = String(jv[i][0]); if (ids.indexOf(id) < 0) continue;
       let d = {}; try { d = JSON.parse(jv[i][2]); } catch (e) {}
-      if (d.status === 'cancel' || d.test === true) { ok[id] = 1; jr.push(i + 1); }
+      if (d.trash || d.status === 'cancel' || d.test === true) { ok[id] = 1; jr.push(i + 1); }
     }
     const bs = sheet_('briefs'), bv = bs.getDataRange().getValues(), br = [];
     for (let i = 1; i < bv.length; i++) if (ok[String(bv[i][0])]) br.push(i + 1);
