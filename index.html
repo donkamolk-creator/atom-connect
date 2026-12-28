@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.8.13">
+<meta name="version" content="1.9.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.8.13</title>
+<title>ATOM connect · เวอร์ชัน 1.9.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -242,6 +242,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .vip-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 4px 10px}.vip-h b{font:700 20px Anuphan,sans-serif;color:var(--r)}.vip-h b::before{content:'';display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--r);margin-right:8px;vertical-align:1px}.vip-h span{color:var(--r);font-weight:600}
 .vip-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}.vip-c{border-color:var(--r);border-left:6px solid var(--r)}
 .row.vip-r{border-left:6px solid var(--r);background:var(--rbg)}
+.af-mail{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:6px}.af-mail .chk{display:flex;gap:8px;align-items:center;font-weight:600;flex-wrap:wrap}.af-mail .chk input{width:20px;height:20px}
 .very-n{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--rbg);color:var(--r);font-weight:600;font-size:15px}.very-n.out{border:2px solid var(--r)}
 .pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media(max-width:1000px){.pipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-inline:-4px;padding-inline:4px}.col{flex:0 0 min(330px,84vw);scroll-snap-align:start}}
@@ -1208,7 +1209,7 @@ function briefLabels(b){
   return o;
 }
 function revForm(j){
-  return `<form id="rvForm" class="card" style="background:var(--soft)" novalidate><h3 style="margin-bottom:6px">ขอแก้ไขงานนี้</h3><p class="hint" style="margin:0 0 12px">ทุกการขอแก้จะถูกบันทึกเป็น Rev ${(j.revs||[]).length+1} พร้อมวันเวลาและอีเมลผู้สั่งแก้</p>
+  return `<form id="rvForm" class="card" style="background:var(--soft)" novalidate><h3 style="margin-bottom:6px">ขอแก้ไขงานนี้</h3><p class="hint" style="margin:0 0 12px">ส่งแล้วระบบแจ้งอีเมลถึงผู้ทำงานทันที · ทุกการขอแก้จะถูกบันทึกเป็น Rev ${(j.revs||[]).length+1} พร้อมวันเวลาและอีเมลผู้สั่งแก้</p>
    <div class="grid2"><div><label for="rvEmail">อีเมล @kku.ac.th <span class="req">*</span></label><input id="rvEmail" type="email" autocomplete="email"></div>
    <div><label for="rvName">ชื่อผู้สั่งแก้ <span class="req">*</span></label><input id="rvName" autocomplete="name"></div>
    <div class="full"><label for="rvNote">รายละเอียดที่ขอแก้ <span class="req">*</span></label><textarea id="rvNote"></textarea></div>
@@ -1655,7 +1656,7 @@ function renderAdmin(){
   $('ajobs').innerHTML=list.length?list.map(j=>`<div class="ajob"><div class="hd"><b style="color:var(--indigo)">${esc(j.code)}</b><span style="font-weight:600;flex:1">${esc(adminTitle(j))}</span><span class="pill u-${esc(j.urgency)}">${esc(URG[j.urgency])}</span><span class="rev${(j.revs||[]).length?' has':''}">Rev ${(j.revs||[]).length}</span></div>
     <div class="muted small">${esc(CAT[j.cat])}${j.requester?' · '+esc(j.requester):''}${j.dept?' · '+esc(j.dept):''} · รับเข้า ${fmt(j.receivedAt)}${j.urgentReason?' · ด่วนเพราะ: '+esc(j.urgentReason):''}</div>
     <div class="seg">${ST_ORDER.map(s=>`<button type="button" class="s-${s}" data-st="${s}" data-id="${esc(j.id)}" aria-pressed="${j.status===s}">${ST[s]}</button>`).join('')}</div>
-    <div class="actions" style="margin-top:0"><button class="btn sm" type="button" data-rev="${esc(j.id)}">+1 Rev</button><button class="btn sm" type="button" data-file="${esc(j.id)}">แนบไฟล์ Draft / Final</button><button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟเต็ม</button></div></div>`).join('')
+    <div class="actions" style="margin-top:0"><button class="btn sm" type="button" data-rev="${esc(j.id)}">+1 Rev</button><button class="btn sm" type="button" data-file="${esc(j.id)}">ส่งงาน / แนบไฟล์</button><button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟเต็ม</button></div></div>`).join('')
     :'<div class="empty">ไม่มีงานในมุมมองนี้</div>';
   const au=S.audit.slice().sort((a,b)=>b.at-a.at).slice(0,200);
   $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
@@ -1693,13 +1694,22 @@ function adminRev(id){
 const hasFinal=j=>(j.files||[]).some(f=>/final/i.test(f.label)&&url(f.link));
 function adminFile(id,closing){
   const j=S.jobs.find(x=>x.id===id);if(!j)return;const nd=(j.files||[]).filter(x=>/^Draft/.test(x.label)).length+1;
+  const mailTo=(e=>/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(e)?e:'')(String(S.briefs[id]?.email||'').trim());
   $('dlgHead').innerHTML=`<div class="muted small">${esc(j.code)}</div><h2 style="margin-top:4px">${closing?'ปิดงาน: แนบหลักฐานไฟล์ Final':'แนบไฟล์งาน'}</h2>`;
   $('dlgBody').innerHTML=`${closing?'<div class="fin-need">งานนักวิชาการศึกษาต้องมีไฟล์ Final ก่อนปิดงาน จะได้เป็นหลักฐานตอนประเมินปลายปี</div>':''}<form id="afForm" novalidate class="grid2"><div><label for="afLabel">เวอร์ชัน</label><select id="afLabel"${closing?' disabled':''}><option${closing?'':' selected'}>Draft ${nd}</option><option${closing?' selected':''}>Final</option></select></div><div><label for="afLink">ลิงก์ไฟล์ <span class="req">*</span></label><input id="afLink" type="url" placeholder="https://"></div>
    <div class="full"><label for="afNote">สรุปสิ่งที่ส่งมอบ</label><input id="afNote" placeholder="เช่น โปสเตอร์ A3 1 ชิ้น + ไฟล์ลงเพจ 2 ขนาด"></div>
-   <div class="full err" id="afErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit">บันทึกไฟล์</button></div></form>`;
+   ${mailTo?`<div class="full af-mail"><label class="chk"><input type="checkbox" id="afMail" checked> ส่งงานทางอีเมลถึงผู้สั่งงาน <b>${esc(mailTo)}</b></label>
+   <label for="afMsg" class="small">ข้อความถึงผู้สั่งงาน (ไม่บังคับ)</label><textarea id="afMsg" rows="3" placeholder="เช่น ส่งร่างแรกครับ ตรวจแล้วขอแก้ไขได้ผ่านลิงก์ในอีเมล"></textarea>
+   <p class="hint" style="margin:4px 0 0">ในอีเมลมีลิงก์ไฟล์ และลิงก์ให้ผู้สั่งงานตรวจงาน / ขอแก้ไข พอเขาส่งคำขอแก้ ระบบเด้งอีเมลมาหาคุณทันที</p></div>`:'<p class="full hint" style="margin:0">ไม่มีอีเมลผู้สั่งงานในบรีฟ จึงส่งงานทางอีเมลไม่ได้ บันทึกไฟล์ได้ตามปกติ</p>'}
+   <div class="full err" id="afErr" hidden></div><div class="full actions" style="margin:0"><button class="btn pri" type="submit" id="afGo">${mailTo?'บันทึกและส่งงาน':'บันทึกไฟล์'}</button></div></form>`;
+  if(mailTo){const sync=()=>{const on=$('afMail').checked;$('afMsg').disabled=!on;$('afGo').textContent=on?'บันทึกและส่งงาน':'บันทึกไฟล์'};$('afMail').onchange=sync}
   $('afForm').onsubmit=async e=>{e.preventDefault();const lk=$('afLink').value.trim(),lb=$('afLabel').value;if(!url(lk)){$('afErr').hidden=false;$('afErr').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
     const cur=S.jobs.find(x=>x.id===id),nt=$('afNote').value.trim(),p={files:[...(cur.files||[]),{label:lb,link:lk,at:NOW(),...(nt?{note:nt}:{})}]};if(closing){p.status='done';p.doneAt=NOW()}else if(lb==='Final'&&cur.status!=='done'){p.status='review'}
-    try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);if(closing)await log(`${ST[cur.status]} → ${ST.done}`,cur);dlg.close();toast(closing?cur.code+' ปิดงานพร้อมหลักฐานแล้ว':'บันทึก '+lb+' แล้ว')}catch(x){$('afErr').hidden=false;$('afErr').textContent=denyMsg()}};
+    const send=!!mailTo&&$('afMail').checked,msg=send?$('afMsg').value.trim():'';$('afGo').disabled=true;
+    try{await patchJob(cur,p);await log('แนบไฟล์ '+lb,cur,lk);if(closing)await log(`${ST[cur.status]} → ${ST.done}`,cur)}catch(x){$('afGo').disabled=false;$('afErr').hidden=false;$('afErr').textContent=denyMsg();return}
+    let sent='';if(send){try{if(API){const r=await call({a:'deliver',id,label:lb,link:lk,note:nt,msg});sent=r.to||mailTo}else sent=mailTo;await log('ส่งงานทางอีเมล '+lb,cur,msg||lk,mailTo)}
+      catch(x){dlg.close();toast(`บันทึก ${lb} แล้ว แต่ส่งอีเมลไม่สำเร็จ (${String(x&&x.message||x)}) ลองส่งอีกครั้งจากปุ่มแนบไฟล์`);return}}
+    dlg.close();toast(sent?`${cur.code} ส่ง ${lb} ทางอีเมลถึง ${sent} แล้ว${API?'':' (โหมดตัวอย่าง ไม่ได้ส่งจริง)'}`:closing?cur.code+' ปิดงานพร้อมหลักฐานแล้ว':'บันทึก '+lb+' แล้ว')};
   dlg.showModal();
 }
 /* ---------- ข้อตกลง TOR (แบบประเมินผลสัมฤทธิ์ รอบ 1 มิ.ย. 2569 – 31 พ.ค. 2570 · ค่าน้ำหนักแบบที่ 2) ---------- */
@@ -1914,8 +1924,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.8.13';
+const APP_VER='1.9.0';
 const CHANGELOG=[
+  ['1.9.0','29 ธ.ค. 2569',['ส่งงานทางอีเมลถึงผู้สั่งงานได้จากเว็บ (ปุ่ม "ส่งงาน / แนบไฟล์")','ผู้สั่งงานขอแก้ไขในเว็บแล้ว อีเมลเด้งหาผู้ทำงานทันที']],
   ['1.8.13','29 ธ.ค. 2569',['งานด่วนมากแยกเป็นคิวแถบแดงบนสุด แทรกก่อนทุกงาน','ด่วนมากรับได้พร้อมกัน 3 สลอตทั้งระบบ เต็มแล้วขึ้น "อาจไม่ทันใช้งาน โปรดติดต่อ นักวิชาการศึกษา ดลกมล กาญจนางกูร"']],
   ['1.8.11','29 ธ.ค. 2569',['ผู้สั่งเลือกกลุ่มงานใหญ่ 4 กลุ่ม: งานในหน้าที่ · งานยุทธศาสตร์ · งานพัฒนา · งานอื่น ๆ แต่ละข้อมีหมายเหตุขอบเขตงาน','งานในหน้าที่เลือกรายวิชาที่ดูแลเพิ่มได้ (ไม่บังคับ)']],
   ['1.8.10','29 ธ.ค. 2569',['คำถาม "งานนี้คืองานแบบไหน" แบ่ง 2 กลุ่ม งานในหน้าที่ / งานอื่น ๆ ที่ขอให้ช่วย ทุกตัวเลือกมีคำอธิบายและตัวอย่าง กันเลือกผิด','งานรายวิชาเลือกได้ 4 วิชาที่ดูแล · ไม่ได้เลือกไว้ให้ล่วงหน้า ผู้สั่งต้องเลือกเอง']],
