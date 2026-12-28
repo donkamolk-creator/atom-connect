@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.11.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.12.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -35,16 +35,34 @@ function save_(col, id, doc, row) {
   const s = sheet_(col), vals = [id, new Date(), JSON.stringify(doc)];
   if (row) s.getRange(row, 1, 1, 3).setValues([vals]); else s.appendRow(vals);
 }
-function isAdmin_(key) {
-  const real = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY');
-  return !!real && !!key && String(key) === real;
+/* ===== แต่ละคนมีพื้นที่ของตัวเอง =====
+ * รหัสผ่าน (ตั้งใน Apps Script > การตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์):
+ *   ADMIN_KEY       = รหัสกลาง เข้าได้ทุกบัญชี
+ *   KEY_donkka      = รหัสของดลกมล (จัดการได้เฉพาะงานของตัวเอง)
+ *   KEY_sujirasri   = รหัสของสุจิรา
+ */
+const STAFF = {
+  donkka:    { name: 'ดลกมล กาญจนางกูร', pfx: 'AT', mail: '' },
+  sujirasri: { name: 'สุจิรา ศรีสวัสดิ์', pfx: 'SJ', mail: 'sujirasri@kku.ac.th' }
+};
+const ownerOf_ = d => (d && STAFF[d.to]) ? d.to : 'donkka';
+const sid_ = k => k === 'donkka' ? 'state' : 'state_' + k;
+/* คืนค่า '*' = รหัสกลาง, คีย์ของคน, หรือ '' = ไม่ใช่แอดมิน */
+function who_(key) {
+  if (!key) return '';
+  const p = PropertiesService.getScriptProperties(), k = String(key);
+  const m = p.getProperty('ADMIN_KEY'); if (m && k === m) return '*';
+  for (const s in STAFF) { const v = p.getProperty('KEY_' + s); if (v && k === v) return s; }
+  return '';
 }
-/* คนที่รับงาน: งานที่สั่งถึงคนอื่นส่งอีเมลแจ้งไปที่คนนั้น งานของเจ้าของระบบใช้อีเมลแจ้งเตือนเดิม */
-const STAFF_EMAIL = { sujirasri: 'sujirasri@kku.ac.th' };
-function toFor_(job) { return STAFF_EMAIL[job && job.to] || notifyTo_(); }
-function notifyTo_() {
-  return PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL') || OWNER_EMAIL || Session.getEffectiveUser().getEmail();
+const owns_ = (who, d) => who === '*' || (!!who && ownerOf_(d) === who);
+function notifyFor_(k) {
+  const p = PropertiesService.getScriptProperties();
+  if (k && k !== 'donkka') return p.getProperty('NOTIFY_' + k) || STAFF[k].mail;
+  return p.getProperty('NOTIFY_EMAIL') || OWNER_EMAIL || Session.getEffectiveUser().getEmail();
 }
+function toFor_(job) { return notifyFor_(ownerOf_(job)); }
+function notifyTo_() { return notifyFor_('donkka'); }
 function cleanEmails_(v) {
   const list = String(v || '').split(/[,\s;]+/).map(x => x.trim()).filter(Boolean);
   if (!list.length || list.length > 3) throw new Error('ใส่อีเมล 1–3 อีเมล คั่นด้วยเครื่องหมายจุลภาค');
@@ -59,43 +77,47 @@ function doPost(e) {
   const raw = (e && e.postData && e.postData.contents) || '';
   if (raw.length > 60000) return out_({ ok: false, error: 'ข้อมูลยาวเกินไป' });
   let b; try { b = JSON.parse(raw); } catch (x) { return out_({ ok: false, error: 'bad request' }); }
-  const admin = isAdmin_(b.key);
+  const who = who_(b.key), admin = !!who;
   try {
     if (b.a === 'pull') {
-      const st = find_('meta', 'state');
-      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, jobs: all_('jobs').filter(j => admin || !j.trash), reviews: all_('reviews'), state: st ? st.doc : null };
+      const jobs = all_('jobs'), states = {};
+      for (const k in STAFF) { const st = find_('meta', sid_(k)); if (st) states[k] = st.doc; }
+      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, who: who, jobs: jobs.filter(j => !j.trash || owns_(who, j)), reviews: all_('reviews'), states: states, state: states.donkka || null };
       if (admin) {
-        r.briefs = {}; all_('briefs').forEach(x => { r.briefs[x.id] = x; });
-        r.audit = all_('audit');
-        r.notifyEmail = notifyTo_();
+        const mine = {}; jobs.forEach(j => { if (owns_(who, j)) mine[j.id] = 1; });
+        r.briefs = {}; all_('briefs').forEach(x => { if (mine[x.id]) r.briefs[x.id] = x; });
+        r.audit = all_('audit').filter(a => who === '*' || (a.to || 'donkka') === who);
+        r.notify = {}; for (const k in STAFF) if (owns_(who, { to: k })) r.notify[k] = notifyFor_(k);
       }
       return out_(r);
     }
-    if (b.a === 'put') return out_(put_(b, admin));
+    if (b.a === 'put') return out_(put_(b, who));
     if (b.a === 'del') {
       if (!admin) throw new Error('admin only');
-      return out_(del_(b));
+      return out_(del_(b, who));
     }
     if (b.a === 'deliver') {
       if (!admin) throw new Error('admin only');
-      return out_(deliver_(b));
+      return out_(deliver_(b, who));
     }
     if (b.a === 'setNotify' || b.a === 'testNotify') {
-      if (!admin) throw new Error('admin only');
+      const k = STAFF[b.to] ? b.to : (who !== '*' ? who : 'donkka');
+      if (!owns_(who, { to: k })) throw new Error('admin only');
       if (b.a === 'setNotify') {
         const v = cleanEmails_(b.email);
-        PropertiesService.getScriptProperties().setProperty('NOTIFY_EMAIL', v);
+        PropertiesService.getScriptProperties().setProperty(k === 'donkka' ? 'NOTIFY_EMAIL' : 'NOTIFY_' + k, v);
         return out_({ ok: true, notifyEmail: v });
       }
-      MailApp.sendEmail({ to: notifyTo_(), subject: '[ATOM connect] ทดสอบอีเมลแจ้งเตือน', name: 'ATOM connect',
+      MailApp.sendEmail({ to: notifyFor_(k), subject: '[ATOM connect] ทดสอบอีเมลแจ้งเตือน', name: 'ATOM connect',
         body: 'ถ้าได้รับอีเมลนี้ แปลว่าการแจ้งเตือนงานใหม่ส่งมาที่อีเมลนี้ได้แล้ว' + (SITE_URL ? '\n\nเปิดคิวงาน: ' + SITE_URL : '') });
-      return out_({ ok: true, notifyEmail: notifyTo_() });
+      return out_({ ok: true, notifyEmail: notifyFor_(k) });
     }
   } catch (x) { return out_({ ok: false, error: String((x && x.message) || x) }); }
   return out_({ ok: false, error: 'unknown action' });
 }
 
-function put_(b, admin) {
+function put_(b, who) {
+  const admin = !!who;
   const col = b.col, id = String(b.id || ''), d = b.data;
   if (COLS.indexOf(col) < 0 || !/^[\w-]{1,40}$/.test(id) || !d || typeof d !== 'object' || Array.isArray(d)) throw new Error('bad input');
   d.id = id;
@@ -103,10 +125,13 @@ function put_(b, admin) {
   try {
     const ex = find_(col, id);
     if (col === 'meta') {
-      if (!admin) throw new Error('admin only');
+      const k = id === 'state' ? 'donkka' : id.replace(/^state_/, '');
+      if (!admin || !STAFF[k] || id !== sid_(k) || !owns_(who, { to: k })) throw new Error('admin only');
       save_(col, id, d, ex && ex.row); return { ok: true, doc: d };
     }
     if (col === 'jobs') {
+      if (admin && (!owns_(who, d) || (ex && !owns_(who, ex.doc)))) throw new Error('admin only');
+      if (!STAFF[d.to]) delete d.to;
       if (ex) {
         const cxq = !admin && requesterCxOk_(ex.doc, d);
         if (!admin && !cxq && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
@@ -117,7 +142,7 @@ function put_(b, admin) {
       const jobs = all_('jobs');
       if (!admin) { d.status = 'pending'; d.revs = []; d.files = []; }
       if (!admin) {   // ประเภทงานที่ปิดรับ (ล็อก/ซ่อน) ส่งเข้ามาไม่ได้
-        const st = find_('meta', 'state'), sv = (st && st.doc.svc) || {}, k = d.portal === 'free' ? 'free' : d.cat;
+        const st = find_('meta', sid_(ownerOf_(d))), sv = (st && st.doc.svc) || {}, k = d.portal === 'free' ? 'free' : d.cat;
         const v = sv[k] || (k === 'free' && st && st.doc.freeOpen === false ? 'locked' : 'open');
         if (v !== 'open') throw new Error('service closed');
       }
@@ -128,18 +153,20 @@ function put_(b, admin) {
       const back = admin && d.backfill === true && +d.createdAt > 0 && +d.createdAt <= now;   // แอดมินบันทึกงานย้อนหลัง: ใช้วันที่สั่งจริง
       if (!admin) delete d.backfill;
       if (!back && (!(+d.createdAt) || Math.abs(+d.createdAt - now) > 10 * 60 * 1000)) d.createdAt = now;
-      d.code = newCode_(jobs, +d.createdAt, d.portal);
+      d.code = newCode_(jobs, +d.createdAt, d.portal, ownerOf_(d));
       save_(col, id, d); return { ok: true, doc: d };
     }
     if (ex && !admin) throw new Error('exists');
     if (col === 'briefs') {
       const job = find_('jobs', id);
       if (!job) throw new Error('no job');
+      if (ex && !owns_(who, job.doc)) throw new Error('admin only');
       d.code = job.doc.code;
       save_(col, id, d, ex && ex.row);
       if (!ex && !job.doc.backfill) notify_(job.doc, d);   // งานย้อนหลังไม่ต้องส่งอีเมลแจ้งเตือน
       return { ok: true, doc: d };
     }
+    if (col === 'audit' && admin && who !== '*') d.to = who;
     save_(col, id, d, ex && ex.row); return { ok: true, doc: d };   // reviews, audit
   } finally { lock.releaseLock(); }
 }
@@ -182,9 +209,9 @@ function notifyCx_(job) {
 }
 
 /* รหัสติดตาม: [GE-]AT + วัน(2) + เดือน(2) + ปี พ.ศ.(4) + ลำดับงานของวันนั้น(4) · งาน GE = GE-AT190225690001 · ฟรีแลนซ์ = AT190225690001 · นับแยกกัน (เวลาไทย) */
-function newCode_(jobs, t, portal) {
+function newCode_(jobs, t, portal, k) {
   const tz = 'Asia/Bangkok', dt = new Date(t);
-  const p = (portal === 'org' ? 'GE-AT' : 'AT') + Utilities.formatDate(dt, tz, 'ddMM') + (+Utilities.formatDate(dt, tz, 'yyyy') + 543);
+  const p = (portal === 'org' ? 'GE-' + STAFF[k || 'donkka'].pfx : 'AT') + Utilities.formatDate(dt, tz, 'ddMM') + (+Utilities.formatDate(dt, tz, 'yyyy') + 543);
   const n = jobs.reduce((m, j) => { const c = String(j.code || ''); return c.indexOf(p) === 0 ? Math.max(m, +c.slice(p.length) || 0) : m; }, 0) + 1;
   return p + ('000' + n).slice(-4);
 }
@@ -220,7 +247,7 @@ const isMail_ = x => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(String(x || '').tri
 const trackUrl_ = code => SITE_URL ? SITE_URL + '#t=' + encodeURIComponent(code) : '';
 
 /* แอดมินลบงานถาวร: เฉพาะงานในถังขยะ งานที่ยกเลิกแล้ว หรืองานเทส (ลบบรีฟคู่กันด้วย) */
-function del_(b) {
+function del_(b, who) {
   const ids = (Array.isArray(b.ids) ? b.ids : []).map(String).filter(x => /^[\w-]{1,40}$/.test(x)).slice(0, 300);
   if (!ids.length) throw new Error('bad input');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
@@ -229,7 +256,7 @@ function del_(b) {
     for (let i = 1; i < jv.length; i++) {
       const id = String(jv[i][0]); if (ids.indexOf(id) < 0) continue;
       let d = {}; try { d = JSON.parse(jv[i][2]); } catch (e) {}
-      if (d.trash || d.status === 'cancel' || d.test === true) { ok[id] = 1; jr.push(i + 1); }
+      if (owns_(who, d) && (d.trash || d.status === 'cancel' || d.test === true)) { ok[id] = 1; jr.push(i + 1); }
     }
     const bs = sheet_('briefs'), bv = bs.getDataRange().getValues(), br = [];
     for (let i = 1; i < bv.length; i++) if (ok[String(bv[i][0])]) br.push(i + 1);
@@ -240,10 +267,11 @@ function del_(b) {
 }
 
 /* แอดมินส่งงานถึงอีเมลผู้สั่งงาน (อีเมลจากบรีฟ) */
-function deliver_(b) {
+function deliver_(b, who) {
   const job = find_('jobs', String(b.id || '')), br = find_('briefs', String(b.id || ''));
   if (!job) throw new Error('no job');
   const j = job.doc, brief = (br && br.doc) || {}, to = String(brief.email || '').trim();
+  if (!owns_(who, j)) throw new Error('admin only');
   if (!isMail_(to)) throw new Error('no requester email');
   const lk = String(b.link || '').trim();
   if (!/^https:\/\//i.test(lk)) throw new Error('bad link');
@@ -255,7 +283,7 @@ function deliver_(b) {
     'ลิงก์ไฟล์งาน: ' + lk,
     b.note ? 'สิ่งที่ส่งมอบ: ' + String(b.note).slice(0, 300) : null, '',
     trackUrl_(j.code) ? 'ตรวจงานหรือขอแก้ไข (พิมพ์สิ่งที่อยากแก้ ระบบแจ้งผู้ทำงานทันที):\n' + trackUrl_(j.code) : null, '',
-    'ดลกมล กาญจนางกูร (นักวิชาการศึกษา) · ATOM connect'
+    STAFF[ownerOf_(j)].name + ' (นักวิชาการศึกษา) · ATOM connect'
   ].filter(x => x !== null);
   const rt = toFor_(j).split(',')[0];
   MailApp.sendEmail({ to: to, subject: ('[ATOM connect] ส่งงาน ' + label + ' · ' + j.code + ' ' + title).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect', replyTo: rt });
