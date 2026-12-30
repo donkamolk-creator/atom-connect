@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.12.1">
+<meta name="version" content="1.13.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.12.1</title>
+<title>ATOM connect · เวอร์ชัน 1.13.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,6 +200,14 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .pt{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer;min-height:72px}
 .pt img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex:none;background:var(--soft)}
 .pt b{display:block;line-height:1.3}.pt span span{font-size:.88rem;color:var(--mute)}
+.pt .hid{display:block;font-size:.8rem;color:var(--mute);font-style:normal}
+.adm-sw{display:inline-flex;align-items:center;gap:8px;font-size:.92rem}.adm-sw select{min-height:40px;max-width:280px}
+.ppl{margin-bottom:16px}.ppl summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.ppl summary::-webkit-details-marker{display:none}.ppl summary::before{content:'▸';font-size:1.1rem;transition:transform .15s}.ppl[open] summary::before{transform:rotate(90deg)}
+.ppl-g{margin:16px 0 6px;font-weight:700;color:var(--mute);font-size:.92rem}
+.ppl-r{display:grid;grid-template-columns:40px 1fr auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:1px solid var(--line)}.ppl-r.cur{background:var(--soft);border-radius:10px}
+.ppl-r img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:50% 15%;background:var(--soft)}.ppl-r small{display:block;color:var(--mute)}
+.ppl-sw{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer;white-space:nowrap}.ppl-sw input{width:20px;height:20px}
+@media (max-width:560px){.ppl-r{grid-template-columns:40px 1fr}.ppl-r .ppl-sw,.ppl-r .btn{grid-column:2}}
 .pt.on{border-color:var(--indigo);background:var(--soft);box-shadow:0 0 0 3px color-mix(in srgb,var(--indigo) 22%,transparent)}
 .pt:focus-visible{outline:3px solid var(--indigo);outline-offset:2px}
 @media(max-width:540px){.pt-grid{grid-template-columns:minmax(0,1fr)}}
@@ -891,6 +899,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       <div class="form-head"><div><h1>จัดการระบบ &amp; หลักฐาน</h1><div class="adm-who" id="admWho"></div></div>
         <div class="actions" style="margin:0"><button class="btn pri" id="csvBtn" type="button">Export CSV</button><button class="btn" id="csvCopy" type="button">คัดลอก CSV</button><button class="btn" id="logoutBtn" type="button" hidden>ออกจากระบบ</button></div>
       </div>
+      <details class="card ppl" id="pplCard" hidden>
+        <summary><span><b>ผู้ดูแลระบบ: รายชื่อผู้รับงาน</b><span class="muted small" id="pplSum"></span></span></summary>
+        <p class="hint">ส่วนนี้เห็นเฉพาะรหัสกลางของดลกมล ติ๊ก "แสดง" เพื่อให้ชื่อขึ้นในหน้าสั่งงาน คนที่ไม่ติ๊ก ไม่มีใครเห็นและสั่งงานถึงไม่ได้ แต่ยังเข้าไปจัดการคิวแทนได้จากปุ่ม "เปิดคิว"</p>
+        <div id="pplList"></div>
+      </details>
       <div class="adm-grid">
         <div class="card">
           <h3 style="margin-bottom:12px">สถานะของฉันตอนนี้</h3>
@@ -985,7 +998,21 @@ const URG_RANK={very:0,urgent:1,normal:2};
 const CX_REASONS=['รายละเอียดในบรีฟไม่ครบหรือผิด จะสั่งใหม่','คิวไม่ทันวันที่ต้องใช้ มอบหมายท่านอื่นแล้ว','ไม่ต้องใช้งานนี้แล้ว','สั่งงานซ้ำ','กิจกรรม / โครงการเลื่อนหรือยกเลิก','เปลี่ยนรูปแบบงาน จะสั่งใหม่','ผู้บริหาร / หน่วยงานเปลี่ยนแผน'];
 const cxPick=(pre,admin)=>`<fieldset class="cx-pick"><legend>เหตุผลที่ยกเลิก <span class="req">*</span> <span class="muted small">ติ๊กได้หลายข้อ</span></legend>${(admin?['ผู้สั่งแจ้งยกเลิกทางช่องทางอื่น',...CX_REASONS]:CX_REASONS).map((r,i)=>`<label class="chk"><input type="checkbox" name="${pre}R" value="${esc(r)}"> ${esc(r)}</label>`).join('')}<label for="${pre}Other" class="small" style="margin-top:6px">อื่น ๆ / รายละเอียดเพิ่ม</label><textarea id="${pre}Other" rows="2" placeholder="เขียนเหตุผลเพิ่มได้"></textarea></fieldset>`;
 const cxRead=pre=>{const r=[...document.querySelectorAll(`input[name="${pre}R"]:checked`)].map(x=>x.value),o=($(pre+'Other')?.value||'').trim();return {reasons:r,note:o,text:[...r,o].filter(Boolean).join(' · ')}};
-const ASSIGNEES=[{k:'donkka',n:'ดลกมล กาญจนางกูร',full:'นายดลกมล กาญจนางกูร',short:'ดลกมล',role:'นักวิชาการศึกษา',img:'staff/donkka.jpg',pfx:'AT'},{k:'sujirasri',n:'สุจิรา ศรีสวัสดิ์',full:'สุจิรา ศรีสวัสดิ์',short:'สุจิรา',role:'นักวิชาการศึกษา',img:'staff/sujirasri.jpg',pfx:'SJ'}];
+const STAFF_GE=[
+ {k:'exec',label:'ผู้บริหาร',dept:'ผู้บริหาร GE KKU',secs:[['ผู้บริหาร',[['sanucha','ผศ.ดร.อนุชา โสมาบุตร','ผู้ช่วยอธิการบดีฝ่ายการศึกษา'],['narich','รศ.ดร.นรินทร์ ชมภูพวง','รักษาการแทนผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป'],['natnpa','รศ.ดร.นาฏนภา หีบแก้ว ปัดชาสุวรรณ์','รักษาการแทนรองผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป']]]]},
+ {k:'acad',label:'สายวิชาการ (อาจารย์)',dept:'สายวิชาการ GE',secs:[['อาจารย์',[['kritse','ผศ.ดร.กฤษฎางค์ เสนาวงษ์','อาจารย์'],['anchso','อ.ดร.อัญชนา สมดี','อาจารย์'],['alonph','อ.ดร.อลงกรณ์ ผาผง','อาจารย์'],['sunsch','อ.ดร.ศันสนีย์ ชุมพลบัญชร','อาจารย์'],['pakvth','อ.ดร.ภัควิรุฬห์ ถือสมบัติ','อาจารย์'],['chanwi','อ.ดร.จันทร์ทิวา วิกรัยพัฒน์','อาจารย์'],['pajawi','อ.ดร.เบญญาภา ศรีสว่างวงศ์','อาจารย์'],['samaka','อ.สมาพร กอบุตร','อาจารย์'],['tanoch','อ.ถนอมศักดิ์ ไชยคำ','อาจารย์'],['parisa','อ.ดร.ปริยากร สงวนกิตติพันธุ์','อาจารย์'],['korrat','อ.ดร.กรวัฒน์ อรรถโสภา','อาจารย์'],['kamokoo','อ.ดร.กมลวรรณ คุ้มพุฒ','อาจารย์']]]]},
+ {k:'sup',label:'สายสนับสนุน',secs:[
+ ['งานการสอนและวิชาการ',[['pnattapong','ณัฐพงษ์ เพชรดีทน','นักวิชาการศึกษา ชำนาญการ'],['nakam','นวรัตน์ กำลังเลิศ','นักวิชาการศึกษา'],['phatchanee','พัชนี สมพงษ์','นักวิชาการศึกษา ชำนาญการ'],['saornr','อรฤดี ศรีเสน','นักวิชาการศึกษา'],['ruthai','ฤทัยรัตน์ ศรีธรรมวงษ์','นักวิชาการศึกษา'],['sunion','สุนิสา อ่อนตา','นักวิชาการศึกษา'],['sujirasri','สุจิรา ศรีสวัสดิ์','นักวิชาการศึกษา'],['chulaluk','จุฬาลักษณ์ ธรรมวรรณ','นักวิชาการศึกษา']]],
+ ['งานบริหาร',[['sutako','สุธาสินี โคตรสีทา','นักวิชาการแผนและสารสนเทศ ชำนาญการ'],['chakkarin','จักรินทร์ ศิลารัตน์','นักเทคโนโลยีสารสนเทศ ชำนาญการ'],['patspr','ภัสราภรณ์ พรหมเทพ','นักจัดการงานทั่วไป ชำนาญการ'],['piysan','ปิยะธิดา ศานติสิริรัฐ','นักวิชาการเงินและบัญชี ชำนาญการ'],['chaile','ชัยมงคล เล่งตระกูล','นักวิชาการโสตทัศนศึกษา']]]
+ ]}];
+const PFX={donkka:'AT',sujirasri:'SJ',sanucha:'SA',narich:'NR',natnpa:'NN',kritse:'KS',anchso:'AC',alonph:'AL',sunsch:'SS',pakvth:'PK',chanwi:'CW',pajawi:'PJ',samaka:'SM',tanoch:'TN',parisa:'PR',korrat:'KR',kamokoo:'KM',pnattapong:'NP',nakam:'NK',phatchanee:'PC',saornr:'OR',ruthai:'RT',sunion:'SU',chulaluk:'CL',sutako:'ST',chakkarin:'CK',patspr:'PS',piysan:'PY',chaile:'CM'};
+const shortN=n=>n.replace(/^(ผศ\.|รศ\.|ศ\.|อ\.)?(ดร\.)?/,'').split(' ')[0];
+const ASSIGNEES=[{k:'donkka',n:'ดลกมล กาญจนางกูร',full:'นายดลกมล กาญจนางกูร',short:'ดลกมล',role:'นักวิชาการศึกษา',img:'staff/donkka.jpg',pfx:'AT',grp:'เจ้าของระบบ'}].concat(STAFF_GE.flatMap(g=>g.secs.flatMap(([sec,list])=>list.map(([u,n,pos])=>({k:u,n,full:n,short:shortN(n),role:pos,img:'staff/'+u+'.jpg',pfx:PFX[u],grp:g.k==='sup'?sec:g.label})))));
+/* เปิด/ปิดชื่อในหน้าสั่งงาน: ตั้งได้เฉพาะรหัสกลาง (ดลกมล) · คนที่ปิดไว้ ไม่มีใครเห็นและสั่งงานไม่ได้ */
+const PEOPLE_DEF={donkka:true,sujirasri:true};let PEOPLE={show:{...PEOPLE_DEF}};
+const shown=k=>k==='donkka'||!!(PEOPLE.show||{})[k];
+const isMaster=()=>WHO==='*'||DEMO;
+const canSee=k=>shown(k)||isMaster()||WHO===k;
 const ownerOf=j=>(j&&j.to)||'donkka';
 const SID=(k=getTo())=>k==='donkka'?'state':'state_'+k, sidOwner=id=>id==='state'?'donkka':String(id).replace(/^state_/,'');
 const ALL={jobs:[],reviews:[],briefs:{},audit:[],states:{}};
@@ -995,12 +1022,14 @@ function scope(){const me=getTo(),mine=ALL.jobs.filter(j=>ownerOf(j)===me),ids=n
   S.jobs=mine.filter(j=>!j.trash);S.trash=mine.filter(j=>j.trash);S.reviews=ALL.reviews.filter(r=>ids.has(r.jobId));
   S.briefs=Object.fromEntries(Object.entries(ALL.briefs).filter(([k])=>ids.has(k)));S.audit=ALL.audit.filter(a=>(a.to||'donkka')===me);
   S.state={mode:'online',now:'',quota:5,...(ALL.states[me]||{})};
-  if(!DB&&API)CAN_EDIT=canEditHere()}
+  if(!DB&&API)CAN_EDIT=canEditHere();syncPick()}
 function setTo(k){try{localStorage.setItem(TO_K,k)}catch(x){}renderToPick();scope();render()}
 const TO_K='atomconnect.to';const asOf=k=>ASSIGNEES.find(a=>a.k===k)||ASSIGNEES[0];
-const getTo=()=>{try{return asOf(localStorage.getItem(TO_K)).k}catch(e){return ASSIGNEES[0].k}};
-function renderToPick(){const cur=getTo(),a=asOf(cur);
-  $('toPick').innerHTML=ASSIGNEES.map(x=>`<button type="button" class="pt${x.k===cur?' on':''}" role="radio" aria-checked="${x.k===cur}" data-to="${x.k}"><img src="${x.img}" alt="" width="52" height="52"><span><b>${esc(x.n)}</b><span>${esc(x.role)}</span></span></button>`).join('');
+const getTo=()=>{let k='';try{k=localStorage.getItem(TO_K)||''}catch(e){}return ASSIGNEES.some(a=>a.k===k)&&canSee(k)?k:ASSIGNEES[0].k};
+const pickList=()=>{const c=getTo();return ASSIGNEES.filter(a=>shown(a.k)||a.k===c)};
+let pickSig='';function syncPick(){const g=getTo()+'|'+WHO+'|'+ASSIGNEES.filter(a=>shown(a.k)).map(a=>a.k).join();if(g!==pickSig)renderToPick()}
+function renderToPick(){const cur=getTo(),a=asOf(cur);pickSig=cur+'|'+WHO+'|'+ASSIGNEES.filter(x=>shown(x.k)).map(x=>x.k).join();
+  $('toPick').innerHTML=pickList().map(x=>`<button type="button" class="pt${x.k===cur?' on':''}" role="radio" aria-checked="${x.k===cur}" data-to="${x.k}"><img src="${x.img}" alt="" width="52" height="52"><span><b>${esc(x.n)}</b><span>${esc(x.role)}</span>${shown(x.k)?'':'<span class="hid">ซ่อนจากหน้าสั่งงาน · เห็นเฉพาะผู้ดูแล</span>'}</span></button>`).join('');
   renderFree();
   $('bfTo').innerHTML=`<img src="${a.img}" alt="" width="28" height="28">ส่งถึง ${esc(a.n)}`;
   const own=`<img src="${a.img}" alt="" width="64" height="64"><div><span class="muted small">กำลังดูคิวงานของ</span><b>${esc(a.full)}</b><span class="muted small">${esc(a.role)} · คิว ปฏิทิน และงานวันนี้ด้านล่างเป็นของคนนี้</span></div>`;
@@ -1058,7 +1087,7 @@ function plan(now=NOW()){
 
 /* ---------- data layer ---------- */
 const LS='atomconnect.demo.v1';
-function saveLocal(){if(!DEMO)return;try{localStorage.setItem(LS,JSON.stringify({jobs:ALL.jobs,reviews:ALL.reviews,briefs:ALL.briefs,audit:ALL.audit,states:ALL.states}))}catch(e){}}
+function saveLocal(){if(!DEMO)return;try{localStorage.setItem(LS,JSON.stringify({jobs:ALL.jobs,reviews:ALL.reviews,briefs:ALL.briefs,audit:ALL.audit,states:ALL.states,people:PEOPLE}))}catch(e){}}
 async function put(col,id,data){
   if(DB){await DB.doc(col+'/'+id).set(data);return}
   if(API){const r=await call({a:'put',col,id,data});data=r.doc||data;setTimeout(pull,1500)}
@@ -1066,6 +1095,7 @@ async function put(col,id,data){
   else if(col==='reviews')ALL.reviews.push(data);
   else if(col==='briefs')ALL.briefs[id]=data;
   else if(col==='audit')ALL.audit.push(data);
+  else if(col==='meta'&&id==='people')PEOPLE={show:{...(data.show||{})}};
   else if(col==='meta')ALL.states[sidOwner(id)]=data;
   scope();saveLocal();render();return data;
 }
@@ -1203,8 +1233,8 @@ let lastTrack='';
 function showTrack(raw,quiet){
   const v=String(raw||'').trim().toUpperCase().replace(/\s+/g,'');const out=$('trackOut');
   if(!v){out.innerHTML='';lastTrack='';return}
-  lastTrack=v;const vv=v.replace(/^GE(AT|SJ)/,'GE-$1').replace(/^GE-?(?=\d{12}$)/,'GE-AT');const code=/^\d+$/.test(vv)&&vv.length<12?'ATM-'+vv:vv.replace(/^ATM(?=\d)/,'ATM-');
-  const POOL=ALL.jobs.filter(x=>!x.trash),hits=/^\d{12}$/.test(code)?POOL.filter(x=>String(x.code).replace(/^(GE-)?(AT|SJ)/,'')===code):[];
+  lastTrack=v;const vv=v.replace(/^GE([A-Z]{2})(?=\d)/,'GE-$1').replace(/^GE-?(?=\d{12}$)/,'GE-AT');const code=/^\d+$/.test(vv)&&vv.length<12?'ATM-'+vv:vv.replace(/^ATM(?=\d)/,'ATM-');
+  const POOL=ALL.jobs.filter(x=>!x.trash),hits=/^\d{12}$/.test(code)?POOL.filter(x=>String(x.code).replace(/^(GE-)?[A-Z]{2}/,'')===code):[];
   if(hits.length>1){out.innerHTML=`<div class="tres has-m"><img class="mas" src="mascot/m-question.webp" alt=""><b>เลขนี้ตรงกับ ${hits.length} งาน</b><span class="muted">เลือกงานที่ต้องการดู</span><div class="track-multi">${hits.map(h=>`<button type="button" class="mj" data-code="${esc(h.code)}"><b>${esc(h.code)}</b><span class="muted small">${esc(codeInfo(h.code).split(' · ')[0])}</span></button>`).join('')}</div></div>`;return}
   const j=hits[0]||POOL.find(x=>String(x.code).toUpperCase()===code);
   if(j&&hits.length<2&&ownerOf(j)!==getTo()){setTo(ownerOf(j));if(!quiet)toast('งานนี้อยู่ในคิวของ '+asOf(ownerOf(j)).n)}
@@ -1346,13 +1376,6 @@ function contactVal(){const m=$('oContactMail').checked,e=$('oEmail').value.trim
 function syncCMail(){const m=$('oContactMail').checked,e=$('oEmail').value.trim();$('oContactMailTo').textContent=m&&e?'('+e+')':'';$('oContactHint').hidden=!m;$('oContact').placeholder=m?'เบอร์ภายใน / มือถือ / LINE ID (ถ้ามี)':'เบอร์ภายใน / มือถือ / LINE ID'}
 $('oContactMail').addEventListener('change',()=>{syncCMail();const f=$('oContact').closest('.fld');if($('oContactMail').checked&&f){f.classList.remove('bad');f.querySelectorAll('.bf-e').forEach(x=>x.remove())}if(typeof bfSave==='function')try{bfSave()}catch(e){}});
 $('oEmail').addEventListener('input',syncCMail);syncCMail();
-const STAFF_GE=[
- {k:'exec',label:'ผู้บริหาร',dept:'ผู้บริหาร GE KKU',secs:[['ผู้บริหาร',[['sanucha','ผศ.ดร.อนุชา โสมาบุตร','ผู้ช่วยอธิการบดีฝ่ายการศึกษา'],['narich','รศ.ดร.นรินทร์ ชมภูพวง','รักษาการแทนผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป'],['natnpa','รศ.ดร.นาฏนภา หีบแก้ว ปัดชาสุวรรณ์','รักษาการแทนรองผู้อำนวยการสถาบันการสอนวิชาศึกษาทั่วไป']]]]},
- {k:'acad',label:'สายวิชาการ (อาจารย์)',dept:'สายวิชาการ GE',secs:[['อาจารย์',[['kritse','ผศ.ดร.กฤษฎางค์ เสนาวงษ์','อาจารย์'],['anchso','อ.ดร.อัญชนา สมดี','อาจารย์'],['alonph','อ.ดร.อลงกรณ์ ผาผง','อาจารย์'],['sunsch','อ.ดร.ศันสนีย์ ชุมพลบัญชร','อาจารย์'],['pakvth','อ.ดร.ภัควิรุฬห์ ถือสมบัติ','อาจารย์'],['chanwi','อ.ดร.จันทร์ทิวา วิกรัยพัฒน์','อาจารย์'],['pajawi','อ.ดร.เบญญาภา ศรีสว่างวงศ์','อาจารย์'],['samaka','อ.สมาพร กอบุตร','อาจารย์'],['tanoch','อ.ถนอมศักดิ์ ไชยคำ','อาจารย์'],['parisa','อ.ดร.ปริยากร สงวนกิตติพันธุ์','อาจารย์'],['korrat','อ.ดร.กรวัฒน์ อรรถโสภา','อาจารย์'],['kamokoo','อ.ดร.กมลวรรณ คุ้มพุฒ','อาจารย์']]]]},
- {k:'sup',label:'สายสนับสนุน',secs:[
- ['งานการสอนและวิชาการ',[['pnattapong','ณัฐพงษ์ เพชรดีทน','นักวิชาการศึกษา ชำนาญการ'],['nakam','นวรัตน์ กำลังเลิศ','นักวิชาการศึกษา'],['phatchanee','พัชนี สมพงษ์','นักวิชาการศึกษา ชำนาญการ'],['saornr','อรฤดี ศรีเสน','นักวิชาการศึกษา'],['ruthai','ฤทัยรัตน์ ศรีธรรมวงษ์','นักวิชาการศึกษา'],['sunion','สุนิสา อ่อนตา','นักวิชาการศึกษา'],['sujirasri','สุจิรา ศรีสวัสดิ์','นักวิชาการศึกษา'],['chulaluk','จุฬาลักษณ์ ธรรมวรรณ','นักวิชาการศึกษา']]],
- ['งานบริหาร',[['sutako','สุธาสินี โคตรสีทา','นักวิชาการแผนและสารสนเทศ ชำนาญการ'],['chakkarin','จักรินทร์ ศิลารัตน์','นักเทคโนโลยีสารสนเทศ ชำนาญการ'],['patspr','ภัสราภรณ์ พรหมเทพ','นักจัดการงานทั่วไป ชำนาญการ'],['piysan','ปิยะธิดา ศานติสิริรัฐ','นักวิชาการเงินและบัญชี ชำนาญการ'],['chaile','ชัยมงคล เล่งตระกูล','นักวิชาการโสตทัศนศึกษา']]]
- ]}];
 let whoTab='';
 function whoFind(u){for(const g of STAFF_GE)for(const [sec,list] of g.secs)for(const p of list)if(p[0]===u)return {g,sec,p};return null}
 function renderWho(){const g=$('whoGrid');if(!g)return;const cur=($('oEmail').value||'').trim().toLowerCase();
@@ -1402,6 +1425,7 @@ async function submitRev(e,j){
 }
 const denyMsg=e=>{const m=String(e&&e.message||'');
   if(/admin only/.test(m))return 'บันทึกไม่สำเร็จ บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้';
+  if(/not available/.test(m))return 'ส่งไม่สำเร็จ '+asOf(getTo()).n+' ยังไม่เปิดรับงานผ่านระบบ เลือกผู้รับงานคนอื่นในหน้าแรก';
   if(/Failed to fetch|NetworkError|Load failed|JSON|Unexpected token/i.test(m))return 'บันทึกไม่สำเร็จ เชื่อมต่อระบบไม่ได้ชั่วคราว ข้อมูลที่กรอกยังอยู่ กดส่งอีกครั้งได้เลย';
   return 'บันทึกไม่สำเร็จ'+(m?` (${m})`:'')+' กดส่งอีกครั้ง ถ้ายังไม่ได้ ติดต่อ '+asOf(getTo()).n};
 $('dlgX').onclick=()=>dlg.close();
@@ -1700,7 +1724,7 @@ function nextNum(){return Math.max(100,...ALL.jobs.map(j=>+j.num||0))+1}
 const TH_MON=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const codePrefix=(t,portal)=>{const d=bk(t),x=portal==='org'?asOf(getTo()).pfx:'AT';return (portal==='org'?'GE-':'')+x+String(d.getUTCDate()).padStart(2,'0')+String(d.getUTCMonth()+1).padStart(2,'0')+(d.getUTCFullYear()+543)};
 function nextCode(t,portal){const p=codePrefix(t,portal);const n=Math.max(0,...ALL.jobs.map(j=>String(j.code||'')).filter(c=>c.startsWith(p)).map(c=>+c.slice(p.length)||0))+1;return p+String(n).padStart(4,'0')}
-const codeInfo=c=>{const m=/^(GE-)?AT(\d{2})(\d{2})(\d{4})(\d{4})$/.exec(String(c||''));return m?`${m[1]?'งาน GE':'งานฟรีแลนซ์'} · สั่งวันที่ ${+m[2]} ${TH_MON[+m[3]-1]||'?'} ${m[4]} · งานที่ ${+m[5]} ของวันนั้น`:''};
+const codeInfo=c=>{const m=/^(GE-)?(?:[A-Z]{2})(\d{2})(\d{2})(\d{4})(\d{4})$/.exec(String(c||''));return m?`${m[1]?'งาน GE':'งานฟรีแลนซ์'} · สั่งวันที่ ${+m[2]} ${TH_MON[+m[3]-1]||'?'} ${m[4]} · งานที่ ${+m[5]} ของวันนั้น`:''};
 async function createJob(job,brief,who){
   const saved=await put('jobs',job.id,job);if(saved)Object.assign(job,saved);brief.code=job.code;
   try{await put('briefs',job.id,brief)}catch(e){}
@@ -1822,11 +1846,21 @@ function openReview(id){
 $('port').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-open]');if(r)openReview(r.dataset.review);if(o)openJob(o.dataset.open)};
 
 /* ---------- admin ---------- */
+function renderPeople(){const c=$('pplCard');c.hidden=!isMaster();if(c.hidden)return;
+  const vis=ASSIGNEES.filter(a=>shown(a.k)).length,open=k=>ALL.jobs.filter(j=>!j.trash&&isOpen(j)&&ownerOf(j)===k).length;
+  $('pplSum').textContent=` · แสดงในหน้าสั่งงาน ${vis} จาก ${ASSIGNEES.length} คน`;
+  const grps=[...new Set(ASSIGNEES.map(a=>a.grp))];
+  $('pplList').innerHTML=grps.map(g=>`<div class="ppl-g">${esc(g)}</div>`+ASSIGNEES.filter(a=>a.grp===g).map(a=>`<div class="ppl-r${a.k===getTo()?' cur':''}"><img src="${a.img}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(a.n)}</b><small>${esc(a.role)} · รหัสงาน GE-${a.pfx} · งานค้าง ${open(a.k)}</small></span><label class="ppl-sw"><input type="checkbox" data-show="${a.k}"${shown(a.k)?' checked':''}${a.k==='donkka'?' disabled':''}> ${a.k==='donkka'?'เจ้าของระบบ':'แสดง'}</label><button type="button" class="btn sm" data-admto="${a.k}"${a.k===getTo()?' disabled':''}>เปิดคิว</button></div>`).join('')).join('')}
+$('pplList').onchange=async e=>{const t=e.target.closest('[data-show]');if(!t)return;const k=t.dataset.show,show={...(PEOPLE.show||{})};
+  if(t.checked)show[k]=true;else delete show[k];show.donkka=true;t.disabled=true;
+  try{await put('meta','people',{show});toast((t.checked?'แสดง ':'ซ่อน ')+asOf(k).n+(t.checked?' ในหน้าสั่งงานแล้ว':' จากหน้าสั่งงานแล้ว'))}catch(x){toast(denyMsg(x));renderPeople()}};
+$('pplList').onclick=e=>{const b=e.target.closest('[data-admto]');if(b){setTo(b.dataset.admto);toast('สลับไปจัดการบัญชีของ '+asOf(b.dataset.admto).n);scrollTo({top:0,behavior:'smooth'})}};
 function renderAdmin(){
   const me=asOf(getTo());
   $('lockTxt').textContent=WHO&&WHO!=='*'&&WHO!==getTo()?`ตอนนี้เปิดคิวของ ${me.n} อยู่ คุณเข้าสู่ระบบในชื่อ ${asOf(WHO).n} จัดการได้เฉพาะบัญชีของตัวเอง เลือกชื่อตัวเองในหน้าแรก หรือใส่รหัสของ ${me.short}`:`กำลังเปิดบัญชีของ ${me.n} · ใส่รหัสผ่านของบัญชีนี้ หรือรหัสกลาง`;
   $('adminLock').hidden=CAN_EDIT;$('adminBody').hidden=!CAN_EDIT;if(!CAN_EDIT)return;
-  $('admWho').innerHTML=`<img src="${me.img}" alt="" width="36" height="36"><span>กำลังจัดการบัญชีของ <b>${esc(me.n)}</b>${WHO==='*'?' · รหัสกลาง':''}</span>${WHO==='*'||DEMO?ASSIGNEES.filter(a=>a.k!==me.k).map(a=>`<button type="button" class="btn sm" data-admto="${a.k}">สลับไป ${esc(a.short)}</button>`).join(''):''}`;
+  $('admWho').innerHTML=`<img src="${me.img}" alt="" width="36" height="36"><span>กำลังจัดการบัญชีของ <b>${esc(me.n)}</b>${WHO==='*'?' · รหัสกลาง':''}</span>${isMaster()?`<label class="adm-sw">สลับบัญชี <select id="admTo">${ASSIGNEES.map(a=>`<option value="${a.k}"${a.k===me.k?' selected':''}>${esc(a.n)}${shown(a.k)?'':' (ซ่อนอยู่)'}</option>`).join('')}</select></label>`:''}`;
+  renderPeople();
   renderYearLog();
   const lvT=leaveOn(dayKey(NOW()));
   $('modeSeg').innerHTML=Object.entries(MODES).map(([k,t])=>`<button type="button" class="m" data-mode="${k}" aria-pressed="${!lvT&&S.state.mode===k}">${t}</button>`).join('')+Object.entries(LEAVE).map(([k,t])=>`<button type="button" class="m lv" data-leave="${k}" aria-pressed="${lvT===k}">${t}วันนี้</button>`).join('');
@@ -1850,6 +1884,7 @@ function renderAdmin(){
   $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
 }
 let lvKind='leave';
+$('admWho').onchange=e=>{if(e.target.id==='admTo'){setTo(e.target.value);toast('สลับไปจัดการบัญชีของ '+asOf(e.target.value).n)}};
 $('admWho').onclick=e=>{const b=e.target.closest('[data-admto]');if(b){setTo(b.dataset.admto);toast('สลับไปจัดการบัญชีของ '+asOf(b.dataset.admto).n)}};
 $('trashList').onclick=async e=>{const u=e.target.closest('[data-untrash]'),d=e.target.closest('[data-del]');
   if(d)return confirmDel([d.dataset.del]);
@@ -2188,7 +2223,7 @@ $('trackForm').onsubmit=e=>{e.preventDefault();showTrack($('trackQ').value)};
 $('trackQ').addEventListener('input',()=>{if(!$('trackQ').value.trim()){$('trackOut').innerHTML='';lastTrack=''}});
 $('trackOut').onclick=e=>{const r=e.target.closest('[data-review]'),o=e.target.closest('[data-id]');if(r)openReview(r.dataset.review);else if(o)openJob(o.dataset.id)};
 $('toPick').onclick=e=>{const b=e.target.closest('[data-to]');if(!b||b.dataset.to===getTo())return;setTo(b.dataset.to);toast('เปิดคิวงานของ '+asOf(b.dataset.to).n)};
-$('toPick').onkeydown=e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const i=ASSIGNEES.findIndex(a=>a.k===getTo()),n=ASSIGNEES[(i+(/Right|Down/.test(e.key)?1:ASSIGNEES.length-1))%ASSIGNEES.length];setTo(n.k);$('toPick').querySelector('.on').focus()};
+$('toPick').onkeydown=e=>{if(!/Arrow(Left|Right|Up|Down)/.test(e.key))return;e.preventDefault();const L=pickList(),i=L.findIndex(a=>a.k===getTo()),n=L[(i+(/Right|Down/.test(e.key)?1:L.length-1))%L.length];setTo(n.k);$('toPick').querySelector('.on').focus()};
 renderToPick();
 document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;
   if(g==='queue'){setView('list');$('queueHead').scrollIntoView({block:'start'});return}
@@ -2199,8 +2234,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.12.1';
+const APP_VER='1.13.0';
 const CHANGELOG=[
+  ['1.13.0','30 ธ.ค. 2569',['เพิ่มบุคลากร GE ทุกคน (ผู้บริหาร อาจารย์ สายสนับสนุน) เป็นผู้รับงานได้ แต่ละคนมีคิว รหัสงาน และอีเมลแจ้งเตือนของตัวเอง','คนใหม่ซ่อนจากหน้าสั่งงานไว้ก่อน เปิด/ปิดได้ในส่วน "ผู้ดูแลระบบ" ซึ่งเห็นเฉพาะรหัสกลางของดลกมล','คนที่ซ่อนอยู่ไม่มีใครเห็นและสั่งงานถึงไม่ได้ ระบบหลังบ้านตรวจซ้ำอีกชั้น','รหัสกลางสลับไปจัดการคิวของใครก็ได้จากเมนูสลับบัญชี']],
   ['1.12.1','29 ธ.ค. 2569',['ส่งงานไม่สำเร็จ ระบบบอกสาเหตุจริง (เชื่อมต่อไม่ได้ / ไม่มีสิทธิ์) แทนข้อความเดิมที่บอกว่าไม่มีสิทธิ์ทุกกรณี']],
   ['1.12.0','29 ธ.ค. 2569',['แยกพื้นที่ของแต่ละคน: คิว ปฏิทิน งานวันนี้ คลังผลงาน และสถานะ เป็นของใครของมัน','หัวคิวมีรูปและชื่อของคนที่กำลังดูคิว','รหัสจัดการระบบแยกรายคน และรหัสกลางที่เข้าได้ทุกบัญชี','รหัสงานของสุจิราขึ้นต้น GE-SJ']],
   ['1.11.0','29 ธ.ค. 2569',['หน้าแรกเลือกได้ว่าจะสั่งงานกับใคร: ดลกมล กาญจนางกูร หรือ สุจิรา ศรีสวัสดิ์','อีเมลแจ้งงานใหม่ คำขอแก้ และคำขอยกเลิก ส่งถึงคนที่ถูกสั่งงาน','การ์ดงานแสดงชื่อคนที่รับงาน']],
@@ -2363,13 +2399,13 @@ route();render();bfShow(bfLoad(),1);deepTrack();firstRun();syncClock();setInterv
 
 /* ---------- boot ---------- */
 function demo(){DEMO=true;CAN_EDIT=true;LOADED=true;
-  let ok=false;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.jobs){ALL.jobs=Array.isArray(d.jobs)?d.jobs:Object.values(d.jobs);ALL.reviews=d.reviews||[];ALL.briefs=d.briefs||{};ALL.audit=d.audit||[];ALL.states=d.states||{donkka:d.state||{}};ok=true}}catch(e){}
+  let ok=false;try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d&&d.jobs){ALL.jobs=Array.isArray(d.jobs)?d.jobs:Object.values(d.jobs);ALL.reviews=d.reviews||[];ALL.briefs=d.briefs||{};ALL.audit=d.audit||[];ALL.states=d.states||{donkka:d.state||{}};if(d.people&&d.people.show)PEOPLE=d.people;ok=true}}catch(e){}
   if(!ok){sample();ALL.jobs=[...S.jobs];ALL.reviews=S.reviews;ALL.briefs=S.briefs;ALL.audit=S.audit;ALL.states={donkka:S.state}}
   scope();render()}
 async function pull(){
   if(!API)return;
   try{const t0=Date.now(),r=await call({a:'pull'});if(r.now)setSkew(r.now,t0,Date.now());
-    ALL.jobs=r.jobs||[];ALL.reviews=r.reviews||[];ALL.states=r.states||(r.state?{donkka:r.state}:{});
+    ALL.jobs=r.jobs||[];ALL.reviews=r.reviews||[];ALL.states=r.states||(r.state?{donkka:r.state}:{});if(r.people&&r.people.show)PEOPLE={show:r.people.show};
     if(r.admin){ALL.briefs=r.briefs||{};ALL.audit=r.audit||[]}else{ALL.briefs={};ALL.audit=[]}
     WHO=r.admin?(r.who||'*'):'';NOTIFY=r.notify||{};if(r.admin&&r.notifyEmail&&!r.notify)NOTIFY={donkka:r.notifyEmail};scope();fillNotify();
     if(AKEY&&!r.admin){AKEY='';try{localStorage.removeItem('atomconnect.adminKey')}catch(e){}}
