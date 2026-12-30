@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.12.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.13.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -39,20 +39,34 @@ function save_(col, id, doc, row) {
  * รหัสผ่าน (ตั้งใน Apps Script > การตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์):
  *   ADMIN_KEY       = รหัสกลาง เข้าได้ทุกบัญชี
  *   KEY_donkka      = รหัสของดลกมล (จัดการได้เฉพาะงานของตัวเอง)
- *   KEY_sujirasri   = รหัสของสุจิรา
+ *   KEY_sujirasri   = รหัสของสุจิรา (คนอื่นก็ใช้ KEY_ ตามด้วยชื่อผู้ใช้อีเมล มข. เช่น KEY_nakam)
+ * การแสดงชื่อในหน้าสั่งงาน เปิด/ปิดได้ในเว็บ เฉพาะรหัสกลาง (เก็บใน meta/people)
  */
-const STAFF = {
-  donkka:    { name: 'ดลกมล กาญจนางกูร', pfx: 'AT', mail: '' },
-  sujirasri: { name: 'สุจิรา ศรีสวัสดิ์', pfx: 'SJ', mail: 'sujirasri@kku.ac.th' }
-};
+const STAFF_LIST = [
+  ['donkka', 'ดลกมล กาญจนางกูร', 'AT'], ['sujirasri', 'สุจิรา ศรีสวัสดิ์', 'SJ'],
+  ['sanucha', 'ผศ.ดร.อนุชา โสมาบุตร', 'SA'], ['narich', 'รศ.ดร.นรินทร์ ชมภูพวง', 'NR'], ['natnpa', 'รศ.ดร.นาฏนภา หีบแก้ว ปัดชาสุวรรณ์', 'NN'],
+  ['kritse', 'ผศ.ดร.กฤษฎางค์ เสนาวงษ์', 'KS'], ['anchso', 'อ.ดร.อัญชนา สมดี', 'AC'], ['alonph', 'อ.ดร.อลงกรณ์ ผาผง', 'AL'],
+  ['sunsch', 'อ.ดร.ศันสนีย์ ชุมพลบัญชร', 'SS'], ['pakvth', 'อ.ดร.ภัควิรุฬห์ ถือสมบัติ', 'PK'], ['chanwi', 'อ.ดร.จันทร์ทิวา วิกรัยพัฒน์', 'CW'],
+  ['pajawi', 'อ.ดร.เบญญาภา ศรีสว่างวงศ์', 'PJ'], ['samaka', 'อ.สมาพร กอบุตร', 'SM'], ['tanoch', 'อ.ถนอมศักดิ์ ไชยคำ', 'TN'],
+  ['parisa', 'อ.ดร.ปริยากร สงวนกิตติพันธุ์', 'PR'], ['korrat', 'อ.ดร.กรวัฒน์ อรรถโสภา', 'KR'], ['kamokoo', 'อ.ดร.กมลวรรณ คุ้มพุฒ', 'KM'],
+  ['pnattapong', 'ณัฐพงษ์ เพชรดีทน', 'NP'], ['nakam', 'นวรัตน์ กำลังเลิศ', 'NK'], ['phatchanee', 'พัชนี สมพงษ์', 'PC'],
+  ['saornr', 'อรฤดี ศรีเสน', 'OR'], ['ruthai', 'ฤทัยรัตน์ ศรีธรรมวงษ์', 'RT'], ['sunion', 'สุนิสา อ่อนตา', 'SU'],
+  ['chulaluk', 'จุฬาลักษณ์ ธรรมวรรณ', 'CL'], ['sutako', 'สุธาสินี โคตรสีทา', 'ST'], ['chakkarin', 'จักรินทร์ ศิลารัตน์', 'CK'],
+  ['patspr', 'ภัสราภรณ์ พรหมเทพ', 'PS'], ['piysan', 'ปิยะธิดา ศานติสิริรัฐ', 'PY'], ['chaile', 'ชัยมงคล เล่งตระกูล', 'CM']
+];
+const STAFF = {};
+STAFF_LIST.forEach(x => { STAFF[x[0]] = { name: x[1], pfx: x[2], mail: x[0] === 'donkka' ? '' : x[0] + '@kku.ac.th' }; });
+const PEOPLE_DEF = { donkka: true, sujirasri: true };   // ค่าเริ่มต้น: คนอื่นซ่อนไว้ก่อน
+function people_() { const m = find_('meta', 'people'); return (m && m.doc && m.doc.show) ? m.doc : { show: PEOPLE_DEF }; }
+const shown_ = (pp, k) => k === 'donkka' || !!(pp.show || {})[k];
 const ownerOf_ = d => (d && STAFF[d.to]) ? d.to : 'donkka';
 const sid_ = k => k === 'donkka' ? 'state' : 'state_' + k;
 /* คืนค่า '*' = รหัสกลาง, คีย์ของคน, หรือ '' = ไม่ใช่แอดมิน */
 function who_(key) {
   if (!key) return '';
   const p = PropertiesService.getScriptProperties(), k = String(key);
-  const m = p.getProperty('ADMIN_KEY'); if (m && k === m) return '*';
-  for (const s in STAFF) { const v = p.getProperty('KEY_' + s); if (v && k === v) return s; }
+  const all = p.getProperties(), m = all.ADMIN_KEY; if (m && k === m) return '*';
+  for (const s in STAFF) { const v = all['KEY_' + s]; if (v && k === v) return s; }
   return '';
 }
 const owns_ = (who, d) => who === '*' || (!!who && ownerOf_(d) === who);
@@ -80,9 +94,11 @@ function doPost(e) {
   const who = who_(b.key), admin = !!who;
   try {
     if (b.a === 'pull') {
-      const jobs = all_('jobs'), states = {};
-      for (const k in STAFF) { const st = find_('meta', sid_(k)); if (st) states[k] = st.doc; }
-      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, who: who, jobs: jobs.filter(j => !j.trash || owns_(who, j)), reviews: all_('reviews'), states: states, state: states.donkka || null };
+      const jobs = all_('jobs'), states = {}, meta = {};
+      all_('meta').forEach(m => { if (m && m.id) meta[m.id] = m; });
+      for (const k in STAFF) { if (meta[sid_(k)]) states[k] = meta[sid_(k)]; }
+      const people = (meta.people && meta.people.show) ? meta.people : { show: PEOPLE_DEF };
+      const r = { ok: true, ver: API_VERSION, now: Date.now(), admin: admin, who: who, people: { show: people.show }, jobs: jobs.filter(j => !j.trash || owns_(who, j)), reviews: all_('reviews'), states: states, state: states.donkka || null };
       if (admin) {
         const mine = {}; jobs.forEach(j => { if (owns_(who, j)) mine[j.id] = 1; });
         r.briefs = {}; all_('briefs').forEach(x => { if (mine[x.id]) r.briefs[x.id] = x; });
@@ -124,6 +140,13 @@ function put_(b, who) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ex = find_(col, id);
+    if (col === 'meta' && id === 'people') {   // เปิด/ปิดชื่อในหน้าสั่งงาน: เฉพาะรหัสกลาง
+      if (who !== '*') throw new Error('admin only');
+      const show = {}; Object.keys(d.show || {}).forEach(k => { if (STAFF[k] && d.show[k]) show[k] = true; });
+      show.donkka = true;
+      const doc = { id: 'people', show: show };
+      save_(col, id, doc, ex && ex.row); return { ok: true, doc: doc };
+    }
     if (col === 'meta') {
       const k = id === 'state' ? 'donkka' : id.replace(/^state_/, '');
       if (!admin || !STAFF[k] || id !== sid_(k) || !owns_(who, { to: k })) throw new Error('admin only');
@@ -132,6 +155,7 @@ function put_(b, who) {
     if (col === 'jobs') {
       if (admin && (!owns_(who, d) || (ex && !owns_(who, ex.doc)))) throw new Error('admin only');
       if (!STAFF[d.to]) delete d.to;
+      if (!ex && !admin && !shown_(people_(), ownerOf_(d))) throw new Error('not available');   // คนที่ซ่อนอยู่ รับงานใหม่ไม่ได้
       if (ex) {
         const cxq = !admin && requesterCxOk_(ex.doc, d);
         if (!admin && !cxq && !requesterRevOk_(ex.doc, d)) throw new Error('admin only');
@@ -226,7 +250,7 @@ function notify_(job, brief) {
     const lines = [
       'มีงานใหม่เข้าคิว ATOM connect', '',
       'รหัสงาน: ' + job.code,
-      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'งาน GE (นักวิชาการศึกษา)'),
+      'โซน: ' + (job.portal === 'free' ? 'ฟรีแลนซ์ / งานส่วนตัว' : 'งาน GE · ส่งถึง ' + STAFF[ownerOf_(job)].name),
       'ชื่องาน: ' + title,
       'ผู้สั่ง: ' + (brief.name || job.requester || '-') + (brief.dept || job.dept ? ' · ' + (brief.dept || job.dept) : ''),
       'ความด่วน: ' + (URG_TH[job.urgency] || 'ปกติ') + (job.urgentReason ? ' (' + job.urgentReason + ')' : ''),
@@ -283,7 +307,7 @@ function deliver_(b, who) {
     'ลิงก์ไฟล์งาน: ' + lk,
     b.note ? 'สิ่งที่ส่งมอบ: ' + String(b.note).slice(0, 300) : null, '',
     trackUrl_(j.code) ? 'ตรวจงานหรือขอแก้ไข (พิมพ์สิ่งที่อยากแก้ ระบบแจ้งผู้ทำงานทันที):\n' + trackUrl_(j.code) : null, '',
-    STAFF[ownerOf_(j)].name + ' (นักวิชาการศึกษา) · ATOM connect'
+    STAFF[ownerOf_(j)].name + ' · ศูนย์บริการการศึกษาทั่วไป มข. · ATOM connect'
   ].filter(x => x !== null);
   const rt = toFor_(j).split(',')[0];
   MailApp.sendEmail({ to: to, subject: ('[ATOM connect] ส่งงาน ' + label + ' · ' + j.code + ' ' + title).slice(0, 240), body: lines.join('\n'), name: 'ATOM connect', replyTo: rt });
