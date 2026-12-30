@@ -2,9 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="version" content="1.13.0">
+<meta name="version" content="1.14.0">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ATOM connect · เวอร์ชัน 1.13.0</title>
+<title>ATOM connect · เวอร์ชัน 1.14.0</title>
 <meta name="claude:search" content="ATOM connect is a work-request hub and live job queue board in Thai. People submit structured briefs for in-house PR and academic work or for freelance design services, then follow each job's status, revision count and delivered files. Its home page has big shortcut buttons, a job-code tracker with a progress stepper, today's queue capacity and a four-column kanban of jobs. It has a live availability header with a day and night mode switch, a searchable queue board with status counts, a portfolio with star reviews, and an admin panel with an audit log and CSV export. A cute cat astronaut mascot appears in poses that match each state and in a three-step how-to guide. Its portfolio tab shows past video, motion graphics, illustration and board game works in a filterable gallery with a page viewer. It resembles a help-desk ticket board or a freelance marketplace order page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,6 +201,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accen
 .pt img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex:none;background:var(--soft)}
 .pt b{display:block;line-height:1.3}.pt span span{font-size:.88rem;color:var(--mute)}
 .pt .hid{display:block;font-size:.8rem;color:var(--mute);font-style:normal}
+.sa-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:linear-gradient(90deg,#3B82F6,#6366F1,#8B5CF6);color:#fff;font-weight:700;font-size:.9rem}.au-by{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--soft);font-size:.85rem}
 .adm-sw{display:inline-flex;align-items:center;gap:8px;font-size:.92rem}.adm-sw select{min-height:40px;max-width:280px}
 .ppl{margin-bottom:16px}.ppl summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px}.ppl summary::-webkit-details-marker{display:none}.ppl summary::before{content:'▸';font-size:1.1rem;transition:transform .15s}.ppl[open] summary::before{transform:rotate(90deg)}
 .ppl-g{margin:16px 0 6px;font-weight:700;color:var(--mute);font-size:.92rem}
@@ -886,10 +887,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
   <section id="tab-admin" hidden>
     <div id="adminLock" class="card lock" hidden>
       <img class="mas" src="mascot/m-desk.webp" alt="" width="140" height="140">
-      <h2>สำหรับแอดมินเท่านั้น</h2>
+      <h2>เข้าสู่ระบบจัดการ</h2>
       <p class="muted" id="lockTxt">หน้านี้เปิดได้เฉพาะเจ้าของบัญชี ใส่รหัสผ่านของคุณเพื่อเข้าใช้</p>
       <form id="loginForm" style="display:grid;gap:10px;max-width:360px;margin:14px auto 0;text-align:left">
-        <label for="adminKey">รหัสผ่านแอดมิน</label>
+        <label for="adminKey">รหัสผ่านของคุณ หรือรหัสผู้ดูแลระบบ</label>
         <input id="adminKey" type="password" autocomplete="current-password" required>
         <button class="btn pri" type="submit" id="loginBtn">เข้าสู่ระบบ</button>
         <p class="err" id="loginErr" role="alert" hidden></p>
@@ -901,7 +902,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
       </div>
       <details class="card ppl" id="pplCard" hidden>
         <summary><span><b>ผู้ดูแลระบบ: รายชื่อผู้รับงาน</b><span class="muted small" id="pplSum"></span></span></summary>
-        <p class="hint">ส่วนนี้เห็นเฉพาะรหัสกลางของดลกมล ติ๊ก "แสดง" เพื่อให้ชื่อขึ้นในหน้าสั่งงาน คนที่ไม่ติ๊ก ไม่มีใครเห็นและสั่งงานถึงไม่ได้ แต่ยังเข้าไปจัดการคิวแทนได้จากปุ่ม "เปิดคิว"</p>
+        <p class="hint">ส่วนนี้เห็นเฉพาะบัญชีผู้ดูแลระบบ ติ๊ก "แสดง" เพื่อให้ชื่อขึ้นในหน้าสั่งงาน คนที่ไม่ติ๊ก ไม่มีใครเห็นและสั่งงานถึงไม่ได้ แต่ยังเข้าไปจัดการคิวแทนได้จากปุ่ม "เปิดคิว"</p>
         <div id="pplList"></div>
       </details>
       <div class="adm-grid">
@@ -1007,8 +1008,8 @@ const STAFF_GE=[
  ]}];
 const PFX={donkka:'AT',sujirasri:'SJ',sanucha:'SA',narich:'NR',natnpa:'NN',kritse:'KS',anchso:'AC',alonph:'AL',sunsch:'SS',pakvth:'PK',chanwi:'CW',pajawi:'PJ',samaka:'SM',tanoch:'TN',parisa:'PR',korrat:'KR',kamokoo:'KM',pnattapong:'NP',nakam:'NK',phatchanee:'PC',saornr:'OR',ruthai:'RT',sunion:'SU',chulaluk:'CL',sutako:'ST',chakkarin:'CK',patspr:'PS',piysan:'PY',chaile:'CM'};
 const shortN=n=>n.replace(/^(ผศ\.|รศ\.|ศ\.|อ\.)?(ดร\.)?/,'').split(' ')[0];
-const ASSIGNEES=[{k:'donkka',n:'ดลกมล กาญจนางกูร',full:'นายดลกมล กาญจนางกูร',short:'ดลกมล',role:'นักวิชาการศึกษา',img:'staff/donkka.jpg',pfx:'AT',grp:'เจ้าของระบบ'}].concat(STAFF_GE.flatMap(g=>g.secs.flatMap(([sec,list])=>list.map(([u,n,pos])=>({k:u,n,full:n,short:shortN(n),role:pos,img:'staff/'+u+'.jpg',pfx:PFX[u],grp:g.k==='sup'?sec:g.label})))));
-/* เปิด/ปิดชื่อในหน้าสั่งงาน: ตั้งได้เฉพาะรหัสกลาง (ดลกมล) · คนที่ปิดไว้ ไม่มีใครเห็นและสั่งงานไม่ได้ */
+const ASSIGNEES=[{k:'donkka',n:'ดลกมล กาญจนางกูร',full:'นายดลกมล กาญจนางกูร',short:'ดลกมล',role:'นักวิชาการศึกษา',img:'staff/donkka.jpg',pfx:'AT',grp:'ผู้รับงานหลัก'}].concat(STAFF_GE.flatMap(g=>g.secs.flatMap(([sec,list])=>list.map(([u,n,pos])=>({k:u,n,full:n,short:shortN(n),role:pos,img:'staff/'+u+'.jpg',pfx:PFX[u],grp:g.k==='sup'?sec:g.label})))));
+/* เปิด/ปิดชื่อในหน้าสั่งงาน: ตั้งได้เฉพาะผู้ดูแลระบบ (บัญชีแยกจากทุกคน) · คนที่ปิดไว้ ไม่มีใครเห็นและสั่งงานไม่ได้ */
 const PEOPLE_DEF={donkka:true,sujirasri:true};let PEOPLE={show:{...PEOPLE_DEF}};
 const shown=k=>k==='donkka'||!!(PEOPLE.show||{})[k];
 const isMaster=()=>WHO==='*'||DEMO;
@@ -1016,7 +1017,7 @@ const canSee=k=>shown(k)||isMaster()||WHO===k;
 const ownerOf=j=>(j&&j.to)||'donkka';
 const SID=(k=getTo())=>k==='donkka'?'state':'state_'+k, sidOwner=id=>id==='state'?'donkka':String(id).replace(/^state_/,'');
 const ALL={jobs:[],reviews:[],briefs:{},audit:[],states:{}};
-let WHO='';   // '' = ไม่ได้เข้าระบบ, '*' = รหัสกลาง, หรือคีย์ของคน
+let WHO='';   // '' = ไม่ได้เข้าระบบ, '*' = ผู้ดูแลระบบ, หรือคีย์ของคน
 const canEditHere=()=>DEMO||WHO==='*'||(!!WHO&&WHO===getTo());
 function scope(){const me=getTo(),mine=ALL.jobs.filter(j=>ownerOf(j)===me),ids=new Set(mine.map(j=>j.id));
   S.jobs=mine.filter(j=>!j.trash);S.trash=mine.filter(j=>j.trash);S.reviews=ALL.reviews.filter(r=>ids.has(r.jobId));
@@ -1242,7 +1243,7 @@ function showTrack(raw,quiet){
   const idx=ST_ORDER.indexOf(j.status),cx=j.status==='cancel',pos=j.status==='pending'?queuePos(j):0;
   const tm=j.status==='done'?'yay':j.status==='review'?'hug':j.status==='doing'?'run':'drink';
   out.innerHTML=`<div class="tres has-m"><img class="mas" src="mascot/m-${tm}.webp" alt=""><div class="hd"><b>${esc(j.code)}</b><span class="t">${esc(pubTitle(j))}</span><span class="pill s-${esc(j.status)}">${esc(ST[j.status])}</span></div>
-    ${!cx&&j.cxReq?'<div class="cx-req"><b>ขอยกเลิก · รออนุมัติจากเจ้าของระบบ</b></div>':''}${cx?`<div class="cx-note">งานนี้ถูกยกเลิกแล้ว${j.cancelReason?' · '+esc(j.cancelReason):''}</div>`:''}<div class="steps"${cx?' hidden':''}>${ST_ORDER.map((s,i)=>`<div class="step${i<=idx?' on':''}${i===idx?' cur':''}"><i></i>${ST[s]}</div>`).join('')}</div>
+    ${!cx&&j.cxReq?'<div class="cx-req"><b>ขอยกเลิก · รออนุมัติจากผู้รับงาน</b></div>':''}${cx?`<div class="cx-note">งานนี้ถูกยกเลิกแล้ว${j.cancelReason?' · '+esc(j.cancelReason):''}</div>`:''}<div class="steps"${cx?' hidden':''}>${ST_ORDER.map((s,i)=>`<div class="step${i<=idx?' on':''}${i===idx?' cur':''}"><i></i>${ST[s]}</div>`).join('')}</div>
     <div>${pos?`อยู่<b> คิวที่ ${pos} </b>ของงานที่รอเริ่ม · `:''}${j.status==='done'?'งานเสร็จแล้ว · ':''}แก้ไขไปแล้ว ${(j.revs||[]).length} ครั้ง · รับเข้าระบบ ${fmt(j.receivedAt)}</div>
     ${codeInfo(j.code)?`<div class="muted small">${esc(codeInfo(j.code))}</div>`:''}<div class="actions" style="margin:0"><button type="button" class="btn sm" data-id="${esc(j.id)}">ดูรายละเอียด &amp; ขอแก้ไข</button><button type="button" class="btn sm" data-copy="${esc(trackLink(j.code))}">คัดลอกลิงก์ติดตาม</button>${j.status==='done'?`<button type="button" class="btn sm" data-review="${esc(j.id)}">ให้คะแนนงานนี้</button>`:''}</div></div>`;
   if(!quiet)out.scrollIntoView({block:'nearest'});
@@ -1395,8 +1396,8 @@ function briefLabels(b){
   return o;
 }
 function cxReqBox(j){
-  if(j.cxReq)return `<div class="cx-req"><b>ขอยกเลิกแล้ว · รออนุมัติจากเจ้าของระบบ</b><div>ส่งคำขอเมื่อ ${fmt(j.cxReq.at)} · งานยังอยู่ในคิวจนกว่าจะอนุมัติ</div></div>`;
-  return `<details class="cx-ask"><summary>ขอยกเลิกงานนี้</summary><form id="cqForm" novalidate style="margin-top:10px"><p class="hint" style="margin:0 0 10px">คำขอจะส่งถึงเจ้าของระบบ งานจะขึ้นว่า "ขอยกเลิก · รออนุมัติ" และยกเลิกจริงเมื่ออนุมัติแล้ว</p>
+  if(j.cxReq)return `<div class="cx-req"><b>ขอยกเลิกแล้ว · รออนุมัติจากผู้รับงาน</b><div>ส่งคำขอเมื่อ ${fmt(j.cxReq.at)} · งานยังอยู่ในคิวจนกว่าจะอนุมัติ</div></div>`;
+  return `<details class="cx-ask"><summary>ขอยกเลิกงานนี้</summary><form id="cqForm" novalidate style="margin-top:10px"><p class="hint" style="margin:0 0 10px">คำขอจะส่งถึงผู้รับงาน งานจะขึ้นว่า "ขอยกเลิก · รออนุมัติ" และยกเลิกจริงเมื่ออนุมัติแล้ว</p>
    <div class="grid2"><div><label for="cqEmail">อีเมล${j.portal==='org'?' @kku.ac.th':''} <span class="req">*</span></label><input id="cqEmail" type="email" autocomplete="email"></div><div><label for="cqName">ชื่อผู้ขอยกเลิก <span class="req">*</span></label><input id="cqName" autocomplete="name"></div></div>
    ${cxPick('cq')}<div class="err" id="cqErr" hidden></div><div class="actions"><button class="btn danger" type="submit">ส่งคำขอยกเลิก</button></div></form></details>`;
 }
@@ -1850,16 +1851,16 @@ function renderPeople(){const c=$('pplCard');c.hidden=!isMaster();if(c.hidden)re
   const vis=ASSIGNEES.filter(a=>shown(a.k)).length,open=k=>ALL.jobs.filter(j=>!j.trash&&isOpen(j)&&ownerOf(j)===k).length;
   $('pplSum').textContent=` · แสดงในหน้าสั่งงาน ${vis} จาก ${ASSIGNEES.length} คน`;
   const grps=[...new Set(ASSIGNEES.map(a=>a.grp))];
-  $('pplList').innerHTML=grps.map(g=>`<div class="ppl-g">${esc(g)}</div>`+ASSIGNEES.filter(a=>a.grp===g).map(a=>`<div class="ppl-r${a.k===getTo()?' cur':''}"><img src="${a.img}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(a.n)}</b><small>${esc(a.role)} · รหัสงาน GE-${a.pfx} · งานค้าง ${open(a.k)}</small></span><label class="ppl-sw"><input type="checkbox" data-show="${a.k}"${shown(a.k)?' checked':''}${a.k==='donkka'?' disabled':''}> ${a.k==='donkka'?'เจ้าของระบบ':'แสดง'}</label><button type="button" class="btn sm" data-admto="${a.k}"${a.k===getTo()?' disabled':''}>เปิดคิว</button></div>`).join('')).join('')}
+  $('pplList').innerHTML=grps.map(g=>`<div class="ppl-g">${esc(g)}</div>`+ASSIGNEES.filter(a=>a.grp===g).map(a=>`<div class="ppl-r${a.k===getTo()?' cur':''}"><img src="${a.img}" alt="" width="40" height="40" loading="lazy"><span><b>${esc(a.n)}</b><small>${esc(a.role)} · รหัสงาน GE-${a.pfx} · งานค้าง ${open(a.k)}</small></span><label class="ppl-sw"><input type="checkbox" data-show="${a.k}"${shown(a.k)?' checked':''}${a.k==='donkka'?' disabled':''}> ${a.k==='donkka'?'แสดงเสมอ':'แสดง'}</label><button type="button" class="btn sm" data-admto="${a.k}"${a.k===getTo()?' disabled':''}>เปิดคิว</button></div>`).join('')).join('')}
 $('pplList').onchange=async e=>{const t=e.target.closest('[data-show]');if(!t)return;const k=t.dataset.show,show={...(PEOPLE.show||{})};
   if(t.checked)show[k]=true;else delete show[k];show.donkka=true;t.disabled=true;
   try{await put('meta','people',{show});toast((t.checked?'แสดง ':'ซ่อน ')+asOf(k).n+(t.checked?' ในหน้าสั่งงานแล้ว':' จากหน้าสั่งงานแล้ว'))}catch(x){toast(denyMsg(x));renderPeople()}};
 $('pplList').onclick=e=>{const b=e.target.closest('[data-admto]');if(b){setTo(b.dataset.admto);toast('สลับไปจัดการบัญชีของ '+asOf(b.dataset.admto).n);scrollTo({top:0,behavior:'smooth'})}};
 function renderAdmin(){
   const me=asOf(getTo());
-  $('lockTxt').textContent=WHO&&WHO!=='*'&&WHO!==getTo()?`ตอนนี้เปิดคิวของ ${me.n} อยู่ คุณเข้าสู่ระบบในชื่อ ${asOf(WHO).n} จัดการได้เฉพาะบัญชีของตัวเอง เลือกชื่อตัวเองในหน้าแรก หรือใส่รหัสของ ${me.short}`:`กำลังเปิดบัญชีของ ${me.n} · ใส่รหัสผ่านของบัญชีนี้ หรือรหัสกลาง`;
+  $('lockTxt').textContent=WHO&&WHO!=='*'&&WHO!==getTo()?`ตอนนี้เปิดคิวของ ${me.n} อยู่ คุณเข้าสู่ระบบในชื่อ ${asOf(WHO).n} จัดการได้เฉพาะบัญชีของตัวเอง เลือกชื่อตัวเองในหน้าแรก หรือใส่รหัสของ ${me.short}`:`กำลังเปิดบัญชีของ ${me.n} · ใส่รหัสผ่านของบัญชีนี้ หรือรหัสผู้ดูแลระบบ`;
   $('adminLock').hidden=CAN_EDIT;$('adminBody').hidden=!CAN_EDIT;if(!CAN_EDIT)return;
-  $('admWho').innerHTML=`<img src="${me.img}" alt="" width="36" height="36"><span>กำลังจัดการบัญชีของ <b>${esc(me.n)}</b>${WHO==='*'?' · รหัสกลาง':''}</span>${isMaster()?`<label class="adm-sw">สลับบัญชี <select id="admTo">${ASSIGNEES.map(a=>`<option value="${a.k}"${a.k===me.k?' selected':''}>${esc(a.n)}${shown(a.k)?'':' (ซ่อนอยู่)'}</option>`).join('')}</select></label>`:''}`;
+  $('admWho').innerHTML=(WHO==='*'||DEMO?`<span class="sa-badge">ผู้ดูแลระบบ</span>`:'')+`<img src="${me.img}" alt="" width="36" height="36"><span>${WHO==='*'||DEMO?'กำลังดูคิวของ':'กำลังจัดการบัญชีของ'} <b>${esc(me.n)}</b></span>${isMaster()?`<label class="adm-sw">สลับบัญชี <select id="admTo">${ASSIGNEES.map(a=>`<option value="${a.k}"${a.k===me.k?' selected':''}>${esc(a.n)}${shown(a.k)?'':' (ซ่อนอยู่)'}</option>`).join('')}</select></label>`:''}`;
   renderPeople();
   renderYearLog();
   const lvT=leaveOn(dayKey(NOW()));
@@ -1881,7 +1882,7 @@ function renderAdmin(){
     <div class="actions" style="margin-top:0"><button class="btn sm" type="button" data-rev="${esc(j.id)}">+1 Rev</button><button class="btn sm" type="button" data-file="${esc(j.id)}">ส่งงาน / แนบไฟล์</button><button class="btn sm" type="button" data-open="${esc(j.id)}">ดูบรีฟเต็ม</button>${isOpen(j)?`<button class="btn sm danger" type="button" data-cancel="${esc(j.id)}">ยกเลิกงาน</button>`:''}<button class="btn sm ghostd" type="button" data-trash="${esc(j.id)}">ลบ</button></div></div>`}`).join('')
     :'<div class="empty">ไม่มีงานในมุมมองนี้</div>';
   const au=S.audit.slice().sort((a,b)=>b.at-a.at).slice(0,200);
-  $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
+  $('audit').innerHTML=au.length?au.map(a=>`<div><b>${fmt(a.at)}</b> · ${esc(a.action)} ${a.code?'· <b>'+esc(a.code)+'</b>':''}${a.detail?' · '+esc(a.detail):''}${a.who?' <span class="muted">· '+esc(a.who)+'</span>':''}${a.by?' <span class="au-by">ทำโดย '+esc(a.by)+'</span>':''}</div>`).join(''):'<div class="muted">ยังไม่มีบันทึก</div>';
 }
 let lvKind='leave';
 $('admWho').onchange=e=>{if(e.target.id==='admTo'){setTo(e.target.value);toast('สลับไปจัดการบัญชีของ '+asOf(e.target.value).n)}};
@@ -2234,8 +2235,9 @@ document.querySelector('.acts').onclick=e=>{const b=e.target.closest('[data-go]'
    MAJOR = เปลี่ยนใหญ่/รื้อระบบ · MINOR = ฟีเจอร์ใหม่ · PATCH = แก้บั๊ก/ปรับเล็ก
    ต้องตรงกับ API_VERSION ใน apps-script/Code.gs และ CHANGELOG.md
    ========================================================= */
-const APP_VER='1.13.0';
+const APP_VER='1.14.0';
 const CHANGELOG=[
+  ['1.14.0','30 ธ.ค. 2569',['ผู้ดูแลระบบเป็นบัญชีแยก ไม่ผูกกับดลกมลหรือใคร ดลกมลใช้รหัสของตัวเองเหมือนคนอื่น','ผู้ดูแลระบบเท่านั้นที่เปิด/ปิดรายชื่อผู้รับงานและสลับไปจัดการคิวของทุกคนได้','บันทึกการทำงานทุกรายการมี "ทำโดย" ที่ระบบใส่ให้เอง (ผู้ดูแลระบบ / ชื่อผู้รับงาน / ผู้สั่งงาน) ใช้เป็นหลักฐานได้','คำขอยกเลิกงานรออนุมัติจากผู้รับงานคนนั้น']],
   ['1.13.0','30 ธ.ค. 2569',['เพิ่มบุคลากร GE ทุกคน (ผู้บริหาร อาจารย์ สายสนับสนุน) เป็นผู้รับงานได้ แต่ละคนมีคิว รหัสงาน และอีเมลแจ้งเตือนของตัวเอง','คนใหม่ซ่อนจากหน้าสั่งงานไว้ก่อน เปิด/ปิดได้ในส่วน "ผู้ดูแลระบบ" ซึ่งเห็นเฉพาะรหัสกลางของดลกมล','คนที่ซ่อนอยู่ไม่มีใครเห็นและสั่งงานถึงไม่ได้ ระบบหลังบ้านตรวจซ้ำอีกชั้น','รหัสกลางสลับไปจัดการคิวของใครก็ได้จากเมนูสลับบัญชี']],
   ['1.12.1','29 ธ.ค. 2569',['ส่งงานไม่สำเร็จ ระบบบอกสาเหตุจริง (เชื่อมต่อไม่ได้ / ไม่มีสิทธิ์) แทนข้อความเดิมที่บอกว่าไม่มีสิทธิ์ทุกกรณี']],
   ['1.12.0','29 ธ.ค. 2569',['แยกพื้นที่ของแต่ละคน: คิว ปฏิทิน งานวันนี้ คลังผลงาน และสถานะ เป็นของใครของมัน','หัวคิวมีรูปและชื่อของคนที่กำลังดูคิว','รหัสจัดการระบบแยกรายคน และรหัสกลางที่เข้าได้ทุกบัญชี','รหัสงานของสุจิราขึ้นต้น GE-SJ']],
@@ -2417,7 +2419,7 @@ function bootApi(){LIVE=true;pull();
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});
   $('loginForm').onsubmit=async e=>{e.preventDefault();const k=$('adminKey').value;$('loginErr').hidden=true;$('loginBtn').disabled=true;
     AKEY=k;const r=await pull();$('loginBtn').disabled=false;
-    if(r&&r.admin){try{localStorage.setItem('atomconnect.adminKey',k)}catch(x){}$('adminKey').value='';if(WHO!=='*'&&WHO!==getTo())setTo(WHO);toast(WHO==='*'?'เข้าสู่ระบบด้วยรหัสกลาง จัดการได้ทุกบัญชี':'เข้าสู่ระบบของ '+asOf(WHO).n+' แล้ว')}
+    if(r&&r.admin){try{localStorage.setItem('atomconnect.adminKey',k)}catch(x){}$('adminKey').value='';if(WHO!=='*'&&WHO!==getTo())setTo(WHO);toast(WHO==='*'?'เข้าสู่ระบบในฐานะผู้ดูแลระบบ จัดการได้ทุกบัญชี':'เข้าสู่ระบบของ '+asOf(WHO).n+' แล้ว')}
     else{AKEY='';$('loginErr').hidden=false;$('loginErr').textContent='รหัสผ่านไม่ถูกต้อง'}};
   $('logoutBtn').hidden=false;$('notifyCard').hidden=false;
   $('notifyEmail').oninput=()=>{$('notifyEmail').dataset.dirty='1';$('notifyErr').hidden=true};
