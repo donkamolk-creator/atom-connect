@@ -8,7 +8,7 @@ const OWNER_EMAIL = '';   // อีเมลเริ่มต้นที่ร
 const SITE_URL    = 'https://atom-connect.pages.dev/';   // ลิงก์เว็บบน GitHub เช่น https://ชื่อผู้ใช้.github.io/atom-connect/ (ใส่แล้วจะมีลิงก์ในอีเมล)
 
 /* ===== ไม่ต้องแก้ส่วนล่างนี้ ===== */
-const API_VERSION = '1.13.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
+const API_VERSION = '1.14.0';   // ต้องตรงกับ APP_VER ใน index.html (เวอร์ชันแบบเกม MAJOR.MINOR.PATCH)
 const COLS = ['jobs', 'reviews', 'briefs', 'audit', 'meta'];
 const URG_TH = { very: 'ด่วนมาก', urgent: 'ด่วน', normal: 'ปกติ' };
 
@@ -37,10 +37,11 @@ function save_(col, id, doc, row) {
 }
 /* ===== แต่ละคนมีพื้นที่ของตัวเอง =====
  * รหัสผ่าน (ตั้งใน Apps Script > การตั้งค่าโปรเจกต์ > คุณสมบัติของสคริปต์):
- *   ADMIN_KEY       = รหัสกลาง เข้าได้ทุกบัญชี
- *   KEY_donkka      = รหัสของดลกมล (จัดการได้เฉพาะงานของตัวเอง)
+ *   ADMIN_KEY       = ผู้ดูแลระบบ (บัญชีแยก ไม่ใช่ของใครคนใดคนหนึ่ง) เข้าได้ทุกบัญชี เปิด/ปิดรายชื่อผู้รับงาน
+ *   KEY_donkka      = รหัสของดลกมล (จัดการได้เฉพาะงานของตัวเอง เหมือนคนอื่น)
  *   KEY_sujirasri   = รหัสของสุจิรา (คนอื่นก็ใช้ KEY_ ตามด้วยชื่อผู้ใช้อีเมล มข. เช่น KEY_nakam)
- * การแสดงชื่อในหน้าสั่งงาน เปิด/ปิดได้ในเว็บ เฉพาะรหัสกลาง (เก็บใน meta/people)
+ * การแสดงชื่อในหน้าสั่งงาน เปิด/ปิดได้ในเว็บ เฉพาะผู้ดูแลระบบ (เก็บใน meta/people)
+ * บันทึกการทำงานทุกรายการ ระบบใส่ "by" (ใครทำ) ให้เอง ปลอมจากหน้าเว็บไม่ได้
  */
 const STAFF_LIST = [
   ['donkka', 'ดลกมล กาญจนางกูร', 'AT'], ['sujirasri', 'สุจิรา ศรีสวัสดิ์', 'SJ'],
@@ -61,7 +62,7 @@ function people_() { const m = find_('meta', 'people'); return (m && m.doc && m.
 const shown_ = (pp, k) => k === 'donkka' || !!(pp.show || {})[k];
 const ownerOf_ = d => (d && STAFF[d.to]) ? d.to : 'donkka';
 const sid_ = k => k === 'donkka' ? 'state' : 'state_' + k;
-/* คืนค่า '*' = รหัสกลาง, คีย์ของคน, หรือ '' = ไม่ใช่แอดมิน */
+/* คืนค่า '*' = ผู้ดูแลระบบ, คีย์ของคน, หรือ '' = ไม่ใช่แอดมิน */
 function who_(key) {
   if (!key) return '';
   const p = PropertiesService.getScriptProperties(), k = String(key);
@@ -140,7 +141,7 @@ function put_(b, who) {
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     const ex = find_(col, id);
-    if (col === 'meta' && id === 'people') {   // เปิด/ปิดชื่อในหน้าสั่งงาน: เฉพาะรหัสกลาง
+    if (col === 'meta' && id === 'people') {   // เปิด/ปิดชื่อในหน้าสั่งงาน: เฉพาะผู้ดูแลระบบ
       if (who !== '*') throw new Error('admin only');
       const show = {}; Object.keys(d.show || {}).forEach(k => { if (STAFF[k] && d.show[k]) show[k] = true; });
       show.donkka = true;
@@ -190,7 +191,11 @@ function put_(b, who) {
       if (!ex && !job.doc.backfill) notify_(job.doc, d);   // งานย้อนหลังไม่ต้องส่งอีเมลแจ้งเตือน
       return { ok: true, doc: d };
     }
-    if (col === 'audit' && admin && who !== '*') d.to = who;
+    if (col === 'audit') {   // ใครทำ: ระบบใส่ให้เอง เก็บเป็นหลักฐาน
+      if (admin && who !== '*') d.to = who;
+      d.by = who === '*' ? 'ผู้ดูแลระบบ' : admin ? STAFF[who].name : 'ผู้สั่งงาน (ผ่านหน้าเว็บ)';
+      d.at = Date.now();
+    }
     save_(col, id, d, ex && ex.row); return { ok: true, doc: d };   // reviews, audit
   } finally { lock.releaseLock(); }
 }
